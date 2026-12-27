@@ -6,11 +6,10 @@ const Q = QUESTIONS, L = LESSONS, I = INTERVIEW, byId = (a, id) => a.find(x => x
 const LV = ['', 'Easy', 'Medium', 'Hard'], ROLE = { da: 'Data analyst', ba: 'Business analyst' };
 const main = $('main'), S = () => Store.s;
 const tick = on => `<span class="tick${on ? ' on' : ''}" role="img" aria-label="${on ? 'Done' : 'Not done'}"></span>`;
-const INK = { k: '#1a181d', w: '#fff6f1', p: '#ffb3e7', o: '#ff4b20', l: '#edfe5a', g: '#ffdc4a', r: '#cc3a18' };
 function dots(map, swap = {}) {
   const by = {}, w = Math.max(...map.map(r => r.length));
   map.forEach((r, y) => [...r].forEach((c, x) => { if (c !== '.') (by[c] = by[c] || []).push(`M${x + .5} ${y + .5}h0`); }));
-  return `<svg class="dots" viewBox="0 0 ${w} ${map.length}" aria-hidden="true">${Object.entries(by).map(([c, d]) => `<path stroke="${INK[swap[c] || c]}" d="${d.join('')}"/>`).join('')}</svg>`;
+  return `<svg class="dots" viewBox="0 0 ${w} ${map.length}" aria-hidden="true">${Object.entries(by).map(([c, d]) => `<path class="${swap[c] || c}0" d="${d.join('')}"/>`).join('')}</svg>`;
 }
 const ICON = {
   bars: ['........kk', '........kk', '....kk..kk', '....kk..kk', 'kk..kk..kk', 'kk..kk..kk', 'kk..kk..kk', '..........', 'kkkkkkkkkk'],
@@ -20,26 +19,28 @@ const ICON = {
   file: ['....k.....', '...kkk....', '..kkkkk...', '....k.....', '....k.....', '....k.....', '..........', 'k.......k.', 'kkkkkkkkk.'],
   time: ['kkkkkkkkk', '.k.....k.', '..kkkkk..', '...kkk...', '....k....', '...k.k...', '..k.k.k..', '.k.kkk.k.', 'kkkkkkkkk']
 };
-/* the wide picture on the home page: a dot field with the crocodile standing on the same grid */
+/* the picture on the home page: a dot field with the crocodile standing on the same grid, in the theme's blues */
 function scene(cv) {
+  const cols = 106, rows = 47, x0 = 1, y0 = 3, meal = [97, 17];
   const draw = shut => {
     const W = cv.clientWidth; if (!W) return;
-    const small = W < 700, cell = small ? W / 90 : Math.min(11, W / 126), cols = Math.ceil(W / cell), rows = small ? 52 : 47, d = Math.min(devicePixelRatio || 1, 2);
+    const cell = W / cols, d = Math.min(devicePixelRatio || 1, 2), css = getComputedStyle(cv), C = n => css.getPropertyValue('--d' + n), m = shut ? ART.crocShut : ART.croc;
     cv.width = W * d; cv.height = rows * cell * d; cv.style.height = rows * cell + 'px';
     const g = cv.getContext('2d'); g.scale(d, d);
-    const x0 = small ? cols - 105 : Math.round((cols - 118) / 2), y0 = rows - 43, m = shut ? ART.crocShut : ART.croc, meal = small ? [97, 17] : [97, 17];
+    const ink = { k: C(3), w: C(2) }, field = C(1), food = C(4);
     const dot = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc((x + .5) * cell, (y + .5) * cell, r * cell, 0, 7); g.fill(); };
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-      const c = (m[y - y0] || '')[x - x0], ex = x - x0 - meal[0], ey = y - y0 - meal[1];
-      if (c && c !== '.') dot(x, y, .43, INK[c]);
-      else if (!shut && Math.hypot(ex, ey) < 2.2) { if (Math.hypot(ex, ey) < 1.5) dot(x, y, .46, INK.l); }
-      else dot(x, y, .07 + .33 * Math.min(1, y / 15), y > rows - 3 ? INK.r : INK.o);
+      const c = (m[y - y0] || '')[x - x0], e = Math.hypot(x - x0 - meal[0], y - y0 - meal[1]);
+      if (c && c !== '.') dot(x, y, .43, ink[c] || ink.k);
+      else if (!shut && e < 2.2) { if (e < 1.5) dot(x, y, .46, food); }
+      else dot(x, y, .1 + .32 * Math.min(1, y / 34), field);
     }
   };
   draw(); const ro = new ResizeObserver(() => cv.isConnected ? draw() : ro.disconnect()); ro.observe(cv);
-  document.fonts && document.fonts.ready.then(() => draw());
+  repaint = () => cv.isConnected && draw();
   cv.onclick = () => { draw(true); setTimeout(() => cv.isConnected && draw(), 420); };
 }
+let repaint = () => { };
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 
 /* ---------- editor ---------- */
@@ -131,13 +132,13 @@ function workspace(el, q, o = {}) {
     busy = true; $$('.acts button', el).forEach(b => b.disabled = true);
     const wait = setTimeout(() => say('info', '<p>Running</p>'), 250), tell = t => { clearTimeout(wait); say('info', `<p>${esc(t)}</p>`); };
     try {
-      if (a === 'run') { const r = await Engine.run(q.db, sql, tell); clearTimeout(wait); if (!quiet) say('', ''); else say('', quiet); out.innerHTML = grid(r); }
+      if (a === 'run') { const r = await Engine.run(q.db, sql, tell); clearTimeout(wait); say('', ''); out.innerHTML = grid(r); }
       else {
         const r = await Engine.check(q, sql, tell); clearTimeout(wait); out.innerHTML = grid(r.res);
-        Store.mark('tries', q.id, (S().tries[q.id] || 0) + 1);
+        if (!quiet) Store.mark('tries', q.id, (S().tries[q.id] || 0) + 1);
         o.onCheck && o.onCheck(r.ok);
         if (r.ok) {
-          if (!S().solved[q.id]) Store.mark('solved', q.id, { at: Date.now(), help: S().seen[q.id] ? 1 : 0 });
+          if (!quiet && !S().solved[q.id]) Store.mark('solved', q.id, { at: Date.now(), help: S().seen[q.id] ? 1 : 0 });
           say('good', o.mock ? '<p><b>Correct.</b></p>' : `<p><b>Correct.</b> ${md(q.why)}</p>${follow(q)}`);
         } else say('bad', o.mock ? '<p><b>Not yet.</b> You will see why at the end of the round.</p>' : `<p><b>${r.trap ? 'You hit a classic trap.' : 'Not yet.'}</b> ${r.trap ? md(r.why) : esc(r.why)}</p>`);
       }
@@ -153,7 +154,7 @@ function workspace(el, q, o = {}) {
     if (!S().so[q.id]) Store.mark('so', q.id, { at: Date.now(), ok: ok ? 1 : 0 });
     const nx = $('.nx', el); if (nx) nx.hidden = false;
   });
-  if (o.auto) go('run', o.auto);
+  if (o.auto) go(o.auto, true);
   return ed;
 }
 const follow = q => { const n = nextQ(q); return `<div class="so"><p class="soq">${md(q.so.q)}</p>${q.so.options.map((x, i) => `<button class="opt" data-so="${i}">${md(x)}</button>`).join('')}<p class="sowhy" aria-live="polite"></p>${n ? `<a class="btn go nx" hidden href="#q-${n.id}">Next: ${esc(n.title)}</a>` : ''}</div>`; };
@@ -174,7 +175,9 @@ function wire(ul, after) {
     after && after();
   });
 }
-const matrix = list => `<svg class="dots grow" viewBox="0 0 ${Math.min(list.length, 40)} ${Math.ceil(list.length / 40)}" role="img" aria-label="${list.filter(isDone).length} of ${list.length} done"><path stroke="#1a181d" stroke-opacity=".28" stroke-width=".28" d="${list.map((p, i) => isDone(p) ? '' : `M${i % 40 + .5} ${(i / 40 | 0) + .5}h0`).join('')}"/><path stroke="#1a181d" d="${list.map((p, i) => isDone(p) ? `M${i % 40 + .5} ${(i / 40 | 0) + .5}h0` : '').join('')}"/></svg>`;
+const totals = () => { const c = l => { const a = PROBS.filter(p => !l || p.level === l); return `<b>${a.filter(isDone).length}</b> / ${a.length}`; }; return `<span>${c(0)} done</span><span>${c(1)} easy</span><span>${c(2)} medium</span><span>${c(3)} hard</span>`; };
+const THEAD = '<div class="thead" aria-hidden="true"><span>Title</span><span>Source</span><span>Topic</span><span>Difficulty</span></div>';
+const matrix = list => `<svg class="dots grow" viewBox="0 0 ${Math.min(list.length, 40)} ${Math.ceil(list.length / 40)}" role="img" aria-label="${list.filter(isDone).length} of ${list.length} done"><path class="o0" stroke-width=".4" d="${list.map((p, i) => isDone(p) ? '' : `M${i % 40 + .5} ${(i / 40 | 0) + .5}h0`).join('')}"/><path class="k0" d="${list.map((p, i) => isDone(p) ? `M${i % 40 + .5} ${(i / 40 | 0) + .5}h0` : '').join('')}"/></svg>`;
 
 /* ---------- list rows ---------- */
 const qrow = q => `<li><a href="#q-${q.id}">${tick(S().solved[q.id])}<span class="t">${esc(q.title)}</span><span class="m lv${q.level}">${LV[q.level]}</span></a></li>`;
@@ -186,34 +189,32 @@ const done = p => p.filter(l => Store.lessonDone(l.id)).length;
 /* ---------- views ---------- */
 const V = {
   home() {
-    const q = byId(Q, 'conversion'), out = PROBS.filter(p => p.site !== 'us').length;
-    const card = (c, icon, href, h, t, tag, swap) => `<a class="card ${c}" href="${href}"><span class="tag">${tag}</span><span class="ic">${dots(ICON[icon], swap)}</span><h3>${h}</h3><p>${t}</p></a>`;
-    main.innerHTML = `<section class="band pink hero"><h1>Your join ate a department</h1><p class="lead">Write real SQL for data and business analyst interviews. When rows go missing, Sqlprep shows you which mistake did it. No login needed.</p><p class="acts mid"><a class="btn go" href="#q-dept-headcount">Find the missing rows</a></p></section>
-    <div class="scene"><canvas id="croc" role="img" aria-label="A crocodile made of dots, about to eat one yellow dot"></canvas><p class="label"><b>Legal, 0 people</b><span>Eaten by INNER JOIN</span></p></div>
-    <section class="band ink"><p class="mid soft">Keep practising on</p><p class="names"><a href="${SITES.lc.home}" target="_blank" rel="noopener">LeetCode</a><a href="${SITES.dl.home}" target="_blank" rel="noopener">DataLemur</a><a href="${SITES.hr.home}" target="_blank" rel="noopener">HackerRank</a></p>
-    <h2 class="big mid">Wrong answers that<br>explain themselves</h2><p class="lead mid">Three steps, the same way a good interviewer would push you.</p>
-    <div class="three big3"><div class="card orange"><span class="pic">${dots(ART.venn)}</span><h3>Run it on real orders</h3><p>Two years of a UK online store, with its gaps and cancellations left in.</p></div><div class="card pink"><span class="pic">${dots(ART.table)}</span><h3>See which rows you lost</h3><p>Common traps are recognised by name, not just marked wrong.</p></div><div class="card cream"><span class="pic">${dots(ART.bars)}</span><h3>Then say what it means</h3><p>Every query ends with the business question behind it.</p></div></div></section>
-    <section class="band"><h2 class="big mid">This one is<br>half finished</h2><p class="lead mid">Add the share of visits that ended in a purchase, then check it.</p><div class="stage"><div class="win"><div class="side"><h3>${esc(q.title)}</h3><p>${md(q.ask)}</p><p class="foot">12,330 real visits to an online shop</p></div><div id="live"></div></div></div></section>
-    <section class="band orange"><div class="heads"><h2 class="big">Start where your<br>interview starts</h2><p class="lead">${L.length} short lessons, ${PROBS.length} problems and ${I.length} spoken questions. Take a path, or go straight to the part that worries you.</p></div>
-    <div class="three">${card('ink', 'bars', '#path-da', 'Data analyst path', 'SQL from the first SELECT to retention and metric drops.', plural(daPath.length, 'lesson'), { k: 'o' })}${card('pink', 'flow', '#path-ba', 'Business analyst path', 'Requirements, stakeholders and the SQL most courses skip.', plural(baPath.length, 'lesson'))}${card('cream', 'list', '#problems', 'Problem list', `Ours, plus ${out} from LeetCode, DataLemur and HackerRank.`, plural(PROBS.length, 'problem'), { l: 'o' })}${card('pink', 'talk', '#interview', 'Spoken questions', 'Answer out loud, then tick what you covered.', plural(I.length, 'question'))}${card('cream', 'file', '#data-mine', 'Your own CSV', 'Open a Kaggle file here. It never leaves your device.', 'CSV, TSV')}${card('ink', 'time', '#mock', 'Mock round', 'Five questions against the clock, no hints.', '40 minutes', { k: 'l' })}</div></section>
-    <section class="band pale"><div class="ask2"><div><h2 class="big">What people<br>ask first</h2><p class="lead">Still unsure? Open any problem and try it.</p><a class="btn go" href="#problems">Open the list</a></div><div class="faq">${[
+    const q = byId(Q, 'dept-headcount'), out = PROBS.filter(p => p.site !== 'us').length;
+    const plan = (icon, href, h, t, tag) => `<a class="plan" href="${href}"><span class="ic">${dots(ICON[icon])}</span><h3>${h}</h3><p>${t}</p><span class="m">${tag}</span></a>`;
+    const pick = [...PROBS.filter(p => p.site === 'us').sort((a, b) => a.level - b.level).filter((p, i) => i % 6 === 0), ...['lc', 'dl', 'hr'].flatMap(k => PROBS.filter(p => p.site === k).slice(0, k === 'hr' ? 1 : 2))].slice(0, 10);
+    main.innerHTML = `<section class="band hero"><div class="ask2"><div><h1>Practice SQL for analyst interviews</h1><p class="lead">Solve ${Q.length} problems here on real store and website data. When an answer is wrong, you see which mistake you made. ${out} more from LeetCode, DataLemur and HackerRank sit in the same list.</p><p class="acts"><a class="btn" href="#problems">Start solving</a><a class="btn line" href="#learn">Read the lessons</a></p><p class="foot">Free, no login needed. For data analyst and business analyst roles.</p></div>
+    <figure class="scene"><canvas id="croc" role="img" aria-label="A crocodile made of blue dots, about to eat a small square of dots"></canvas><figcaption>An INNER JOIN eating the department with no employees. Try it below.</figcaption></figure></div></section>
+    <section class="band alt"><div class="headline"><h2 class="big">Problems</h2><p class="counts" id="tot" aria-live="polite"></p></div><div class="table">${THEAD}<ul class="list probs" id="ql">${pick.map(prow).join('')}</ul></div><a class="btn line" href="#problems">See all ${PROBS.length} problems</a></section>
+    <section class="band"><h2 class="big">See why an answer is wrong</h2><p class="lead">This query runs, but it loses a department. Fix it and check again.</p><div class="win"><div class="side"><h3>${esc(q.title)}</h3><p>${md(q.ask)}</p><div class="schema">${schema(q.db, innerWidth > 860)}</div></div><div id="live"></div></div></section>
+    <section class="band alt"><h2 class="big">Study plans and practice</h2><div class="three">${plan('bars', '#path-da', 'Data analyst path', 'From the first SELECT to retention and metric drops.', plural(daPath.length, 'lesson'))}${plan('flow', '#path-ba', 'Business analyst path', 'Requirements, stakeholders and the SQL most courses skip.', plural(baPath.length, 'lesson'))}${plan('time', '#mock', 'Mock round', 'Five questions against the clock, no hints.', '40 minutes')}${plan('talk', '#interview', 'Spoken questions', 'Answer out loud, then tick what you covered.', plural(I.length, 'question'))}${plan('list', '#data', 'Real datasets', 'Two years of store orders and 12,330 website visits.', 'With project briefs')}${plan('file', '#data-mine', 'Your own CSV', 'Open a Kaggle file here. It never leaves your device.', 'CSV, TSV')}</div></section>
+    <section class="band"><h2 class="big">Questions</h2><div class="faq">${[
       ['Do I need an account?', 'No. Everything works as a guest and your progress stays in this browser. Signing in only keeps it for your other devices.'],
       ['Is the data real?', 'The store orders and website visits are real, published for research and reused under an open licence. The small company used for warm-up questions is invented, and it says so.'],
       ['Which SQL does it use?', 'SQLite, which runs inside your browser. Most queries work unchanged in MySQL and PostgreSQL. Where they differ, mainly dates, the lesson shows the other version.'],
       ['Can you see what I solve on LeetCode?', 'No. Those problems open on their own site. Come back and tick them here to keep one list.'],
       ['Where does my own CSV go?', 'Nowhere. The file is read on your device and is gone when you close the page.']
-    ].map(([a, b], i) => `<details name="faq"${i ? '' : ' open'}><summary>${a}</summary><p>${b}</p></details>`).join('')}</div></div></section>
-    <section class="band orange last"><div class="ask2 end"><div><h2 class="big">Forty minutes,<br>five questions</h2><p class="lead">Three queries and two spoken answers. You find out what went wrong at the end, like the real thing.</p><p class="acts"><a class="btn go" href="#mock">Start a mock round</a><a class="btn line" href="#learn">Read a lesson first</a></p></div><span class="pic tall">${dots(ART.glass)}</span></div></section>`;
+    ].map(([a, b]) => `<details name="faq"><summary>${a}</summary><p>${b}</p></details>`).join('')}</div></section>`;
+    const tot = () => $('#tot').innerHTML = totals(); tot(); wire($('#ql'), tot);
     scene($('#croc'));
-    workspace($('#live'), q, { key: 'home-live', starter: 'SELECT visitor_type,\n       COUNT(*) AS sessions\nFROM sessions\nGROUP BY visitor_type;', auto: ' ' });
+    workspace($('#live'), q, { key: 'home-join', starter: 'SELECT d.department_name,\n       COUNT(*) AS employees\nFROM departments d\nJOIN employees e\n  ON e.department_id = d.department_id\nGROUP BY d.department_name;', auto: 'check' });
   },
   learn() {
-    main.innerHTML = `<section class="band pink top"><div class="heads"><h1>Ten minutes<br>a lesson</h1><p class="lead">Every example is a live query. Change it, break it, run it again.</p></div></section><section class="band"><div class="two"><div id="sql"><h2>SQL</h2><ul class="list">${daPath.map(lrow).join('')}</ul></div><div><h2>Business analysis</h2><ul class="list">${L.filter(l => l.track === 'ba').map(lrow).join('')}</ul></div></div></section>`;
+    main.innerHTML = `<section class="band top"><h1>Lessons</h1><p class="lead">About ten minutes each. Every SQL example is a live query you can change and run.</p></section><section class="band"><div class="two"><div id="sql"><h2>SQL</h2><ul class="list">${daPath.map(lrow).join('')}</ul></div><div><h2>Business analysis</h2><ul class="list">${L.filter(l => l.track === 'ba').map(lrow).join('')}</ul></div></div></section>`;
   },
   path(r) {
     if (!ROLE[r]) return V.none();
     const p = r === 'da' ? daPath : baPath, n = done(p), nx = p.find(l => !Store.lessonDone(l.id)), says = I.filter(q => q.role.includes(r));
-    main.innerHTML = `<section class="band ${r === 'da' ? 'orange' : 'pink'} top"><div class="heads"><h1>${ROLE[r]}<br>path</h1><p class="lead">${r === 'da' ? 'SQL first, then the case questions. Do the practice at the end of each lesson before you move on.' : 'Requirements and stakeholders first, then the SQL most courses for this role leave out.'}</p></div></section><section class="band"><p>${n} of ${plural(p.length, 'lesson')} done</p>${nx ? `<p><a class="btn go" href="#lesson-${nx.id}">${n ? 'Continue' : 'Start'}: ${esc(nx.title)}</a></p>` : '<p><a class="btn" href="#mock">All lessons done. Try a mock round</a></p>'}<div class="two"><div><h2>Lessons</h2><ul class="list">${p.map(lrow).join('')}</ul></div><div><h2>Spoken questions for this role</h2><ul class="list">${says.map(irow).join('')}</ul></div></div></section>`;
+    main.innerHTML = `<section class="band top"><h1>${ROLE[r]} path</h1><p class="lead">${r === 'da' ? 'SQL first, then the case questions. Do the practice at the end of each lesson before you move on.' : 'Requirements and stakeholders first, then the SQL most courses for this role leave out.'}</p></section><section class="band"><p>${n} of ${plural(p.length, 'lesson')} done</p>${nx ? `<p><a class="btn go" href="#lesson-${nx.id}">${n ? 'Continue' : 'Start'}: ${esc(nx.title)}</a></p>` : '<p><a class="btn" href="#mock">All lessons done. Try a mock round</a></p>'}<div class="two"><div><h2>Lessons</h2><ul class="list">${p.map(lrow).join('')}</ul></div><div><h2>Spoken questions for this role</h2><ul class="list">${says.map(irow).join('')}</ul></div></div></section>`;
   },
   lesson(id) {
     const l = byId(L, id); if (!l) return V.none();
@@ -235,10 +236,10 @@ const V = {
   problems() {
     const f = V.f = V.f || { text: '', site: '', topic: '', level: '', state: '' }; let show = 40;
     const sel = (id, lab, opts) => `<label>${lab}<select id="f-${id}">${opts.map(([v, t]) => `<option value="${v}"${String(f[id]) === String(v) ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`;
-    main.innerHTML = `<section class="band pink top"><div class="heads"><h1>One list,<br>every problem</h1><div><p class="lead">Solve ours here. The rest open on their own site, then you tick them off. One dot is one problem.</p><p class="counts" id="tot" aria-live="polite"></p></div></div><div id="mx"></div></section>
-    <section class="band"><div class="filters"><label>Search<input id="f-text" type="search" value="${esc(f.text)}" placeholder="Title, topic or company"></label>${sel('site', 'Site', [['', 'All sites'], ['us', 'Sqlprep'], ...Object.entries(SITES).map(([k, x]) => [k, x.name])])}${sel('topic', 'Topic', [['', 'All topics'], ...Object.entries(TOPICS)])}${sel('level', 'Level', [['', 'All levels'], [1, 'Easy'], [2, 'Medium'], [3, 'Hard']])}${sel('state', 'Status', [['', 'All'], ['open', 'Not done'], ['done', 'Done'], ['star', 'Saved for later']])}</div><p class="foot" id="cnt" aria-live="polite"></p><ul class="list probs" id="ql"></ul><p class="mid"><button class="btn line" id="more" hidden>Show 40 more</button></p>
+    main.innerHTML = `<section class="band top"><h1>Problems</h1><p class="lead">Solve ours here. The rest open on their own site, then you tick them off.</p><p class="counts" id="tot" aria-live="polite"></p><div id="mx"></div></section>
+    <section class="band"><div class="filters"><label>Search<input id="f-text" type="search" value="${esc(f.text)}" placeholder="Title, topic or company"></label>${sel('site', 'Site', [['', 'All sites'], ['us', 'Sqlprep'], ...Object.entries(SITES).map(([k, x]) => [k, x.name])])}${sel('topic', 'Topic', [['', 'All topics'], ...Object.entries(TOPICS)])}${sel('level', 'Level', [['', 'All levels'], [1, 'Easy'], [2, 'Medium'], [3, 'Hard']])}${sel('state', 'Status', [['', 'All'], ['open', 'Not done'], ['done', 'Done'], ['star', 'Saved for later']])}</div><p class="foot" id="cnt" aria-live="polite"></p><div class="table">${THEAD}<ul class="list probs" id="ql"></ul></div><p class="mid"><button class="btn line" id="more" hidden>Show 40 more</button></p>
     <div class="three sites">${Object.values(SITES).map(x => `<div><h2 class="sm">${esc(x.name)}</h2><p>${esc(x.about)}</p><a href="${x.home}" target="_blank" rel="noopener">Open ${esc(x.name)}</a></div>`).join('')}</div><p class="foot">Sqlprep is not connected to these sites and cannot see your account there. Topics are our own labels.</p></section>`;
-    const totals = () => { const c = l => { const a = PROBS.filter(p => !l || p.level === l); return `<b>${a.filter(isDone).length}</b> / ${a.length}`; }; $('#tot').innerHTML = `<span>${c(0)} done</span><span>${c(1)} easy</span><span>${c(2)} medium</span><span>${c(3)} hard</span>`; $('#mx').innerHTML = matrix(PROBS); };
+    const tot = () => { $('#tot').innerHTML = totals(); $('#mx').innerHTML = matrix(PROBS); };
     const draw = () => {
       const t = f.text.trim().toLowerCase(), a = PROBS.filter(p => (!f.site || p.site === f.site) && (!f.topic || p.topic === f.topic) && (!f.level || p.level === +f.level) && (!f.state || (f.state === 'star' ? starred(p) : isDone(p) === (f.state === 'done'))) && (!t || (p.title + ' ' + TOPICS[p.topic] + ' ' + (p.co || '') + ' ' + siteName(p.site) + ' ' + p.words).toLowerCase().includes(t))).sort((x, y) => x.level - y.level);
       $('#cnt').textContent = `${plural(a.length, 'problem')}, ${a.filter(isDone).length} done`;
@@ -246,18 +247,18 @@ const V = {
       $('#more').hidden = a.length <= show;
     };
     $('.filters').addEventListener('input', e => { f[e.target.id.slice(2)] = e.target.value; show = 40; draw(); });
-    $('#more').onclick = () => { show += 40; draw(); }; wire($('#ql'), totals); totals(); draw();
+    $('#more').onclick = () => { show += 40; draw(); }; wire($('#ql'), tot); tot(); draw();
   },
   practice() { V.problems(); },
   q(id) {
     const q = byId(Q, id); if (!q) return V.none();
     const like = PROBS.filter(p => p.site !== 'us' && p.topic === q.topic).sort((a, b) => Math.abs(a.level - q.level) - Math.abs(b.level - q.level)).slice(0, 4);
-    main.innerHTML = `<section class="band stageband"><p class="back"><a href="#problems">All problems</a></p><div class="win"><div class="side"><h1 class="sm">${esc(q.title)}</h1><p class="foot"><span class="lv${q.level}">${LV[q.level]}</span>, ${q.role.map(r => ROLE[r].toLowerCase()).join(' and ')}</p><p class="ask">${md(q.ask)}</p><p class="foot">Lesson: <a href="#lesson-${q.topic}">${esc(byId(L, q.topic).title)}</a><br>Data: <a href="#data-${q.db}">${esc(DATASETS[q.db].name)}</a></p><div class="schema">${schema(q.db, innerWidth > 860)}</div></div><div id="ws"></div></div></section>${like.length ? `<section class="band"><h2>More on ${esc(TOPICS[q.topic].toLowerCase().replace('nulls', 'NULLs').replace('ctes', 'CTEs'))}, on other sites</h2><ul class="list probs" id="like">${like.map(prow).join('')}</ul></section>` : ''}`;
+    main.innerHTML = `<section class="band stageband"><p class="back"><a href="#problems">All problems</a></p><div class="win"><div class="side"><h1 class="sm">${esc(q.title)}</h1><p class="foot"><span class="lv${q.level}">${LV[q.level]}</span>, ${q.role.map(r => ROLE[r].toLowerCase()).join(' and ')}</p><p class="ask">${md(q.ask)}</p><p class="foot">Lesson: <a href="#lesson-${q.topic}">${esc(byId(L, q.topic).title)}</a><br>Data: <a href="#data-${q.db}">${esc(DATASETS[q.db].name)}</a></p><div class="schema">${schema(q.db, innerWidth > 860)}</div></div><div id="ws"></div></div></section>${like.length ? `<section class="band"><h2>More on ${esc(TOPICS[q.topic].toLowerCase().replace('nulls', 'NULLs').replace('ctes', 'CTEs'))}, on other sites</h2><div class="table">${THEAD}<ul class="list probs" id="like">${like.map(prow).join('')}</ul></div></section>` : ''}`;
     workspace($('#ws'), q); if (like.length) wire($('#like'));
   },
   interview() {
     const kinds = [...new Set(I.map(q => q.kind))];
-    main.innerHTML = `<section class="band pale top"><div class="heads"><h1>Say it<br>out loud</h1><p class="lead">Answer first, in your own words. Then tick what you covered and read a strong answer.</p></div></section><section class="band"><div class="masonry">${kinds.map(k => `<div><h2>${esc(k)}</h2><ul class="list">${I.filter(q => q.kind === k).map(q => `<li><a href="#say-${q.id}">${tick(S().said[q.id])}<span class="t">${esc(q.q)}</span></a></li>`).join('')}</ul></div>`).join('')}</div></section>`;
+    main.innerHTML = `<section class="band top"><h1>Spoken questions</h1><p class="lead">Answer first, in your own words. Then tick what you covered and read a strong answer.</p></section><section class="band"><div class="masonry">${kinds.map(k => `<div><h2>${esc(k)}</h2><ul class="list">${I.filter(q => q.kind === k).map(q => `<li><a href="#say-${q.id}">${tick(S().said[q.id])}<span class="t">${esc(q.q)}</span></a></li>`).join('')}</ul></div>`).join('')}</div></section>`;
   },
   say(id) {
     const q = byId(I, id); if (!q) return V.none();
@@ -267,11 +268,11 @@ const V = {
   },
   data(id) {
     if (!id) {
-      main.innerHTML = `<section class="band pink top"><div class="heads"><h1>Real data,<br>gaps included</h1><p class="lead">Explore freely, or follow a project brief you can talk about in interviews.</p></div></section><section class="band"><div class="two">${Object.entries(DATASETS).map(([k, d]) => `<div class="ds"><h2>${esc(d.name)}</h2><p>${esc(d.about)}</p><p class="foot">${esc(d.size)}</p><a class="btn line" href="#data-${k}">Open</a></div>`).join('')}<div class="ds"><h2>Your own CSV</h2><p>Download any dataset from Kaggle, open the CSV here and query it. The file never leaves your device.</p><a class="btn line" href="#data-mine">Open a file</a></div></div></section>`; return;
+      main.innerHTML = `<section class="band top"><h1>Datasets</h1><p class="lead">Explore freely, or follow a project brief you can talk about in interviews.</p></section><section class="band"><div class="two">${Object.entries(DATASETS).map(([k, d]) => `<div class="ds"><h2>${esc(d.name)}</h2><p>${esc(d.about)}</p><p class="foot">${esc(d.size)}</p><a class="btn line" href="#data-${k}">Open</a></div>`).join('')}<div class="ds"><h2>Your own CSV</h2><p>Download any dataset from Kaggle, open the CSV here and query it. The file never leaves your device.</p><a class="btn line" href="#data-mine">Open a file</a></div></div></section>`; return;
     }
     if (id !== 'mine' && !DATASETS[id]) return V.none();
     const d = DATASETS[id], mine = id === 'mine';
-    main.innerHTML = `<section class="band"><p class="back"><a href="#data">All datasets</a></p><h1 class="sm">${mine ? 'Your own CSV' : esc(d.name)}</h1><p class="lead">${mine ? 'Files are read in your browser and are not uploaded. They are gone when you close or reload the page.' : esc(d.about)}</p>${mine ? '<p><label class="btn" for="csv">Add CSV files</label><input id="csv" class="vh" type="file" accept=".csv,.tsv,.txt,text/csv" multiple></p><p class="note" id="csvn" aria-live="polite"></p>' : `<p class="foot">${esc(d.size)}. ${esc(d.span)}.</p>`}</section><section class="band stageband"><div class="win"><div class="side"><h2 class="sm">Tables</h2><div class="schema" id="sch"></div></div><div id="pg"><div class="edbox"></div><div class="acts"><button class="btn">Run</button></div><div class="note" aria-live="polite"></div><div class="out"></div></div></div></section>${mine || !d.real ? '' : `<section class="band pale"><div class="two"><div><h2>${esc(d.brief.title)}</h2><p>${esc(d.brief.goal)}</p><ol class="plain">${d.brief.steps.map(s => `<li>${md(s)}</li>`).join('')}</ol></div><div><h2>About this data</h2><p>${md(d.changes)}</p><p>${esc(d.credit)} <a href="${d.link}">Source</a>. Licence: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p></div></div></section>`}`;
+    main.innerHTML = `<section class="band"><p class="back"><a href="#data">All datasets</a></p><h1 class="sm">${mine ? 'Your own CSV' : esc(d.name)}</h1><p class="lead">${mine ? 'Files are read in your browser and are not uploaded. They are gone when you close or reload the page.' : esc(d.about)}</p>${mine ? '<p><label class="btn" for="csv">Add CSV files</label><input id="csv" class="vh" type="file" accept=".csv,.tsv,.txt,text/csv" multiple></p><p class="note" id="csvn" aria-live="polite"></p>' : `<p class="foot">${esc(d.size)}. ${esc(d.span)}.</p>`}</section><section class="band stageband"><div class="win"><div class="side"><h2 class="sm">Tables</h2><div class="schema" id="sch"></div></div><div id="pg"><div class="edbox"></div><div class="acts"><button class="btn">Run</button></div><div class="note" aria-live="polite"></div><div class="out"></div></div></div></section>${mine || !d.real ? '' : `<section class="band"><div class="two"><div><h2>${esc(d.brief.title)}</h2><p>${esc(d.brief.goal)}</p><ol class="plain">${d.brief.steps.map(s => `<li>${md(s)}</li>`).join('')}</ol></div><div><h2>About this data</h2><p>${md(d.changes)}</p><p>${esc(d.credit)} <a href="${d.link}">Source</a>. Licence: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p></div></div></section>`}`;
     const pg = $('#pg'), n = $('.note', pg), go = async () => { if (mine && !tablesOf('mine').length) { n.className = 'note info'; n.textContent = 'Add a CSV file first.'; return; } try { const r = await Engine.run(id, ed.value, t => { n.className = 'note info'; n.textContent = t; }); n.className = 'note'; n.textContent = ''; $('.out', pg).innerHTML = grid(r, 200); } catch (e) { n.className = 'note bad'; n.textContent = friendly(e); $('.out', pg).innerHTML = ''; } };
     let ed; const build = v => { ed = editor($('.edbox', pg), { id: 'free-' + id, value: v, label: 'Your SQL', ds: id, run: go, reset: mine ? v : d.start }); ed.ta.addEventListener('input', () => Store.draft('free-' + id, ed.value)); };
     build(Store.draft('free-' + id) ?? (mine ? '' : d.start)); $('.btn', pg).onclick = go;
@@ -295,7 +296,7 @@ const V = {
     const s = S(), n = Object.keys(s.solved).length, help = Object.values(s.solved).filter(x => x.help).length;
     const so = Object.values(s.so), T = Object.entries(TOPICS).map(([k, t]) => { const a = Q.filter(q => q.topic === k); return { k, t, n: a.length, d: a.filter(q => s.solved[q.id]).length }; });
     const next = T.filter(t => t.d < t.n).sort((a, b) => a.d / a.n - b.d / b.n)[0];
-    main.innerHTML = `<section class="band pink top"><h1>Your progress</h1><div class="figs"><p><b>${n}</b> of ${Q.length} SQL questions solved${help ? `, ${help} after seeing the answer` : ''}</p><p><b>${so.filter(x => x.ok).length}</b> of ${so.length || Q.length} business follow-ups right first time</p><p><b>${L.filter(l => Store.lessonDone(l.id)).length}</b> of ${L.length} lessons done</p><p><b>${Object.keys(s.said).length}</b> of ${I.length} spoken questions tried</p><p><b>${PROBS.filter(p => p.site !== 'us' && isDone(p)).length}</b> of ${PROBS.length - Q.length} ticked on other sites</p></div></section><section class="band">
+    main.innerHTML = `<section class="band top"><h1>Your progress</h1><div class="figs"><p><b>${n}</b> of ${Q.length} SQL questions solved${help ? `, ${help} after seeing the answer` : ''}</p><p><b>${so.filter(x => x.ok).length}</b> of ${so.length || Q.length} business follow-ups right first time</p><p><b>${L.filter(l => Store.lessonDone(l.id)).length}</b> of ${L.length} lessons done</p><p><b>${Object.keys(s.said).length}</b> of ${I.length} spoken questions tried</p><p><b>${PROBS.filter(p => p.site !== 'us' && isDone(p)).length}</b> of ${PROBS.length - Q.length} ticked on other sites</p></div></section><section class="band">
     ${n && next ? `<p><a class="btn" href="#lesson-${next.k}">Work on ${esc(next.t)} next</a></p>` : n ? '' : '<p><a class="btn" href="#q-payroll-list">Solve your first question</a></p>'}
     <div class="two"><div><h2>By topic</h2><ul class="bars">${T.map(t => `<li><a href="#lesson-${t.k}">${esc(t.t)}</a><span class="pips" aria-hidden="true">${'<i class="on"></i>'.repeat(t.d)}${'<i></i>'.repeat(t.n - t.d)}</span><span>${t.d} of ${t.n}</span></li>`).join('')}</ul></div>
     <div id="acct"></div></div></section>`;
@@ -321,7 +322,7 @@ const keep = () => { try { mock ? localStorage.setItem('sqlprep:mock', JSON.stri
 function mockView() {
   clearInterval(clock);
   if (!mock) {
-    main.innerHTML = `<section class="band orange last full"><div class="ask2 end"><div><h1>Forty minutes,<br>five questions</h1><p class="lead">Three SQL questions and two spoken ones, in 40 minutes. No hints until the end. Questions you have not solved come first.</p><p class="acts"><button class="btn" data-r="da">Start as data analyst</button><button class="btn line" data-r="ba">Start as business analyst</button></p></div><span class="pic tall">${dots(ART.glass)}</span></div></section>`;
+    main.innerHTML = `<section class="band hero"><div class="ask2"><div><h1>Mock round</h1><p class="lead">Three SQL questions and two spoken ones, in 40 minutes. No hints until the end. Questions you have not solved come first.</p><p class="acts"><button class="btn" data-r="da">Start as data analyst</button><button class="btn line" data-r="ba">Start as business analyst</button></p></div><span class="mockart">${dots(ART.glass)}</span></div></section>`;
     main.querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
       const r = b.dataset.r, mix = a => a.map(x => [Math.random() + (S().solved[x.id] || S().said[x.id] ? 1 : 0), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]), pool = mix(Q.filter(q => q.role.includes(r)));
       const pick = l => pool.find(q => q.level === l), sq = r === 'ba' ? [pick(1), pool.filter(q => q.level === 2)[0], pool.filter(q => q.level === 2)[1]] : [1, 2, 3].map(pick), says = mix(I.filter(q => q.role.includes(r)));
@@ -394,7 +395,11 @@ function route() {
   const sec = { lesson: 'learn', path: 'learn', q: 'problems', practice: 'problems', say: 'interview' }[name] || name;
   $$('nav a').forEach(x => x.hash === '#' + sec ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
 }
-$('#word').innerHTML = dots(ART.word);
+/* light or dark: follows the device until the person picks one */
+const root = document.documentElement, sysDark = matchMedia('(prefers-color-scheme: dark)'), isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : sysDark.matches;
+const theme = () => { const d = isDark(), b = $('#th'); b.setAttribute('aria-label', d ? 'Use light mode' : 'Use dark mode'); b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">${d ? '<circle cx="12" cy="12" r="4.2"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.400 1.400M17 17l1.400 1.400M5.600 18.400L7 17M17 7l1.400-1.400"/>' : '<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z" stroke-linejoin="round"/>'}</svg>`; repaint(); };
+$('#th').onclick = () => { const t = isDark() ? 'light' : 'dark'; root.dataset.theme = t; try { localStorage.setItem('sqlprep:theme', t); } catch (e) { } };
+sysDark.addEventListener('change', theme); new MutationObserver(theme).observe(root, { attributes: true, attributeFilter: ['data-theme'] }); theme();
 addEventListener('hashchange', () => { route(); scrollTo(0, 0); const h = $('main h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } });
 const begin = d => { if (d && d.drafts) Store.drafts = { ...d.drafts, ...Store.drafts }; badge(); route(); };
 const hot = window.claude && claude.hot;
