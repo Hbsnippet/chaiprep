@@ -177,7 +177,7 @@ function wire(ul, after) {
 }
 const totals = () => { const c = l => { const a = PROBS.filter(p => !l || p.level === l); return `<b>${a.filter(isDone).length}</b>/${a.length}`; }; return `<span>${c(0)} <small>Done</small></span><span>${c(1)} <small>Easy</small></span><span>${c(2)} <small>Medium</small></span><span>${c(3)} <small>Hard</small></span>`; };
 const THEAD = '<div class="thead" aria-hidden="true"><span>Title</span><span>Source</span><span>Topic</span><span>Difficulty</span></div>';
-const matrix = list => `<svg class="dots grow" viewBox="0 0 ${Math.min(list.length, 40)} ${Math.ceil(list.length / 40)}" role="img" aria-label="${list.filter(isDone).length} of ${list.length} done"><path class="o0" stroke-width=".4" d="${list.map((p, i) => isDone(p) ? '' : `M${i % 40 + .5} ${(i / 40 | 0) + .5}h0`).join('')}"/><path class="k0" d="${list.map((p, i) => isDone(p) ? `M${i % 40 + .5} ${(i / 40 | 0) + .5}h0` : '').join('')}"/></svg>`;
+const matrix = list => `<svg class="dots grow" viewBox="0 0 ${Math.min(list.length, 40)} ${Math.ceil(list.length / 40)}" role="img" aria-label="${list.filter(isDone).length} of ${list.length} done"><path class="e0" d="${list.map((p, i) => isDone(p) ? '' : `M${i % 40 + .5} ${(i / 40 | 0) + .5}h0`).join('')}"/><path class="h0" d="${list.map((p, i) => isDone(p) ? `M${i % 40 + .5} ${(i / 40 | 0) + .5}h0` : '').join('')}"/></svg>`;
 
 /* ---------- list rows ---------- */
 const qrow = q => `<li><a href="#q-${q.id}">${tick(S().solved[q.id])}<span class="t">${esc(q.title)}</span><span class="m lv${q.level}">${LV[q.level]}</span></a></li>`;
@@ -190,7 +190,7 @@ const done = p => p.filter(l => Store.lessonDone(l.id)).length;
 const V = {
   home() {
     const q = byId(Q, 'dept-headcount'), out = PROBS.filter(p => p.site !== 'us').length;
-    const plan = (icon, href, h, t, tag) => `<a class="plan" href="${href}"><span class="ic">${dots(ICON[icon])}</span><h3>${h}</h3><p>${t}</p><span class="m">${tag}</span></a>`;
+    const plan = (icon, href, h, t, tag) => `<a class="plan" href="${href}"><span class="ic">${dots(ICON[icon], icon === 'bars' ? { k: 'h' } : {})}</span><h3>${h}</h3><p>${t}</p><span class="m">${tag}</span></a>`;
     const pick = [...PROBS.filter(p => p.site === 'us').sort((a, b) => a.level - b.level).filter((p, i) => i % 6 === 0), ...['lc', 'dl', 'hr'].flatMap(k => PROBS.filter(p => p.site === k).slice(0, k === 'hr' ? 1 : 2))].slice(0, 10);
     main.innerHTML = `<section class="band hero"><div class="ask2"><div><h1>Practice SQL for analyst interviews</h1><p class="lead">Solve ${Q.length} problems here on real store and website data. When an answer is wrong, you see which mistake you made. ${out} more from LeetCode, DataLemur and HackerRank sit in the same list.</p><p class="acts"><a class="btn" href="#problems">Start solving</a><a class="btn line" href="#learn">Read the lessons</a></p><p class="foot">Free, no login needed. For data analyst and business analyst roles.</p></div>
     <figure class="scene"><canvas id="croc" role="img" aria-label="A crocodile made of blue dots, about to eat a small square of dots"></canvas><figcaption>An INNER JOIN eating the department with no employees. Try it below.</figcaption></figure></div></section>
