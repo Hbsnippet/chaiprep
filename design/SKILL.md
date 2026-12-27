@@ -12,7 +12,7 @@ Sqlprep is a practice tool, so it should look like one: problems first, plain ty
 - **Problems come first.** The home page says what the site is, then shows the problem table. No slogans before that.
 - **Mostly monochrome.** The main button is black in light mode and white in dark mode. One filled button per group.
 - **One accent, slate blue.** `#45628c` in light, `#a3b8d9` in dark. It is for links, ticks, SQL keywords and dots.
-- **Progress graphs are soft green.** `--g2` for done, `--g1` for not done yet: the problem grid, topic dots and the small bar chart icon.
+- **The problem grid is soft green.** `--g2` for done, `--g1` for not done yet. The small bar chart icon is green too. Topic dots on the progress page stay slate blue and grey.
 - **The logo is always orange.** `#ff4b20` with a dark crocodile, the same in both modes.
 - **Dark mode is true black.** The page and tables are `#000`, never grey or tinted.
 - **Other colours carry meaning.** Easy is LeetCode's green, `#00b8a3`, with a deeper `#00806f` on white so it can be read. Medium is muted amber, hard is soft red, a saved star is soft gold. They colour words and icons, never backgrounds.
