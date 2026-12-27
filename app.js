@@ -113,7 +113,7 @@ const schema = (ds, open) => tablesOf(ds).map(t => `<details${open ? ' open' : '
 /* ---------- SQL question workspace ---------- */
 function workspace(el, q, o = {}) {
   const key = o.key || q.id;
-  el.innerHTML = `<div class="edbox"></div><div class="acts"><button class="btn line" data-a="run">Run</button><button class="btn hot" data-a="check">Check answer</button>${o.mock ? '' : '<button class="btn text" data-a="hint">Hint</button><button class="btn text" data-a="answer">Show answer</button>'}</div><div class="note" aria-live="polite"></div><div class="out"></div>`;
+  el.innerHTML = `<div class="edbox"></div><div class="acts ws"><button class="btn line" data-a="run">Run</button><button class="btn hot" data-a="check">Check answer</button>${o.mock ? '' : '<button class="btn text" data-a="hint">Hint</button><button class="btn text" data-a="answer">Show answer</button>'}</div><div class="note" aria-live="polite"></div><div class="out"></div>`;
   const note = $('.note', el), out = $('.out', el);
   const ed = editor($('.edbox', el), { id: 'sql-' + key, value: Store.draft(key) ?? o.starter ?? '', label: 'Your SQL for: ' + q.title, ds: q.db, run: () => go('run'), reset: o.starter ?? '' });
   ed.ta.placeholder = 'SELECT ...';
@@ -166,7 +166,7 @@ const PROBS = [...Q.map(q => ({ id: q.id, site: 'us', title: q.title, level: q.l
 const isDone = p => p.site === 'us' ? !!S().solved[p.id] : !!(S().ext[p.id] || {}).on, starred = p => !!(S().star[p.id] || {}).on;
 const siteName = k => k === 'us' ? 'Sqlprep' : SITES[k].name;
 const flip = (k, id, on) => Store.mark(k, id, { at: Date.now(), on: on ? 1 : 0 });
-const prow = p => `<li data-p="${esc(p.id)}">${p.site === 'us' ? tick(isDone(p)) : `<button class="tk" aria-pressed="${isDone(p)}" aria-label="Mark ${esc(p.title)} as done">${tick(isDone(p)).replace(/ role="img" aria-label="[^"]*"/, '')}</button>`}<a href="${esc(p.href)}"${p.site === 'us' ? '' : ' target="_blank" rel="noopener"'}><span class="t">${esc(p.title)}</span><span class="m">${esc(siteName(p.site))}${p.co ? ', ' + esc(p.co) : ''}</span></a><span class="m tp">${esc(TOPICS[p.topic])}</span><span class="m lv${p.level}">${LV[p.level]}</span><button class="st" aria-pressed="${starred(p)}" aria-label="Save ${esc(p.title)} for later"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.5 6 .8-4.4 4.2 1.1 6L12 17.1 6.700 20l1.100-6L3.400 9.800l6-.8z"/></svg></button></li>`;
+const prow = p => `<li data-p="${esc(p.id)}">${p.site === 'us' ? tick(isDone(p)) : `<button class="tk" aria-pressed="${isDone(p)}" aria-label="Mark ${esc(p.title)} as done">${tick(isDone(p)).replace(/ role="img" aria-label="[^"]*"/, '')}</button>`}<a href="${esc(p.href)}"${p.site === 'us' ? '' : ' target="_blank" rel="noopener"'}><span class="t">${esc(p.title)}</span><span class="m">${esc(siteName(p.site))}${p.co ? ', ' + esc(p.co) : ''}</span></a><span class="m tp">${esc(TOPICS[p.topic])}</span><span class="m lv${p.level}">${LV[p.level]}</span><button class="st" aria-pressed="${starred(p)}" aria-label="Save ${esc(p.title)} for later"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.00 3.50L14.53 9.22L20.75 9.86L16.09 14.03L17.41 20.14L12.00 17.00L6.59 20.14L7.91 14.03L3.25 9.86L9.47 9.22z"/></svg></button></li>`;
 function wire(ul, after) {
   ul.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const p = PROBS.find(x => x.id === b.closest('li').dataset.p);
@@ -175,7 +175,7 @@ function wire(ul, after) {
     after && after();
   });
 }
-const totals = () => { const c = l => { const a = PROBS.filter(p => !l || p.level === l); return `<b>${a.filter(isDone).length}</b> / ${a.length}`; }; return `<span>${c(0)} done</span><span>${c(1)} easy</span><span>${c(2)} medium</span><span>${c(3)} hard</span>`; };
+const totals = () => { const c = l => { const a = PROBS.filter(p => !l || p.level === l); return `<b>${a.filter(isDone).length}</b>/${a.length}`; }; return `<span>${c(0)} <small>Done</small></span><span>${c(1)} <small>Easy</small></span><span>${c(2)} <small>Medium</small></span><span>${c(3)} <small>Hard</small></span>`; };
 const THEAD = '<div class="thead" aria-hidden="true"><span>Title</span><span>Source</span><span>Topic</span><span>Difficulty</span></div>';
 const matrix = list => `<svg class="dots grow" viewBox="0 0 ${Math.min(list.length, 40)} ${Math.ceil(list.length / 40)}" role="img" aria-label="${list.filter(isDone).length} of ${list.length} done"><path class="o0" stroke-width=".4" d="${list.map((p, i) => isDone(p) ? '' : `M${i % 40 + .5} ${(i / 40 | 0) + .5}h0`).join('')}"/><path class="k0" d="${list.map((p, i) => isDone(p) ? `M${i % 40 + .5} ${(i / 40 | 0) + .5}h0` : '').join('')}"/></svg>`;
 
