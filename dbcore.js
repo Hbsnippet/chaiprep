@@ -1,0 +1,68 @@
+/* SQL engine wrapper around sql.js. Runs inside worker.js, or in the page if workers are blocked. */
+(function (g) {
+  function parseCSV(text) {
+    const rows = []; let row = [], cell = '', q = false;
+    text = text.replace(/^\uFEFF/, '');
+    const first = text.slice(0, text.search(/\r?\n|$/)), count = d => first.split(d).length;
+    const sep = [',', ';', '\t'].sort((a, b) => count(b) - count(a))[0];
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+      else if (c === '"' && cell === '') q = true;
+      else if (c === sep) { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(cell); cell = ''; if (row.length > 1 || row[0] !== '') rows.push(row); row = [];
+      } else cell += c;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  }
+  const id = n => '"' + n.replace(/"/g, '""') + '"';
+  function cleanNames(h) {
+    const seen = {};
+    return h.map((x, i) => {
+      let n = x.trim().toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '') || 'col_' + (i + 1);
+      if (/^\d/.test(n)) n = 'c_' + n;
+      while (seen[n]) n += '_2';
+      seen[n] = 1; return n;
+    });
+  }
+  class Core {
+    constructor(SQL) { this.db = new SQL.Database(); }
+    load(name, text, clean) {
+      const rows = parseCSV(text), width = rows[0].length;
+      const head = clean ? cleanNames(rows[0]) : rows[0], body = rows.slice(1);
+      const types = head.map((_, i) => {
+        let int = true, real = true, any = false;
+        for (const r of body) {
+          const v = r[i]; if (v === '' || v === undefined) continue; any = true;
+          if (!/^-?(0|[1-9]\d{0,14})$/.test(v)) int = false;
+          if (!/^-?(\d+\.?\d*|\.\d+)(e-?\d+)?$/i.test(v) || /^-?0\d/.test(v)) { real = false; break; }
+        }
+        return !any || !real ? 'TEXT' : int ? 'INTEGER' : 'REAL';
+      });
+      const db = this.db;
+      db.run('PRAGMA query_only=OFF');
+      db.run('DROP TABLE IF EXISTS ' + id(name));
+      db.run(`CREATE TABLE ${id(name)}(${head.map((h, i) => id(h) + ' ' + types[i]).join(',')})`);
+      db.run('BEGIN');
+      const st = db.prepare(`INSERT INTO ${id(name)} VALUES(${Array(width).fill('?').join(',')})`);
+      for (const r of body) st.run(head.map((_, i) => { const v = r[i]; return v === '' || v === undefined ? null : types[i] === 'TEXT' ? v : Number(v); }));
+      st.free(); db.run('COMMIT'); db.run('PRAGMA query_only=ON');
+      return { cols: head, types, rows: body.length };
+    }
+    run(sql) {
+      if (/query_only|attach\s/i.test(sql)) throw new Error('That command is turned off here.');
+      let out = null; const t = Date.now(), MAX = 20000;
+      for (const st of this.db.iterateStatements(sql)) {
+        const cols = st.getColumnNames(), rows = []; let more = false;
+        while (st.step()) { if (rows.length >= MAX) { more = true; break; } if (cols.length) rows.push(st.get()); }
+        if (cols.length) out = { cols, rows, more };
+      }
+      if (!out) throw new Error('Nothing to show. Start your query with SELECT or WITH.');
+      out.ms = Date.now() - t; return out;
+    }
+  }
+  g.SqlCore = Core;
+})(self);

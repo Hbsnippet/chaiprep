@@ -1,0 +1,19 @@
+employee_id,name,department_id,manager_id,salary,hire_date
+1,Asha Rao,,,320000,2015-04-01
+2,Vikram Shah,1,1,180000,2016-07-15
+3,Meera Iyer,2,1,210000,2016-02-10
+4,Daniel Mathew,3,1,175000,2017-09-01
+5,Farah Khan,4,1,150000,2018-01-20
+6,Rohan Das,1,2,95000,2019-05-13
+7,Sneha Kulkarni,1,2,95000,2020-08-03
+8,Imran Ali,1,2,72000,2022-11-21
+9,Kavya Nair,2,3,165000,2018-06-04
+10,Arjun Reddy,2,3,140000,2019-10-28
+11,Priya Menon,2,3,140000,2021-03-15
+12,Tom Fernandes,2,9,98000,2023-01-09
+13,Neha Gupta,3,4,110000,2019-12-02
+14,Sameer Joshi,3,4,88000,2022-04-18
+15,Lakshmi Pillai,4,5,105000,2020-02-17
+16,Karan Malhotra,4,5,160000,2018-09-24
+17,Divya Singh,2,9,215000,2021-07-05
+18,Nikhil Bose,,1,120000,2023-06-12
