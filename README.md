@@ -1,72 +1,69 @@
+<div align="center">
+
+<img src="public/icon.svg" width="72" alt="">
+
 # Sqlprep
 
-Interview practice for data analysts and business analysts: a SQL course from zero to advanced (51 lessons in five stages, for SQLite, MySQL, PostgreSQL and SQL Server), business analysis lessons, questions on real data, spoken questions and mock rounds. SQL runs in the visitor's browser. It works for guests, and login is optional.
+### Learn SQL and pass the analyst interview
 
-Built with Next.js (App Router), React and TypeScript. Every page is static.
+Go from your first `SELECT` to interview-ready, on real data, right in your browser.<br>
+Free. No login. Nothing to set up.
 
-## Run it
+## [Start learning →](https://hbsnippet.github.io/sqlprep/)
 
-Needs Node 20.9 or newer.
+[Lessons](https://hbsnippet.github.io/sqlprep/lessons/) · [Problems](https://hbsnippet.github.io/sqlprep/problems/) · [Mock interview](https://hbsnippet.github.io/sqlprep/mock/) · [Companies](https://hbsnippet.github.io/sqlprep/companies/)
 
-```bash
-npm install
-npm run dev        # http://localhost:3000
-npm run typecheck
-npm run lint
-npm run build
+<a href="https://hbsnippet.github.io/sqlprep/"><img src="public/share.png" alt="Sqlprep showing a JOIN that leaves out a department, and explaining why"></a>
+
+</div>
+
+## This query looks right. It returns nobody.
+
+```sql
+-- Who is not a manager?
+SELECT name
+FROM employees
+WHERE employee_id NOT IN (
+  SELECT manager_id FROM employees
+);
 ```
 
-## Where things are
+No error, no warning, just an empty result. One `NULL` in `manager_id` is enough to break it, and this is the kind of trap interviewers love.
 
-- `app/`: one folder for each address, plus `layout.tsx`, `globals.css`, `sitemap.ts` and `robots.ts`
-- `components/`: what the pages are made of. Files with `'use client'` at the top also run in the browser
-- `content/`: everything you may want to write or change: lessons, questions, spoken questions, datasets, links to other sites
-- `lib/engine.ts` and `public/sql/worker.js`: run SQL with SQLite (sql.js) in a worker, and check answers
-- `lib/progress.ts`, `lib/mock.ts`: progress and mock rounds, saved in the browser
-- `lib/account.ts`: login, and saving progress to Supabase
-- `lib/site.ts`: the address of every page. `lib/seo.ts`: title, description and share preview
-- `components/ui/`: standard parts from [shadcn/ui](https://ui.shadcn.com): buttons, cards, dialogs and so on. Colours and fonts are set at the top of `app/globals.css` (Tailwind CSS)
-- `lib/codemirror.ts`: the SQL editor
-- `design/SKILL.md`: the design guide the look follows
-- `scripts/build_data.py`: made the CSV files in `public/data` from the source data
+Being told "wrong answer" teaches you nothing. **Sqlprep shows you the mistake behind it**, so you don't make it in the interview.
 
-Two things are in visitors' browsers and links already, so keep them: the storage names that start with `sqlprep:`, and the ids of lessons and questions. `lib/old-links.ts` sends links from the first version, such as `/#lesson-joins`, to the new pages.
+**[Try to fix it →](https://hbsnippet.github.io/sqlprep/problems/not-managers/)**
 
-## Put it online
+## Everything you need to get ready
 
-**Vercel:** [import the repository](https://vercel.com/new) and press Deploy. No settings are needed. When you add your own domain, set `NEXT_PUBLIC_SITE_URL` to it.
+### 📘 Learn it from zero
+**51 short lessons** in five stages, 5 to 10 minutes each. Read a little, run a real query, check yourself. Pick SQLite, MySQL, PostgreSQL or SQL Server and the lessons show the commands for it. [See the lessons →](https://hbsnippet.github.io/sqlprep/lessons/)
 
-**GitHub Pages:** Settings, Pages, Source: "GitHub Actions". Each push to `main` then runs `.github/workflows/deploy.yml`.
+### 🧩 Practise on data that fights back
+**46 problems of our own**, 36 of them on real store orders and website visits, complete with missing customers, cancellations and odd charges. Add hand-picked LeetCode, DataLemur and HackerRank problems and you have **219 in one list** to tick off. [Solve one →](https://hbsnippet.github.io/sqlprep/problems/)
 
-## Turn on login (Supabase)
+### 🐞 Catch the bug before your boss does
+**12 queries that run perfectly and give the wrong answer.** Find out why. [Fix a query →](https://hbsnippet.github.io/sqlprep/fix/)
 
-1. Create a project at [supabase.com](https://supabase.com).
-2. SQL Editor: paste all of `supabase/progress.sql` and run it.
-3. Authentication, URL Configuration: set the Site URL to your site's address, and add that address followed by `/progress/` under Redirect URLs. Add `http://localhost:3000/progress/` too, to test on your computer.
-4. Authentication, Sign In / Providers: switch on GitHub or Google, and follow Supabase's guide for [GitHub](https://supabase.com/docs/guides/auth/social-login/auth-github) or [Google](https://supabase.com/docs/guides/auth/social-login/auth-google) for the client ID and secret. List the ones you switched on in `NEXT_PUBLIC_LOGIN_METHODS`.
-5. Copy `.env.example` to `.env.local` and fill in the project URL and the **publishable** key. Online, add the same names on Vercel (Settings, Environment Variables) or on GitHub (Settings, Secrets and variables, Actions, Variables), then deploy again. Never use the secret key here.
+### ⏱️ Sit the interview before the interview
+**Five questions, 40 minutes, no hints.** Three in SQL, two spoken. [Start a mock round →](https://hbsnippet.github.io/sqlprep/mock/)
 
-Email links also work: add `email` to `NEXT_PUBLIC_LOGIN_METHODS`. Supabase's built-in email only delivers to your own team, so connect an email service (custom SMTP) first.
+### 💬 Know what to say, not just what to type
+**18 spoken questions**, each with a strong answer and what weak ones get wrong. [Practise out loud →](https://hbsnippet.github.io/sqlprep/interview/)
 
-`npm test` checks that progress is not lost while it is being saved to the account. It also runs every answer, common mistake and broken query on the real data, so run it after changing `content/questions.ts` or `content/fixes.ts`.
+### 💼 Going for business analyst?
+**A 12-lesson path** on requirements, stakeholders and the SQL you need. [Take the path →](https://hbsnippet.github.io/sqlprep/business-analyst/)
 
-## Search engines
+### 📂 Bring your own data
+Open any CSV and query it on the spot. **It never leaves your device.** [Open a file →](https://hbsnippet.github.io/sqlprep/datasets/your-csv/)
 
-Each page has its own title, description, canonical address and share preview, all through `pageMeta()` in `lib/seo.ts`. The sitemap is at `/sitemap.xml`. The stage tests and the progress page are marked `noindex`. The share picture is `public/share.png`.
+## Your next interview is closer than you think
 
-## Writing a lesson
+Your first lesson takes less than 10 minutes.
 
-Lessons are in `content/course`, one file per stage. A lesson starts with `# id | Title | minutes | practice question ids | goal`. After that:
+### [Start free at hbsnippet.github.io/sqlprep →](https://hbsnippet.github.io/sqlprep/)
 
-- A plain line is a paragraph, `## ` a heading, `- ` a list and `| a | b |` a table.
-- ` ```run company ` is a live SQLite example on the `company`, `retail` or `web` tables. `lab` gives it a writable copy that resets.
-- ` ```my `, ` ```pg ` and ` ```ms ` right after an example hold its MySQL, PostgreSQL and SQL Server versions. Leave them out when the SQL is the same. `LIMIT` and `AVG` are changed for SQL Server when the page is built.
-- ` ```fail lab ` is an example that fails on purpose, and ` ```code ` one that does not run.
-- ` ```try company ` is an exercise: a `task:` line, a `hint:` line, then the answer.
-- `!trap`, `!db` and `!say` are notes. `? ` starts a quick check, with `- ` for wrong answers, `* ` for the right one and `= ` for the reason. `+ ` adds a line to "Remember".
+---
 
-## Credits
-
-- Data: [Online Retail II](https://doi.org/10.24432/C5CG6D) (D. Chen) and [Online Shoppers Purchasing Intention](https://doi.org/10.24432/C5F88Q) (C. Sakar, Y. Kastro), UCI Machine Learning Repository, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Both were changed for practice, as described on each dataset page. The company tables are invented.
-- [sql.js](https://github.com/sql-js/sql.js) 1.17.0 and [supabase-js](https://github.com/supabase/supabase-js) 2.121.0, both MIT. See `licences/`.
-- [shadcn/ui](https://github.com/shadcn-ui/ui), [Magic UI](https://magicui.design) (the dot pattern), [Radix UI](https://www.radix-ui.com), [Tailwind CSS](https://tailwindcss.com) and [CodeMirror](https://codemirror.net), all MIT. [cmdk](https://github.com/pacocoursey/cmdk) search box, MIT. [Lucide](https://lucide.dev) icons, ISC. [Inter](https://rsms.me/inter/) and [JetBrains Mono](https://fonts.google.com/specimen/JetBrains+Mono) fonts, SIL Open Font License.
+<sub>[Report a problem or share an idea](https://github.com/Hbsnippet/sqlprep/issues) · [For developers](docs/DEVELOPMENT.md) · [Credits](docs/CREDITS.md)<br>
+Real data: Online Retail II and Online Shoppers Purchasing Intention, UCI Machine Learning Repository, CC BY 4.0, changed for practice. Sqlprep is not connected to the companies or practice sites it mentions.</sub>
