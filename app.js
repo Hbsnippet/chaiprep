@@ -81,9 +81,14 @@ function feast(cv) {
 }
 const FEAST = '<canvas class="feast" role="img" aria-label="The crocodile eats the table"></canvas>';
 /* the hourglass on the mock page: sand runs dot by dot on the same grid, then the glass turns over. Tap to turn it early */
-function hourglass(cv, level) { // level: how much has run, 0 to 1, for a real countdown
-  const G = ART.glass, H = G.length, W = Math.max(...G.map(r => r.length)), R = 66, cx = 18.5, RUN = 16000, TURN = 1300, NECK = 27;
+function hourglass(cv, level) { // level: how much has run, 0 to 1, for a real countdown. That one is small, so it has fewer, bigger dots
+  const G = level ? [] : ART.glass, H = level ? 25 : G.length, W = level ? 17 : Math.max(...G.map(r => r.length)), R = level ? 26 : 66, cx = level ? 8 : 18.5, RUN = 16000, TURN = 1300, NECK = level ? 12 : 27, FLOOR = level ? 2 : 5;
   const frame = [], room = [];
+  if (level) for (let y = 0; y < H; y++) {
+    if (y < 2 || y > H - 3) { for (let x = y % (H - 1) ? 1 : 0; x < W - (y % (H - 1) ? 1 : 0); x++) frame.push([x, y, 'k']); continue; }
+    const w = Math.min(6, Math.round(Math.abs(y - NECK) * .75));
+    frame.push([cx - w - 1, y, 'p'], [cx + w + 1, y, 'k']); for (let x = cx - w; x <= cx + w; x++) room.push([x, y]);
+  }
   G.forEach((r, y) => {
     const cap = y < 5 || y >= H - 5;
     if (cap) { [...r].forEach((c, x) => c !== '.' && frame.push([x, y, c])); return; }
@@ -93,8 +98,8 @@ function hourglass(cv, level) { // level: how much has run, 0 to 1, for a real c
     for (let x = a; x < z; x++) room.push([x, y]);
   });
   const by = f => (a, b) => f(a) - f(b), off = c => Math.abs(c[0] - cx);
-  const upper = room.filter(c => c[1] < NECK), lower = room.filter(c => c[1] > NECK), n = Math.min(330, upper.length);
-  const top = upper.sort(by(c => -c[1] - off(c) * .001)).slice(0, n).sort(by(c => c[1] + off(c) * .3)); // the middle sinks first
+  const upper = room.filter(c => c[1] < NECK), lower = room.filter(c => c[1] > NECK), n = Math.min(level ? 74 : 330, upper.length);
+  const top = upper.sort(by(c => -c[1] - off(c) * .001)).slice(0, n).sort(by(c => c[1] + off(c) * (level ? .16 : .3))); // the middle sinks first
   const low = lower.sort(by(c => H - c[1] + off(c) * .75)).slice(0, n); // a cone, built from the bottom
   const flat = a => [...a].sort((p, q) => p[1] - q[1] || p[0] - q[0]), from = flat(low.map(c => [W + 1 - c[0], H - 1 - c[1]])), to = flat(top);
   let time = RUN * .3, was = 0, rate = 1, seen = true, prev = '';
@@ -103,18 +108,24 @@ function hourglass(cv, level) { // level: how much has run, 0 to 1, for a real c
     time += Math.min(now - was, 100) * rate; was = now;
     if (time >= RUN) rate = 1; if (time >= RUN + TURN) time = 0;
     const t = level ? Math.min(RUN - 1, level() * RUN) : calm.matches ? RUN * .5 : time;
-    const u = Math.max(0, (t - RUN) / TURN), k = Math.min(n, Math.floor(t / RUN * n)), step = calm.matches ? 0 : Math.floor((level ? now % 1e6 : t) / (level ? 60 : 33)), key = u || step + '/' + k + '/' + w;
+    const u = Math.max(0, (t - RUN) / TURN), run = Math.min(n, t / RUN * n), k = Math.floor(run), part = run - k, flow = calm.matches ? 0 : (level ? now : t) / (level ? 85 : 42), key = u || flow + '/' + run + '/' + w;
     if (key === prev) return; prev = key;
-    const d = Math.min(devicePixelRatio || 1, 2), cell = w / R, css = getComputedStyle(cv), C = i => css.getPropertyValue('--d' + i), ink = { p: C(1), k: C(3) }, sand = C(4), g = cv.getContext('2d');
+    const d = Math.min(devicePixelRatio || 1, 2), cell = w / R, css = getComputedStyle(cv), C = i => css.getPropertyValue('--d' + i), ink = { p: C(level ? 2 : 1), k: C(3) }, sand = C(4), g = cv.getContext('2d');
     if (cv.width !== Math.round(w * d)) { cv.width = cv.height = Math.round(w * d); }
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.scale(d * cell, d * cell); g.translate(R / 2, R / 2);
-    const dot = (x, y, c) => { g.fillStyle = c; g.beginPath(); g.arc(x - cx, y - (H - 1) / 2, .42, 0, 7); g.fill(); };
+    const dot = (x, y, c, r = 1) => { g.fillStyle = c; g.beginPath(); g.arc(x - cx, y - (H - 1) / 2, .42 * r, 0, 7); g.fill(); };
     const ease = v => v < .5 ? 4 * v * v * v : 1 - (2 - 2 * v) ** 3 / 2;
     if (!u) {
       frame.forEach(([x, y, c]) => dot(x, y, ink[c]));
-      for (let i = k; i < n; i++) dot(...top[i], sand);
+      for (let i = k; i < n; i++) dot(...top[i], sand, i === k ? 1 - part : 1); // one grain shrinks above while one grows below
       for (let i = 0; i < k; i++) dot(...low[i], sand);
-      if (k < n) { const mid = low.slice(0, k).reduce((m, c) => off(c) < 1 ? Math.min(m, c[1]) : m, H - 5); for (let y = NECK - 1; y < mid; y++) if ((y - step + 3e6) % 3) dot(18 + (y + step >> 1) % 2, y, sand); }
+      if (k < n) {
+        dot(...low[k], sand, part);
+        // the stream: an unbroken line of grains that slides down by less than a dot each frame
+        const mid = low.slice(0, k).reduce((m, c) => off(c) < 1 ? Math.min(m, c[1]) : m, H - FLOOR), from = NECK - 1, slide = flow % 1;
+        for (const [x, lag] of level ? [[cx, 0]] : [[18, 0], [19, .5]]) for (let y = from + (slide + lag) % 1; y < mid - .4; y++) dot(x, y, sand, .92);
+        if (!calm.matches && mid - from > 3) for (let i = 0; i < 4; i++) { const a = (flow / 7 + i / 4) % 1, side = i % 2 ? 1 : -1; dot(cx + side * a * (level ? 2.4 : 4), mid - 1 - Math.sin(a * Math.PI) * (1.2 + i * .3), sand, .7 * (1 - a)); } // grains bounce where it lands
+      }
       return;
     }
     // turning over: the frame fades into its own upright picture, so light still falls from the same side
@@ -179,12 +190,58 @@ function grid(res, max = 100) {
   const foot = `${res.more ? 'First 20,000 rows' : plural(res.rows.length, 'row')}${res.rows.length > max ? `, showing ${max}` : ''}`;
   return `<div class="scroll grid" tabindex="0" role="region" aria-label="Query result"><table><thead><tr>${res.cols.map((c, i) => `<th${nums[i] ? ' class="r"' : ''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${res.rows.slice(0, max).map(r => `<tr>${r.map((v, i) => v === null ? `<td class="null${nums[i] ? ' r' : ''}">NULL</td>` : `<td${nums[i] ? ' class="r"' : ''}>${esc(num(v))}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="foot">${foot}</p>`;
 }
-function friendly(e) {
+/* ---------- messages: a dotted strip with a sign in it, in the theme's quiet red, amber, green or blue ---------- */
+const SIGN = {
+  empty: ['kkkkkkk', '...k...', '...k...', '...k...', '...k...', '...k...', 'kkkkkkk'],
+  error: ['kk...kk', 'kkk.kkk', '.kkkkk.', '..kkk..', '.kkkkk.', 'kkk.kkk', 'kk...kk'],
+  warn: ['..kkk..', '..kkk..', '..kkk..', '...k...', '...k...', '.......', '..kkk..', '..kkk..'],
+  good: ['......kk', '.....kkk', 'kk..kkk.', 'kkkkkk..', '.kkkk...', '..kk....']
+};
+function strip(cv, kind) { // the dots arrive scattered and settle on the grid
+  const m = SIGN[kind], cell = 5, t0 = performance.now(), rnd = (x, y, k) => { const v = Math.sin(x * 127.1 + y * 311.7 + k * 74.7) * 43758.5; return v - Math.floor(v); };
+  const draw = now => {
+    const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+    const d = Math.min(devicePixelRatio || 1, 2), css = getComputedStyle(cv), C = i => css.getPropertyValue('--m' + i), left = calm.matches ? 0 : (1 - Math.min(1, (now - t0) / 650)) ** 3;
+    cv.width = Math.round(w * d); cv.height = Math.round(h * d); const g = cv.getContext('2d'); g.scale(d, d);
+    const cols = Math.floor(w / cell), rows = Math.ceil(h / cell), x0 = 3, y0 = Math.max(2, Math.min(4, Math.round((h / cell - m.length) / 2)));
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const on = (m[y - y0] || '')[x - x0] === 'k', near = x >= x0 - 1 && x <= x0 + m[0].length && y >= y0 - 1 && y <= y0 + m.length, r = on ? .46 : near ? 0 : .4 * (1 - x / cols); if (r < .05) continue;
+      g.fillStyle = C(on ? 3 : rnd(x, y, 3) < .35 * (1 - x / cols) ? 2 : 1); g.beginPath();
+      g.arc((x + .5 + (rnd(x, y, 1) - .5) * 9 * left) * cell, (y + .5 + (rnd(x, y, 2) - .5) * 9 * left) * cell, r * cell, 0, 7); g.fill();
+    }
+  };
+  const loop = now => { if (!cv.isConnected) return; draw(now); if (!calm.matches && now - t0 < 700) requestAnimationFrame(loop); };
+  const ro = new ResizeObserver(() => cv.isConnected ? draw(performance.now()) : ro.disconnect()); ro.observe(cv);
+  paints.set(cv, () => draw(performance.now())); requestAnimationFrame(loop);
+}
+function message(el, kind, title, html = '') {
+  el.className = 'note msg ' + kind; el.innerHTML = `<canvas aria-hidden="true"></canvas><div class="mt"><p><b>${esc(title)}</b></p>${html}</div>`; strip($('canvas', el), kind);
+}
+const blank = sql => !sql.replace(/--.*$/gm, '').replace(/\/\*[\s\S]*?(\*\/|$)/g, '').replace(/[;\s]/g, '');
+const emptyMsg = (el, box, check) => {
+  message(el, 'empty', check ? 'There is no answer to check yet' : 'There is nothing to run yet', '<p>The editor is empty. Write a query that starts with SELECT, then try again.</p>');
+  const ed = $('.ide', box), ta = $('textarea', box); ed.classList.add('miss'); if (matchMedia('(pointer:fine)').matches) ta.focus();
+  ta.addEventListener('input', () => { ed.classList.remove('miss'); if (el.classList.contains('empty')) { el.className = 'note'; el.innerHTML = ''; } }, { once: true });
+};
+/* what went wrong, and the line it is on when that word is there only once */
+function errorMsg(el, e, sql, foot = '') {
+  const m = e.message || String(e), word = (m.match(/near "(.+)": syntax error/) || m.match(/no such (?:column|table|function): (.+)/) || [])[1];
+  let at = ''; const lines = sql.split('\n');
+  if (word) {
+    const hits = lines.flatMap((l, i) => { const a = []; for (let j = l.indexOf(word); j >= 0; j = l.indexOf(word, j + word.length)) if (!/\w/.test(word[0]) || !/\w/.test(l[j - 1] || '') && !/\w/.test(l[j + word.length] || '')) a.push([i, j]); return a; });
+    if (hits.length === 1) { const [i, j] = hits[0], l = lines[i]; at = `<pre class="at scroll"><span>Line ${i + 1}</span>${esc(l.slice(0, j).trimStart())}<mark>${esc(word)}</mark>${esc(l.slice(j + word.length))}</pre>`; }
+  }
+  const slow = /ran for more than/.test(m), load = /Could not load/.test(m), none = /^Nothing to show/.test(m);
+  message(el, slow || load || none ? 'warn' : 'error', slow ? 'Your query took too long' : load ? 'The data did not load' : none ? 'There is no result to show' : 'Your query has an error', `<p>${esc(friendly(e, sql))}</p>${at}${foot}`);
+}
+function friendly(e, sql = '') {
   const m = e.message || String(e); let x;
   if (x = m.match(/no such column: (.+)/)) return `There is no column called ${x[1]}. Check the spelling in the table list, and that its table is in FROM or JOIN. Text values need single quotes.`;
   if (x = m.match(/no such table: (.+)/)) return `There is no table called ${x[1]} here. The table list shows the names you can use.`;
   if (x = m.match(/ambiguous column name: (.+)/)) return `${x[1]} is in more than one table. Say which one you mean, such as o.${x[1].split('.').pop()}.`;
-  if (x = m.match(/near "(.*)": syntax error/)) return `SQL stopped understanding at "${x[1]}". The mistake is usually just before it: a missing comma, bracket or keyword.`;
+  const start = (sql.replace(/--.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '').match(/[a-z]+/i) || [''])[0].toUpperCase();
+  if (/syntax error/.test(m) && start && !/^(SELECT|WITH|VALUES|EXPLAIN|INSERT|UPDATE|DELETE|REPLACE|CREATE|DROP|ALTER|BEGIN|COMMIT|ROLLBACK|PRAGMA|ANALYZE|SAVEPOINT|RELEASE|END)$/.test(start)) return `A query starts with SELECT, or WITH for a CTE. Yours starts with ${start}.`;
+  if (x = m.match(/near "(.*)": syntax error/)) return `SQL stopped understanding at "${x[1]}". The mistake is usually just before it: a comma too many or too few, or a missing bracket or keyword.`;
   if (/incomplete input/.test(m)) return 'The query stops too early. Look for an unclosed bracket or quote.';
   if (/misuse of aggregate/.test(m)) return 'COUNT, SUM and AVG cannot go in WHERE. Use HAVING, after GROUP BY.';
   if (/misuse of window/.test(m)) return 'A window function cannot go in WHERE. Put it in a CTE, then filter outside.';
@@ -221,22 +278,25 @@ function workspace(el, q, o = {}) {
       say('info', `<pre class="sol scroll">${paint(q.sql).trimEnd()}</pre>${q.why ? `<p>${md(q.why)}</p>` : ''}<button class="btn line" data-a="use">Put this in the editor</button>`); return;
     }
     if (a === 'use') { ed.value = q.sql; Store.draft(key, q.sql); say('', ''); return go('run'); }
-    const sql = ed.value.trim(); if (!sql) return say('info', '<p>Write a query first. The hint can get you started.</p>');
+    const sql = ed.value.trim(); if (blank(sql)) { out.innerHTML = ''; return emptyMsg(note, el, a === 'check'); }
     busy = true; $$('.acts button', el).forEach(b => b.disabled = true);
     const wait = setTimeout(() => say('info', '<p>Running</p>'), 250), tell = t => { clearTimeout(wait); say('info', `<p>${esc(t)}</p>`); };
     try {
-      if (a === 'run') { const r = await Engine.run(q.db, sql, tell); clearTimeout(wait); say('', ''); out.innerHTML = grid(r); }
+      if (a === 'run') { const r = await Engine.run(q.db, sql, tell); clearTimeout(wait); out.innerHTML = grid(r);
+        if (quiet) say('', ''); else if (!r.rows.length) message(note, 'warn', 'It ran, but no rows came back', '<p>Take out one condition at a time to see which one removes everything.</p>');
+        else say('ran', '<p>It ran. This is your result, not a check. Press Check answer when it looks right.</p>'); }
       else {
         const r = await Engine.check(q, sql, tell); clearTimeout(wait); out.innerHTML = grid(r.res);
         if (!quiet && !o.ex) Store.mark('tries', q.id, (S().tries[q.id] || 0) + 1);
         o.onCheck && o.onCheck(r.ok);
-        if (r.ok && o.ex) { Store.mark('ex', key, Date.now()); say('good', '<p><b>Correct.</b> Your result matches.</p>' + FEAST); feast($('.feast', note)); }
+        if (r.ok && o.ex) { Store.mark('ex', key, Date.now()); message(note, 'good', 'Correct', '<p>Your result matches.</p>' + FEAST); feast($('.feast', note)); }
         else if (r.ok) {
           if (!quiet && !S().solved[q.id]) Store.mark('solved', q.id, { at: Date.now(), help: S().seen[q.id] ? 1 : 0 });
-          say('good', o.mock ? '<p><b>Correct.</b></p>' : `${FEAST}<p><b>Correct.</b> ${md(q.why)}</p>${follow(q)}`); if (!o.mock) feast($('.feast', note));
-        } else say('bad', o.mock ? '<p><b>Not yet.</b> You will see why at the end of the round.</p>' : `<p><b>${r.trap ? 'You hit a classic trap.' : 'Not yet.'}</b> ${r.trap ? md(r.why) : esc(r.why)}</p>`);
+          message(note, 'good', 'Correct', o.mock ? '<p>Your result matches. Go to the next question.</p>' : `<p>${md(q.why)}</p>${FEAST}${follow(q)}`); if (!o.mock) feast($('.feast', note));
+        } else if (o.mock) message(note, 'error', 'Wrong answer', '<p>Your query ran, but the result does not match. You can change it and check again. The reason comes after the round.</p>');
+        else message(note, r.trap ? 'warn' : 'error', r.trap ? 'You hit a classic trap' : 'Wrong answer', `<p>${r.trap ? md(r.why) : esc(r.why)}</p><details><summary>See the expected result</summary>${grid(r.ref, 10)}</details>`);
       }
-    } catch (e) { clearTimeout(wait); out.innerHTML = ''; say('bad', `<p>${esc(friendly(e))}</p>`); }
+    } catch (e) { clearTimeout(wait); out.innerHTML = ''; errorMsg(note, e, sql, a === 'check' && o.mock ? '<p class="foot">This does not count as a wrong answer.</p>' : ''); }
     busy = false; $$('.acts button', el).forEach(b => b.disabled = false);
   }
   el.addEventListener('click', e => {
@@ -304,7 +364,7 @@ function example(el, l, i) {
       $('[data-copy]', el).onclick = async e => { try { await navigator.clipboard.writeText(here.v); e.target.textContent = 'Copied'; } catch (x) { getSelection().selectAllChildren($('.ro', el)); e.target.textContent = 'Selected'; } };
     }
     $$('[data-v]', el).forEach(x => x.onclick = () => { on = +x.dataset.v; show(); $(`[data-v="${on}"]`, el).focus({ preventScroll: true }); });
-    const n = $('.note', el), go = async () => { try { const r = await Engine.run(ds, ed ? ed.value : sql, t => { n.className = 'note info'; n.textContent = t; }); n.className = 'note'; n.textContent = ''; $('.out', el).innerHTML = grid(r, 30); } catch (e) { n.className = 'note bad'; n.textContent = friendly(e); $('.out', el).innerHTML = ''; } };
+    const n = $('.note', el), go = async () => { if (ed && blank(ed.value)) { $('.out', el).innerHTML = ''; return emptyMsg(n, el); } try { const r = await Engine.run(ds, ed ? ed.value : sql, t => { n.className = 'note info'; n.textContent = t; }); n.className = 'note'; n.textContent = ''; $('.out', el).innerHTML = grid(r, 30); } catch (e) { errorMsg(n, e, ed ? ed.value : sql); $('.out', el).innerHTML = ''; } };
     if (!code) $('[data-run]', el).onclick = go;
   };
   show();
@@ -448,7 +508,7 @@ const V = {
     if (id !== 'mine' && !DATASETS[id]) return V.none();
     const d = DATASETS[id], mine = id === 'mine';
     main.innerHTML = `<section class="band"><p class="back"><a href="#data">All datasets</a></p><h1 class="sm">${mine ? 'Your own CSV' : esc(d.name)}</h1><p class="lead">${mine ? 'Files are read in your browser and are not uploaded. They are gone when you close or reload the page.' : esc(d.about)}</p>${mine ? '<p><label class="btn" for="csv">Add CSV files</label><input id="csv" class="vh" type="file" accept=".csv,.tsv,.txt,text/csv" multiple></p><p class="note" id="csvn" aria-live="polite"></p>' : `<p class="foot">${esc(d.size)}. ${esc(d.span)}.</p>`}</section><section class="band stageband"><div class="win"><div class="side"><h2 class="sm">Tables</h2><div class="schema" id="sch"></div></div><div id="pg"><div class="edbox"></div><div class="acts"><button class="btn">Run</button></div><div class="note" aria-live="polite"></div><div class="out"></div></div></div></section>${mine || !d.real ? '' : `<section class="band"><div class="two"><div><h2>${esc(d.brief.title)}</h2><p>${esc(d.brief.goal)}</p><ol class="plain">${d.brief.steps.map(s => `<li>${md(s)}</li>`).join('')}</ol></div><div><h2>About this data</h2><p>${md(d.changes)}</p><p>${esc(d.credit)} <a href="${d.link}">Source</a>. Licence: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p></div></div></section>`}`;
-    const pg = $('#pg'), n = $('.note', pg), go = async () => { if (mine && !tablesOf('mine').length) { n.className = 'note info'; n.textContent = 'Add a CSV file first.'; return; } try { const r = await Engine.run(id, ed.value, t => { n.className = 'note info'; n.textContent = t; }); n.className = 'note'; n.textContent = ''; $('.out', pg).innerHTML = grid(r, 200); } catch (e) { n.className = 'note bad'; n.textContent = friendly(e); $('.out', pg).innerHTML = ''; } };
+    const pg = $('#pg'), n = $('.note', pg), go = async () => { if (mine && !tablesOf('mine').length) { n.className = 'note info'; n.textContent = 'Add a CSV file first.'; return; } if (blank(ed.value)) { $('.out', pg).innerHTML = ''; return emptyMsg(n, pg); } try { const r = await Engine.run(id, ed.value, t => { n.className = 'note info'; n.textContent = t; }); n.className = 'note'; n.textContent = ''; $('.out', pg).innerHTML = grid(r, 200); } catch (e) { errorMsg(n, e, ed.value); $('.out', pg).innerHTML = ''; } };
     let ed; const build = v => { ed = editor($('.edbox', pg), { id: 'free-' + id, value: v, label: 'Your SQL', ds: id, run: go, reset: mine ? v : d.start }); ed.ta.addEventListener('input', () => Store.draft('free-' + id, ed.value)); };
     build(Store.draft('free-' + id) ?? (mine ? '' : d.start)); $('.btn', pg).onclick = go;
     const sch = () => $('#sch').innerHTML = schema(id, innerWidth > 860) || '<p class="foot">No files yet.</p>'; sch();
@@ -511,14 +571,22 @@ function mockView() {
   if (mock.over || Date.now() > mock.end) return mockEnd();
   const it = mock.items[mock.i], q = it.t === 'q' ? byId(Q, it.id) : byId(I, it.id);
   if (!q) { mock = null; keep(); return mockView(); }
-  main.innerHTML = `<section class="band stageband"><div class="mbar"><span>Question ${mock.i + 1} of ${mock.items.length}</span><span class="clock"><canvas id="sand" role="img" aria-label="Hourglass showing the time left"></canvas><b id="left" role="timer"></b></span><button class="btn text" id="stop">End round</button></div>${it.t === 'q' ? `<div class="win"><div class="side"><h1 class="sm">${esc(q.title)}</h1><p class="ask">${md(q.ask)}</p><div class="schema">${schema(q.db, innerWidth > 860)}</div></div><div id="ws"></div></div>` : `<div class="win solo"><div class="read"><h1 class="sm">${esc(q.q)}</h1><div id="ws"></div></div></div>`}<p class="acts">${mock.i ? '<button class="btn line" id="pv">Back</button>' : ''}<button class="btn" id="nx">${mock.i < mock.items.length - 1 ? 'Next question' : 'Finish round'}</button></p></section>`;
+  main.innerHTML = `<section class="band stageband"><div class="mbar"><span>Question ${mock.i + 1} of ${mock.items.length}</span><span class="clock"><canvas id="sand" role="img" aria-label="Hourglass showing the time left"></canvas><b id="left" role="timer"></b></span><button class="btn text" id="stop">End round</button></div>${it.t === 'q' ? `<div class="win"><div class="side"><h1 class="sm">${esc(q.title)}</h1><p class="ask">${md(q.ask)}</p><div class="schema">${schema(q.db, innerWidth > 860)}</div></div><div id="ws"></div></div>` : `<div class="win solo"><div class="read"><h1 class="sm">${esc(q.q)}</h1><div id="ws"></div></div></div>`}<p class="acts">${mock.i ? '<button class="btn line" id="pv">Back</button>' : ''}<button class="btn" id="nx">${mock.i < mock.items.length - 1 ? 'Next question' : 'Finish round'}</button></p><div class="note" id="sure" aria-live="polite"></div></section>`;
   if (it.t === 'q') workspace($('#ws'), q, { mock: true, key: 'mock-' + q.id, onCheck: ok => { it.res = it.res === true || ok; keep(); } });
   else spoken($('#ws'), q, { mock: true, onScore: (n, of) => { it.res = [n, of]; keep(); } });
   hourglass($('#sand'), () => 1 - (mock ? mock.end - Date.now() : 0) / ROUND);
   const mv = d => { mock.i += d; keep(); mockView(); scrollTo(0, 0); };
-  $('#nx').onclick = () => { if (mock.i < mock.items.length - 1) mv(1); else { mock.over = 1; keep(); mockEnd(); scrollTo(0, 0); } };
+  const finish = () => { // ending is final, so first say what would be left behind
+    const end = () => { mock.over = 1; keep(); mockEnd(); scrollTo(0, 0); }, nums = f => mock.items.map((x, i) => f(x) ? i + 1 : 0).filter(Boolean), say = (a, one, many) => a.length ? `<p>${a.length > 1 ? `Questions ${a.slice(0, -1).join(', ')} and ${a[a.length - 1]} ${many}` : `Question ${a[0]} ${one}`}.</p>` : '';
+    const wrote = x => x.t === 'q' && !blank(Store.draft('mock-' + x.id) || ''), open = nums(x => x.res === null && !wrote(x)), loose = nums(x => x.res === null && wrote(x));
+    if (!open.length && !loose.length) return end();
+    message($('#sure'), 'warn', 'End the round now?', `${say(loose, 'has SQL that you did not check, so it will not count', 'have SQL that you did not check, so they will not count')}${say(open, 'has no answer yet', 'have no answer yet')}<p class="acts"><button class="btn" id="stay">Keep going</button><button class="btn line" id="sureend">End round</button></p>`);
+    $('#stay').onclick = () => { $('#sure').className = 'note'; $('#sure').innerHTML = ''; }; $('#sureend').onclick = end;
+    $('#sure').scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' }); $('#stay').focus({ preventScroll: true });
+  };
+  $('#nx').onclick = () => { if (mock.i < mock.items.length - 1) mv(1); else finish(); };
   if ($('#pv')) $('#pv').onclick = () => mv(-1);
-  $('#stop').onclick = () => { mock.over = 1; keep(); mockEnd(); };
+  $('#stop').onclick = () => finish();
   const tickr = () => { const s = Math.max(0, Math.round((mock.end - Date.now()) / 1000)); const el = $('#left'); if (!el) return clearInterval(clock); el.innerHTML = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}<i> left</i>`; el.classList.toggle('low', s <= 300); if (!s) { mock.over = 1; keep(); mockEnd(); } };
   tickr(); clock = setInterval(tickr, 1000);
 }

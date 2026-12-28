@@ -38,6 +38,10 @@ Keep it ordinary: file name bar, line numbers, SQL colours, Reset and Copy. It f
 
 Five numbered stages, each a card with its own progress dots, all open to everyone. A lesson has short text, live examples, one tab for each spelling of the SQL, a "Your turn" exercise, quick checks and a "Remember" list. Nothing is locked: a test lets people skip a stage.
 
+## Messages
+
+Every answer from Run and Check answer is a card with a strip of dots on the left and a sign made of dots: blue for an empty editor, red for an error or a wrong answer, amber for a trap, no rows, a slow query or ending the round, green for correct. Each colour has three quiet steps (`--e`, `--w`, `--o`, and `--d` for blue), as soft as the slate blue. The dots arrive scattered and settle. The title says what happened, and the text says what to do next. If the bad word is there only once, show its line.
+
 ## Words
 
 Say what the thing is: "Problems", "Lessons", "Check answer". When an answer is wrong, name the mistake and the fix.
