@@ -1,21 +1,26 @@
 'use client';
 
+import { ArrowLeft, ArrowRight, ChevronRight, List, Play } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Editor, ReadOnlySql } from '@/components/editor';
-import { Tick } from '@/components/marks';
-import { EmptyMessage, ErrorMessage, Note } from '@/components/message';
+import { Mark } from '@/components/marks';
+import { Busy, EmptyMessage, ErrorMessage } from '@/components/message';
 import { ResultGrid } from '@/components/result-grid';
 import { Md } from '@/components/text';
+import { Button } from '@/components/ui/button';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Choices } from '@/components/workspace';
 import { SQL_TYPE_IDS, SQL_TYPE_NAMES } from '@/content/topics';
-import { sqlType, useMedia } from '@/lib/browser';
+import { sqlType } from '@/lib/browser';
 import { run } from '@/lib/engine';
 import { countLessons, flag, lessonDone, setDraft, useDraft, useProgress } from '@/lib/progress';
 import { paths } from '@/lib/site';
 import { isBlank } from '@/lib/text';
 import type { CodeBlock, DatabaseId, LessonInfo, QuizBlock, RunBlock, SqlType, Stage } from '@/lib/types';
+import { cn } from '@/lib/utils';
 
 /* ---------- an example, with one tab for each spelling ---------- */
 export function Example({ block, draftKey }: { block: RunBlock | CodeBlock; draftKey: string }) {
@@ -35,15 +40,22 @@ export function Example({ block, draftKey }: { block: RunBlock | CodeBlock; draf
   const here = tabs[on];
 
   return (
-    <div className="snip">
+    <div className="space-y-3">
       {tabs.length > 1 && (
-        <div className="vers" role="group" aria-label="Type of SQL">
+        <ToggleGroup
+          type="single"
+          spacing={1}
+          className="flex-wrap rounded-lg bg-secondary p-1"
+          aria-label="Type of SQL"
+          value={String(on)}
+          onValueChange={(v) => v && setPicked({ tab: +v, type })}
+        >
           {tabs.map((t, i) => (
-            <button key={i} type="button" aria-pressed={i === on} onClick={() => setPicked({ tab: i, type })}>
+            <ToggleGroupItem key={i} value={String(i)} className="h-8 data-[state=on]:bg-card">
               {names(t.types)}
-            </button>
+            </ToggleGroupItem>
           ))}
-        </div>
+        </ToggleGroup>
       )}
       {block.type === 'code' ? (
         <ReadOnlySql title={names(here.types)}>{here.sql}</ReadOnlySql>
@@ -74,7 +86,7 @@ function Runnable({ db, sql, draftKey, fails, shown }: RunnableProps) {
       return setOut(<EmptyMessage key={nudge} />);
     }
     try {
-      const result = await run(db, text, (t) => setOut(<Note>{t}</Note>));
+      const result = await run(db, text, (t) => setOut(<Busy>{t}</Busy>));
       setOut(<ResultGrid result={result} max={30} />);
     } catch (e) {
       setOut(<ErrorMessage key={Date.now()} error={e} sql={text} />);
@@ -104,15 +116,14 @@ function Runnable({ db, sql, draftKey, fails, shown }: RunnableProps) {
           nudge={nudge}
         />
       )}
-      <div className="acts">
-        <button type="button" className="btn line" onClick={go}>
+      <div className="flex items-center gap-3">
+        <Button variant="outline" onClick={go}>
+          <Play />
           Run
-        </button>
-        <span className="foot">{hint}</span>
+        </Button>
+        <span className="text-sm text-muted-foreground">{hint}</span>
       </div>
-      <div className="out" aria-live="polite">
-        {out}
-      </div>
+      <div aria-live="polite">{out}</div>
     </>
   );
 }
@@ -125,12 +136,12 @@ export function Quiz({ quiz, onAnswer }: { quiz: QuizBlock; onAnswer?: (right: b
     onAnswer?.(i === quiz.answer);
   };
   return (
-    <div className="quiz" role="group" aria-label="Quick check">
+    <div data-quiz="" className="space-y-3 rounded-xl border bg-card p-4 sm:p-5" role="group" aria-label="Quick check">
       <Choices question={quiz.q} options={quiz.options} answer={quiz.answer} chosen={chosen} onChoose={choose} />
       <div aria-live="polite">
         {chosen !== null && (
-          <p className="sowhy">
-            <b>{chosen === quiz.answer ? 'Right.' : 'Not quite.'}</b> <Md>{quiz.why}</Md>
+          <p>
+            <strong>{chosen === quiz.answer ? 'Right.' : 'Not quite.'}</strong> <Md>{quiz.why}</Md>
           </p>
         )}
       </div>
@@ -139,47 +150,80 @@ export function Quiz({ quiz, onAnswer }: { quiz: QuizBlock; onAnswer?: (right: b
 }
 
 /* ---------- the list of lessons beside a lesson ---------- */
-export function LessonMenu({ stages, lessons, current }: { stages: Stage[]; lessons: LessonInfo[]; current: string }) {
-  const progress = useProgress();
-  const wide = useMedia('(min-width: 1041px)');
-  const aside = useRef<HTMLElement>(null);
+type MenuProps = { stages: Stage[]; lessons: LessonInfo[]; current: string };
+/** A column on wide screens. On smaller ones, a button that opens the same list. */
+export function LessonMenu(props: MenuProps) {
+  const { current } = props;
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const box = aside.current!;
-    const me = box.querySelector<HTMLElement>('[aria-current]');
-    if (wide && me && box.scrollHeight > box.clientHeight) box.scrollTop = me.offsetTop - box.clientHeight / 2;
-  }, [wide, current]);
+    const el = box.current!;
+    const here = el.querySelector<HTMLElement>('[aria-current]');
+    if (here && el.scrollHeight > el.clientHeight) el.scrollTop = here.offsetTop - el.clientHeight / 2;
+  }, [current]);
+  return (
+    <>
+      <div ref={box} className="sticky top-16 hidden h-[calc(100dvh-4rem)] overflow-y-auto border-r py-6 pr-4 lg:block">
+        <MenuList {...props} />
+      </div>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetTrigger asChild>
+          <Button variant="outline" className="mt-6 w-full justify-start lg:hidden">
+            <List />
+            All lessons
+          </Button>
+        </SheetTrigger>
+        <SheetContent side="left" className="w-[85%] gap-0 overflow-y-auto" aria-describedby={undefined}>
+          <SheetHeader className="border-b">
+            <SheetTitle>Lessons</SheetTitle>
+          </SheetHeader>
+          <div className="p-2">
+            <MenuList {...props} onPick={() => setOpen(false)} />
+          </div>
+        </SheetContent>
+      </Sheet>
+    </>
+  );
+}
+
+function MenuList({ stages, lessons, current, onPick }: MenuProps & { onPick?: () => void }) {
+  const progress = useProgress();
   const stage = lessons.find((l) => l.id === current)!.stage;
   return (
-    <aside ref={aside}>
-      <details className="toc" open={wide}>
-        <summary>All lessons</summary>
-        <nav aria-label="Lessons">
-          {stages.map((g) => {
-            const list = lessons.filter((l) => l.stage === g.id);
-            return (
-              <details key={g.id} open={g.id === stage}>
-                <summary>
-                  {g.title}{' '}
-                  <span>
-                    {countLessons(progress, list)}/{list.length}
-                  </span>
-                </summary>
-                <ol>
-                  {list.map((l) => (
-                    <li key={l.id}>
-                      <Link href={paths.lesson(l.id)} aria-current={l.id === current ? 'page' : undefined}>
-                        <Tick done={lessonDone(progress, l.id)} />
-                        {l.title}
-                      </Link>
-                    </li>
-                  ))}
-                </ol>
-              </details>
-            );
-          })}
-        </nav>
-      </details>
-    </aside>
+    <nav aria-label="Lessons" className="space-y-1 text-sm">
+      {stages.map((g) => {
+        const list = lessons.filter((l) => l.stage === g.id);
+        return (
+          <details key={g.id} open={g.id === stage} className="group">
+            <summary className="flex min-h-10 list-none items-center gap-2 rounded-md px-2 font-semibold hover:bg-muted">
+              <ChevronRight className="size-4 text-muted-foreground group-open:rotate-90" aria-hidden="true" />
+              {g.title}
+              <span className="ml-auto font-normal text-muted-foreground tabular-nums">
+                {countLessons(progress, list)}/{list.length}
+              </span>
+            </summary>
+            <ol className="mb-2">
+              {list.map((l) => (
+                <li key={l.id}>
+                  <Link
+                    href={paths.lesson(l.id)}
+                    aria-current={l.id === current ? 'page' : undefined}
+                    onClick={onPick}
+                    className={cn(
+                      'flex min-h-10 items-center gap-2.5 rounded-md px-2 py-1.5 leading-snug text-muted-foreground hover:bg-muted hover:text-foreground',
+                      l.id === current && 'bg-accent font-medium text-accent-foreground hover:bg-accent',
+                    )}
+                  >
+                    <Mark kind={lessonDone(progress, l.id) ? 'done' : 'open'} />
+                    {l.title}
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </details>
+        );
+      })}
+    </nav>
   );
 }
 
@@ -193,22 +237,33 @@ export function LessonEnd({ id, previous, next }: { id: string; previous: Neighb
     router.push(next ? paths.lesson(next.id) : paths.lessons);
   };
   let label = done ? 'All lessons' : 'Finish the course';
-  if (next) label = (done ? 'Next: ' : 'Done. Next: ') + next.title;
+  if (next) label = done ? 'Next lesson' : 'Mark done and continue';
   return (
-    <div className="acts end">
-      {previous && (
-        <Link className="btn line" href={paths.lesson(previous.id)}>
-          Back
-        </Link>
+    <div className="mt-12 border-t pt-6">
+      {next && (
+        <p className="mb-4 text-muted-foreground">
+          Next lesson: <span className="font-medium text-foreground">{next.title}</span>
+        </p>
       )}
-      <button type="button" className="btn" onClick={finish}>
-        {label}
-      </button>
-      {done && (
-        <button type="button" className="btn text" onClick={() => flag('lessons', id, false)}>
-          Mark as not done
-        </button>
-      )}
+      <div className="flex flex-wrap gap-2">
+        {previous && (
+          <Button asChild variant="outline" size="lg">
+            <Link href={paths.lesson(previous.id)}>
+              <ArrowLeft />
+              Back
+            </Link>
+          </Button>
+        )}
+        <Button size="lg" onClick={finish}>
+          {label}
+          <ArrowRight />
+        </Button>
+        {done && (
+          <Button variant="ghost" size="lg" onClick={() => flag('lessons', id, false)}>
+            Mark as not done
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

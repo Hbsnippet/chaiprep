@@ -30,6 +30,7 @@ function setting<T extends string>(key: string, valid: (v: string) => v is T, fa
     return value;
   };
   return {
+    get,
     set(v: T) {
       value = v;
       try {

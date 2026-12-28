@@ -1,7 +1,9 @@
+import { Container, PageHeader } from '@/components/layout';
 import { Rows } from '@/components/lists';
 import { INTERVIEW } from '@/content/interview';
 import { pageMeta } from '@/lib/seo';
 import { paths } from '@/lib/site';
+import type { SpokenQuestion } from '@/lib/types';
 
 export const metadata = pageMeta({
   title: 'Data analyst and business analyst interview questions',
@@ -10,32 +12,30 @@ export const metadata = pageMeta({
   path: paths.interview,
 });
 
+const ROLE_LISTS = [
+  ['Both roles', (q: SpokenQuestion) => q.role.length === 2],
+  ['Data analyst', (q: SpokenQuestion) => q.role.length === 1 && q.role[0] === 'da'],
+  ['Business analyst', (q: SpokenQuestion) => q.role.length === 1 && q.role[0] === 'ba'],
+] as const;
+
 export default function InterviewPage() {
-  const kinds = [...new Set(INTERVIEW.map((q) => q.kind))];
   return (
     <>
-      <section className="band top">
-        <h1>Spoken questions</h1>
-        <p className="lead">Answer first, in your own words. Then tick what you covered and read a strong answer.</p>
-      </section>
-      <section className="band">
-        <div className="masonry">
-          {kinds.map((kind) => (
-            <div key={kind}>
-              <h2>{kind}</h2>
-              <ul className="list">
-                <Rows
-                  rows={INTERVIEW.filter((q) => q.kind === kind).map((q) => ({
-                    type: 'spoken',
-                    id: q.id,
-                    title: q.q,
-                  }))}
-                />
-              </ul>
-            </div>
-          ))}
-        </div>
-      </section>
+      <PageHeader
+        title="Spoken interview questions"
+        lead="Answer first, in your own words. Then tick what you covered and read a strong answer."
+      />
+      <Container className="space-y-10 py-10">
+        {ROLE_LISTS.map(([name, belongs]) => (
+          <section key={name}>
+            <h2 className="mb-4 text-2xl">{name}</h2>
+            <Rows
+              rows={INTERVIEW.filter(belongs).map((q) => ({ type: 'spoken', id: q.id, title: q.q, kind: q.kind }))}
+              className="overflow-hidden rounded-xl border bg-card"
+            />
+          </section>
+        ))}
+      </Container>
     </>
   );
 }

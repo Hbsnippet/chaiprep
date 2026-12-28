@@ -1,7 +1,11 @@
 'use client';
 
 import { useState } from 'react';
+import { Message } from '@/components/message';
 import { Md } from '@/components/text';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Textarea } from '@/components/ui/textarea';
 import { saveSpoken, setDraft, useDraft, useProgress } from '@/lib/progress';
 import type { SpokenQuestion } from '@/lib/types';
 
@@ -32,52 +36,58 @@ export function Spoken({
 
   return (
     <div>
-      <label htmlFor={draftKey}>Your answer in short notes (optional)</label>
-      <textarea
+      <label htmlFor={draftKey} className="mb-2 block font-medium">
+        Your answer in short notes (optional)
+      </label>
+      <Textarea
         id={draftKey}
-        className="ans"
-        rows={5}
+        className="min-h-36 bg-card text-base"
         value={notes}
         onChange={(e) => setDraft(draftKey, e.target.value)}
       />
       {!ticked ? (
-        <p className="acts">
-          <button type="button" className="btn" onClick={open}>
-            Check my answer
-          </button>
-        </p>
+        <Button size="lg" className="mt-4" onClick={open}>
+          Check my answer
+        </Button>
       ) : (
-        <div className="pts">
-          <h2>What did you cover?</h2>
-          <p className="foot">
-            Tick only what you actually said.
-            {last && !onScore && ` Last time you covered ${last.n} of ${last.of}.`}
-          </p>
-          {q.points.map((point, i) => (
-            <label key={i} className="ck">
-              <input
-                type="checkbox"
-                checked={ticked[i]}
-                onChange={(e) => score(ticked.map((x, j) => (j === i ? e.target.checked : x)))}
-              />
-              <span>
-                <Md>{point}</Md>
-              </span>
-            </label>
-          ))}
-          <p className="score" aria-live="polite">
-            {ticked.filter(Boolean).length} of {ticked.length} covered
-          </p>
-          <h2>One strong answer</h2>
-          <p>
-            <Md>{q.sample}</Md>
-          </p>
-          <div className="box trap">
-            <b>What weak answers do</b>
+        <div className="mt-10 space-y-8">
+          <section>
+            <h2 className="text-xl">What did you cover?</h2>
+            <p className="mt-1 text-muted-foreground">
+              Tick only what you actually said.
+              {last && !onScore && ` Last time you covered ${last.n} of ${last.of}.`}
+            </p>
+            <ul className="mt-4 divide-y rounded-xl border bg-card">
+              {q.points.map((point, i) => (
+                <li key={i}>
+                  <label className="flex cursor-pointer items-start gap-3 px-4 py-3 hover:bg-muted">
+                    <Checkbox
+                      className="mt-1 size-5 border-input"
+                      checked={ticked[i]}
+                      onCheckedChange={(on) => score(ticked.map((x, j) => (j === i ? on === true : x)))}
+                    />
+                    <span>
+                      <Md>{point}</Md>
+                    </span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 font-medium" aria-live="polite">
+              {ticked.filter(Boolean).length} of {ticked.length} covered
+            </p>
+          </section>
+          <section>
+            <h2 className="mb-2 text-xl">One strong answer</h2>
+            <p className="max-w-prose">
+              <Md>{q.sample}</Md>
+            </p>
+          </section>
+          <Message kind="warn" title="What weak answers do">
             <p>
               <Md>{q.miss}</Md>
             </p>
-          </div>
+          </Message>
         </div>
       )}
     </div>

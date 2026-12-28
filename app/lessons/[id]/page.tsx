@@ -1,11 +1,13 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Container } from '@/components/layout';
 import { Rows } from '@/components/lists';
 import type { Row } from '@/lib/rows';
 import { Example, LessonEnd, LessonMenu, Quiz } from '@/components/lesson-parts';
+import { Message } from '@/components/message';
 import { Schema } from '@/components/schema';
 import { SqlTypePicker } from '@/components/sql-type-picker';
 import { Md } from '@/components/text';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Workspace } from '@/components/workspace';
 import { INTERVIEW } from '@/content/interview';
 import { QUESTIONS } from '@/content/questions';
@@ -50,52 +52,59 @@ export default async function LessonPage({ params }: PageProps<'/lessons/[id]'>)
   ];
 
   return (
-    <div className="course">
+    <Container className="grid gap-x-12 lg:grid-cols-[17rem_minmax(0,1fr)]">
       <LessonMenu
         stages={STAGES.filter((s) => track.some((l) => l.stage === s.id))}
         lessons={track}
         current={lesson.id}
       />
-      <article className="read">
-        <p className="back">
-          <Link href={paths.lessons}>{stage.title}</Link>, lesson {inStage.findIndex((l) => l.id === lesson.id) + 1} of{' '}
-          {inStage.length}
+      <article className="w-full max-w-3xl min-w-0 py-8 lg:py-10">
+        <p className="text-sm font-medium text-muted-foreground">
+          {stage.title}, lesson {inStage.findIndex((l) => l.id === lesson.id) + 1} of {inStage.length}
         </p>
-        <h1>{lesson.title}</h1>
-        <p className="lead">
+        <h1 className="mt-2 text-3xl sm:text-4xl">{lesson.title}</h1>
+        <p className="mt-3 text-lg text-muted-foreground">
           {lesson.goal}. About {lesson.mins} minutes.
         </p>
-        {lesson.body.some((b) => b.type === 'run' || b.type === 'code') && <SqlTypePicker />}
-        {lesson.body.map((_, i) => (
-          <LessonBlock key={i} lesson={lesson} index={i} />
-        ))}
-        <div className="recap">
-          <h2>Remember</h2>
-          <ul className="plain">
-            {lesson.recap.map((x) => (
-              <li key={x}>
-                <Md>{x}</Md>
-              </li>
-            ))}
-          </ul>
-        </div>
-        {practice.length > 0 && (
-          <>
-            <h2>Practise it</h2>
-            <div className="table">
-              <ul className="list">
-                <Rows rows={practice} />
-              </ul>
-            </div>
-          </>
+        {lesson.body.some((b) => b.type === 'run' || b.type === 'code') && (
+          <div className="mt-6 border-b pb-8">
+            <SqlTypePicker />
+          </div>
         )}
+        <div className="mt-8 space-y-5 text-[1.0625rem] leading-7 [&_h2]:pt-6 [&_h2]:text-2xl">
+          {lesson.body.map((_, i) => (
+            <LessonBlock key={i} lesson={lesson} index={i} />
+          ))}
+          <section className="rounded-xl bg-accent p-5 sm:p-6">
+            <h2 className="mb-3 pt-0! text-xl!">Remember</h2>
+            <Bullets items={lesson.recap} />
+          </section>
+          {practice.length > 0 && (
+            <section>
+              <h2 className="mb-4">Practise it</h2>
+              <Rows rows={practice} className="overflow-hidden rounded-xl border bg-card text-base" />
+            </section>
+          )}
+        </div>
         <LessonEnd id={lesson.id} previous={track[at - 1] ?? null} next={track[at + 1] ?? null} />
       </article>
-    </div>
+    </Container>
   );
 }
 
-const BOXES = { trap: ['trap', 'Trap'], db: ['dbs', 'SQL types'], say: ['', 'Say it in the interview'] } as const;
+function Bullets({ items }: { items: string[] }) {
+  return (
+    <ul className="list-disc space-y-2 pl-5 marker:text-primary">
+      {items.map((x) => (
+        <li key={x}>
+          <Md>{x}</Md>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const BOXES = { trap: ['warn', 'Trap'], db: ['info', 'SQL types'], say: ['info', 'Say it in the interview'] } as const;
 
 /** The number of a block is part of the saved draft's name, so it has to stay the position in the lesson. */
 function LessonBlock({ lesson, index }: { lesson: Lesson; index: number }) {
@@ -114,28 +123,19 @@ function LessonBlock({ lesson, index }: { lesson: Lesson; index: number }) {
         </h2>
       );
     case 'list':
-      return (
-        <ul className="plain">
-          {block.items.map((x) => (
-            <li key={x}>
-              <Md>{x}</Md>
-            </li>
-          ))}
-        </ul>
-      );
+      return <Bullets items={block.items} />;
     case 'table':
       return <TextTable rows={block.rows} />;
     case 'trap':
     case 'db':
     case 'say': {
-      const [name, title] = BOXES[block.type];
+      const [kind, title] = BOXES[block.type];
       return (
-        <div className={`box ${name}`}>
-          <b>{title}</b>
+        <Message kind={kind} title={title}>
           <p>
             <Md>{block.text}</Md>
           </p>
-        </div>
+        </Message>
       );
     }
     case 'quiz':
@@ -154,29 +154,29 @@ function LessonBlock({ lesson, index }: { lesson: Lesson; index: number }) {
 
 function TextTable({ rows: [head, ...rows] }: { rows: string[][] }) {
   return (
-    <div className="scroll grid tbl" tabIndex={0} role="region" aria-label="Table">
-      <table>
-        <thead>
-          <tr>
+    <div className="overflow-hidden rounded-lg border">
+      <Table>
+        <TableHeader className="bg-muted">
+          <TableRow>
             {head.map((x, i) => (
-              <th key={i}>
+              <TableHead key={i} className="px-4">
                 <Md>{x}</Md>
-              </th>
+              </TableHead>
             ))}
-          </tr>
-        </thead>
-        <tbody>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {rows.map((r, y) => (
-            <tr key={y}>
+            <TableRow key={y}>
               {r.map((x, i) => (
-                <td key={i}>
+                <TableCell key={i} className="px-4 py-3 align-top whitespace-normal">
                   <Md>{x}</Md>
-                </td>
+                </TableCell>
               ))}
-            </tr>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }
@@ -185,14 +185,14 @@ function YourTurn({ lesson, index, block }: { lesson: Lesson; index: number; blo
   const tables = tablesFor(block.db as DatasetId | 'lab');
   const { db, sql, hint, ordered } = block;
   return (
-    <section className="try">
-      <h2>Your turn</h2>
-      <p className="ask">
+    <section className="space-y-4 rounded-xl border-2 border-primary/30 p-4 sm:p-6">
+      <h2 className="pt-0!">Your turn</h2>
+      <p>
         <Md>{block.task}</Md>
       </p>
-      <details className="tabs">
-        <summary>Tables and columns</summary>
-        <Schema tables={tables} open />
+      <details>
+        <summary className="mb-2 text-base font-medium">Tables and columns</summary>
+        <Schema tables={tables} />
       </details>
       <Workspace
         exercise={{ id: `${lesson.id}-${index}`, title: lesson.title, db, sql, hint, ordered, traps: [] }}

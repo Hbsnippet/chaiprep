@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { Logo } from '@/components/icons';
-import { Wordmark } from '@/components/pictures';
+import { Container } from '@/components/layout';
+import { Logo } from '@/components/logo';
 import { paths } from '@/lib/site';
 
 const LINKS: Record<string, [text: string, href: string][]> = {
@@ -12,7 +12,7 @@ const LINKS: Record<string, [text: string, href: string][]> = {
   Practise: [
     ['Problems', paths.problems],
     ['Datasets', paths.datasets],
-    ['Spoken questions', paths.interview],
+    ['Interview questions', paths.interview],
     ['Mock round', paths.mock],
   ],
   More: [
@@ -24,29 +24,37 @@ const LINKS: Record<string, [text: string, href: string][]> = {
 
 export function Footer() {
   return (
-    <footer>
-      <div className="foot-in">
-        <div className="foot-top">
-          <div className="foot-me">
-            <Link className="brand" href={paths.home}>
+    <footer className="border-t bg-muted">
+      <Container className="py-12">
+        <div className="grid gap-10 sm:grid-cols-3 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+          <div className="sm:col-span-3 lg:col-span-1">
+            <Link href={paths.home} className="flex w-fit items-center gap-2.5 text-lg font-semibold tracking-tight">
               <Logo />
               Sqlprep
             </Link>
-            <p>Learn SQL, solve real problems and practise the interview. Free, with no account needed.</p>
+            <p className="mt-3 max-w-xs text-muted-foreground">
+              Learn SQL, solve real problems and practise the interview. Free, with no account needed.
+            </p>
           </div>
           {Object.entries(LINKS).map(([title, links]) => (
             <nav key={title} aria-label={title}>
-              <h2>{title}</h2>
-              {links.map(([text, href]) => (
-                <Link key={href} href={href}>
-                  {text}
-                </Link>
-              ))}
+              <h2 className="mb-3 text-base">{title}</h2>
+              <ul>
+                {links.map(([text, href]) => (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      className="inline-block py-1.5 text-muted-foreground hover:text-foreground hover:underline"
+                    >
+                      {text}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </nav>
           ))}
         </div>
-        <Wordmark />
-        <div className="foot-end">
+        <div className="prose-links mt-10 space-y-2 border-t pt-6 text-sm text-muted-foreground">
           <p>
             Queries run in your browser with SQLite, through <a href="https://github.com/sql-js/sql.js">sql.js</a> (MIT
             licence).
@@ -57,7 +65,7 @@ export function Footer() {
             <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, changed for practice.
           </p>
         </div>
-      </div>
+      </Container>
     </footer>
   );
 }

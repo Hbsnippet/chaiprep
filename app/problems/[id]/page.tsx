@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Container, Crumbs } from '@/components/layout';
+import { LevelBadge } from '@/components/marks';
 import { ProblemTable } from '@/components/problem-table';
 import { Schema } from '@/components/schema';
 import { Md } from '@/components/text';
@@ -40,28 +42,27 @@ export default async function ProblemPage({ params }: PageProps<'/problems/[id]'
     .sort((a, b) => Math.abs(a.level - level) - Math.abs(b.level - level))
     .slice(0, 4);
   return (
-    <>
-      <section className="band stageband">
-        <p className="back">
-          <Link href={paths.problems}>All problems</Link>
-        </p>
-        <div className="win">
-          <div className="side">
-            <h1 className="sm">{question.title}</h1>
-            <p className="foot">
-              <span className={`lv${level}`}>{LEVELS[level]}</span>,{' '}
-              {role.map((r) => ROLES[r].toLowerCase()).join(' and ')}
+    <Container className="py-6 lg:py-8">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <div className="space-y-5">
+          <div>
+            <Crumbs back={{ href: paths.problems, text: 'Problems' }} here={TOPICS[topic]} />
+            <h1 className="text-2xl">{question.title}</h1>
+            <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+              <LevelBadge level={level} />
+              {role.map((r) => ROLES[r]).join(', ')}
             </p>
-            <p className="ask">
-              <Md>{ask}</Md>
-            </p>
-            <p className="foot">
-              Lesson: <Link href={paths.lesson(topic)}>{getLesson(topic)!.title}</Link>
-              <br />
-              Data: <Link href={paths.dataset(question.db)}>{DATASETS[question.db].name}</Link>
-            </p>
-            <Schema tables={tables} />
           </div>
+          <p className="text-lg">
+            <Md>{ask}</Md>
+          </p>
+          <Schema tables={tables} />
+          <p className="prose-links text-sm text-muted-foreground">
+            Stuck? Read <Link href={paths.lesson(topic)}>{getLesson(topic)!.title}</Link>. The data is{' '}
+            <Link href={paths.dataset(question.db)}>{DATASETS[question.db].name}</Link>.
+          </p>
+        </div>
+        <div className="min-w-0">
           <Workspace
             exercise={exercise}
             tables={tables}
@@ -71,13 +72,13 @@ export default async function ProblemPage({ params }: PageProps<'/problems/[id]'
             order={QUESTION_ORDER}
           />
         </div>
-      </section>
+      </div>
       {similar.length > 0 && (
-        <section className="band sheet">
-          <h2>More on {inSentence(TOPICS[topic])}, on other sites</h2>
+        <section className="mt-16">
+          <h2 className="mb-4 text-xl">More on {inSentence(TOPICS[topic])}, on other sites</h2>
           <ProblemTable problems={similar} />
         </section>
       )}
-    </>
+    </Container>
   );
 }

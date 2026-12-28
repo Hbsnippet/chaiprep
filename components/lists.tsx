@@ -1,45 +1,48 @@
 'use client';
 
 import Link from 'next/link';
-import { Tick } from '@/components/marks';
-import { LEVELS } from '@/content/topics';
+import { LevelBadge, Mark, type MarkKind } from '@/components/marks';
 import { lessonDone, useProgress, type Progress } from '@/lib/progress';
 import type { Row } from '@/lib/rows';
 import { paths } from '@/lib/site';
+import { cn } from '@/lib/utils';
 
-function parts(row: Row, s: Progress) {
+function parts(row: Row, s: Progress): { href: string; mark: MarkKind; note?: string } {
   switch (row.type) {
     case 'lesson':
-      return {
-        href: paths.lesson(row.id),
-        done: lessonDone(s, row.id),
-        tried: false,
-        note: `${row.mins} min`,
-        noteClass: 'm',
-      };
+      return { href: paths.lesson(row.id), mark: lessonDone(s, row.id) ? 'done' : 'open', note: `${row.mins} min` };
     case 'problem':
-      return {
-        href: paths.problem(row.id), done: !!s.solved[row.id], tried: !!s.tries[row.id],
-        note: LEVELS[row.level], noteClass: `m lv${row.level}`,
-      }; // prettier-ignore
+      return { href: paths.problem(row.id), mark: s.solved[row.id] ? 'done' : s.tries[row.id] ? 'tried' : 'open' };
     case 'spoken':
-      return { href: paths.spoken(row.id), done: !!s.said[row.id], tried: false, note: row.kind, noteClass: 'm' };
+      return { href: paths.spoken(row.id), mark: s.said[row.id] ? 'done' : 'open', note: row.kind };
   }
 }
 
-/** Rows with a done mark, for use inside ul or ol. */
-export function Rows({ rows }: { rows: Row[] }) {
+/** Links with a done mark: lessons, problems or spoken questions. */
+export function Rows({ rows, ordered, className }: { rows: Row[]; ordered?: boolean; className?: string }) {
   const progress = useProgress();
-  return rows.map((row) => {
-    const { href, done, tried, note, noteClass } = parts(row, progress);
-    return (
-      <li key={row.type + row.id}>
-        <Link href={href}>
-          <Tick done={done} tried={tried} />
-          <span className="t">{row.title}</span>
-          {note && <span className={noteClass}>{note}</span>}
-        </Link>
-      </li>
-    );
-  });
+  const List = ordered ? 'ol' : 'ul';
+  return (
+    <List className={cn('divide-y', className)}>
+      {rows.map((row) => {
+        const { href, mark, note } = parts(row, progress);
+        return (
+          <li key={row.type + row.id}>
+            <Link href={href} className="flex min-h-13 items-center gap-3 px-4 py-2.5 hover:bg-muted">
+              <Mark kind={mark} />
+              <span className="min-w-0 flex-1 font-medium">{row.title}</span>
+              {row.type === 'problem' && <LevelBadge level={row.level} />}
+              {note && (
+                <span
+                  className={cn('shrink-0 text-sm text-muted-foreground', row.type === 'spoken' && 'max-sm:hidden')}
+                >
+                  {note}
+                </span>
+              )}
+            </Link>
+          </li>
+        );
+      })}
+    </List>
+  );
 }

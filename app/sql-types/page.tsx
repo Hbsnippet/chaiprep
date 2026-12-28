@@ -1,5 +1,4 @@
-import Link from 'next/link';
-import { Fragment } from 'react';
+import { Container, PageHeader } from '@/components/layout';
 import { SqlTypePicker } from '@/components/sql-type-picker';
 import { TypeTable } from '@/components/type-table';
 import { SQL_TYPES } from '@/content/sql-types';
@@ -16,28 +15,25 @@ export const metadata = pageMeta({
 export default function SqlTypesPage() {
   return (
     <>
-      <section className="band top">
-        <p className="back">
-          <Link href={paths.lessons}>All lessons</Link>
-        </p>
-        <h1>How the types of SQL differ</h1>
-        <p className="lead">Most of SQL is the same everywhere. These are the parts that change.</p>
+      <PageHeader
+        title="How the types of SQL differ"
+        lead="Most of SQL is the same everywhere. These are the parts that change."
+        back={{ href: paths.lessons, text: 'Lessons' }}
+      >
         <SqlTypePicker />
-      </section>
-      <section className="band sheet">
-        <div className="diffs">
-          {SQL_TYPES.map(([group, rows]) => (
-            <Fragment key={group}>
-              <h2>{group}</h2>
-              <TypeTable rows={rows} />
-            </Fragment>
-          ))}
-        </div>
-        <p className="foot">
+      </PageHeader>
+      <Container className="space-y-10 py-10">
+        {SQL_TYPES.map(([group, rows]) => (
+          <section key={group}>
+            <h2 className="mb-4 text-xl">{group}</h2>
+            <TypeTable rows={rows} />
+          </section>
+        ))}
+        <p className="text-sm text-muted-foreground">
           SQLite, MySQL 8 and PostgreSQL 16 entries were run on those databases. SQL Server entries follow its
           documentation and were not run.
         </p>
-      </section>
+      </Container>
     </>
   );
 }

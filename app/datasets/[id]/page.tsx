@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Container, PageHeader } from '@/components/layout';
 import { Playground } from '@/components/playground';
 import { Md } from '@/components/text';
 import { DATASETS } from '@/content/datasets';
@@ -26,33 +26,28 @@ export default async function DatasetPage({ params }: PageProps<'/datasets/[id]'
   const d = DATASETS[id];
   return (
     <>
-      <section className="band">
-        <p className="back">
-          <Link href={paths.datasets}>All datasets</Link>
-        </p>
-        <h1 className="sm">{d.name}</h1>
-        <p className="lead">{d.about}</p>
-        <p className="foot">
+      <PageHeader title={d.name} lead={d.about} back={{ href: paths.datasets, text: 'Datasets' }}>
+        <p className="text-sm text-muted-foreground">
           {d.size}. {d.span}.
         </p>
-      </section>
+      </PageHeader>
       <Playground db={id} tables={tablesFor(id)} start={d.start} runNow />
       {d.brief && (
-        <section className="band">
-          <div className="two">
-            <div>
-              <h2>{d.brief.title}</h2>
-              <p>{d.brief.goal}</p>
-              <ol className="plain">
+        <div className="border-t bg-muted">
+          <Container className="grid gap-10 py-12 lg:grid-cols-[3fr_2fr]">
+            <section>
+              <h2 className="text-2xl">{d.brief.title}</h2>
+              <p className="mt-2 text-lg text-muted-foreground">{d.brief.goal}</p>
+              <ol className="mt-5 list-decimal space-y-3 pl-5 marker:font-semibold marker:text-primary">
                 {d.brief.steps.map((s) => (
-                  <li key={s}>
+                  <li key={s} className="pl-1">
                     <Md>{s}</Md>
                   </li>
                 ))}
               </ol>
-            </div>
-            <div>
-              <h2>About this data</h2>
+            </section>
+            <section className="prose-links space-y-3 text-sm text-muted-foreground">
+              <h2 className="text-lg text-foreground">About this data</h2>
               <p>
                 <Md>{d.changes!}</Md>
               </p>
@@ -60,9 +55,9 @@ export default async function DatasetPage({ params }: PageProps<'/datasets/[id]'
                 {d.credit} <a href={d.link}>Source</a>. Licence:{' '}
                 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
               </p>
-            </div>
-          </div>
-        </section>
+            </section>
+          </Container>
+        </div>
       )}
     </>
   );

@@ -1,5 +1,6 @@
+import { Container, PageHeader } from '@/components/layout';
 import { ProblemBrowser } from '@/components/problem-browser';
-import { ProblemDots, ProblemTotals } from '@/components/problem-table';
+import { ProblemTotals } from '@/components/problem-table';
 import { SITES } from '@/content/other-sites';
 import { PROBLEMS } from '@/lib/problems';
 import { pageMeta } from '@/lib/seo';
@@ -15,32 +16,29 @@ export default function ProblemsPage() {
   const counted = PROBLEMS.map(({ id, site, level }) => ({ id, site, level }));
   return (
     <>
-      <section className="band top">
-        <h1>Problems</h1>
-        <p className="lead">
-          Solve ours here. The rest open on their own site, then you tick them off. Tap a star to save a problem for
-          later.
-        </p>
+      <PageHeader
+        title="Problems"
+        lead="Solve ours here. The rest open on their own site, then you tick them off. Tap a star to save one for later."
+      >
         <ProblemTotals problems={counted} />
-        <ProblemDots problems={counted} />
-      </section>
-      <section className="band sheet">
+      </PageHeader>
+      <Container className="py-8">
         <ProblemBrowser problems={PROBLEMS} />
-        <div className="three sites">
+        <section className="mt-12 grid gap-8 border-t pt-8 sm:grid-cols-3">
           {Object.values(SITES).map((site) => (
-            <div key={site.name}>
-              <h2 className="sm">{site.name}</h2>
-              <p>{site.about}</p>
+            <div key={site.name} className="prose-links">
+              <h2 className="text-lg">{site.name}</h2>
+              <p className="mt-1 mb-2 text-muted-foreground">{site.about}</p>
               <a href={site.home} target="_blank" rel="noopener">
                 Open {site.name}
               </a>
             </div>
           ))}
-        </div>
-        <p className="foot">
+        </section>
+        <p className="mt-8 text-sm text-muted-foreground">
           Sqlprep is not connected to these sites and cannot see your account there. Topics are our own labels.
         </p>
-      </section>
+      </Container>
     </>
   );
 }

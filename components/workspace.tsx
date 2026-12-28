@@ -1,18 +1,20 @@
 'use client';
 
+import { ArrowRight, Check, Play, X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
-import { Editor } from '@/components/editor';
-import { EmptyMessage, ErrorMessage, Message, Note } from '@/components/message';
-import { Feast } from '@/components/pictures';
+import { Editor, SqlBlock } from '@/components/editor';
+import { Busy, EmptyMessage, ErrorMessage, Message } from '@/components/message';
 import { ResultGrid } from '@/components/result-grid';
-import { Md, Sql } from '@/components/text';
+import { Md } from '@/components/text';
+import { Button } from '@/components/ui/button';
 import { check, run } from '@/lib/engine';
 import { getProgress, mark, setDraft, useDraft, useProgress } from '@/lib/progress';
 import type { QuestionLink } from '@/lib/problems';
 import { paths } from '@/lib/site';
-import { cx, isBlank } from '@/lib/text';
+import { isBlank } from '@/lib/text';
 import type { Exercise, FollowUp, Result, TableInfo, Verdict } from '@/lib/types';
+import { cn } from '@/lib/utils';
 
 type Props = {
   exercise: Exercise;
@@ -47,7 +49,7 @@ export function Workspace({
   const [result, setResult] = useState<Result | null>(null);
   const [busy, setBusy] = useState(false);
   const [nudge, setNudge] = useState(0);
-  const [turn, setTurn] = useState(0); // a new key for each message, so its dots settle again
+  const [turn, setTurn] = useState(0); // a new key for each message, so a follow-up question starts fresh
 
   const say = (message: ReactNode) => {
     setNote(message);
@@ -65,11 +67,11 @@ export function Workspace({
   async function work(text: string, failNote: ReactNode, job: (tell: (t: string) => void) => Promise<void>) {
     if (busy) return;
     setBusy(true);
-    const wait = setTimeout(() => say(<Note>Running</Note>), 250);
+    const wait = setTimeout(() => say(<Busy>Running</Busy>), 250);
     try {
       await job((t) => {
         clearTimeout(wait);
-        say(<Note>{t}</Note>);
+        say(<Busy>{t}</Busy>);
       });
     } catch (e) {
       setResult(null);
@@ -99,7 +101,9 @@ export function Workspace({
       setResult(r);
       say(
         r.rows.length ? (
-          <p className="note ran">It ran. This is your result, not a check. Press Check answer when it looks right.</p>
+          <p className="text-sm text-muted-foreground">
+            It ran. This is your result, not a check. Press Check answer when it looks right.
+          </p>
         ) : (
           <Message kind="warn" title="It ran, but no rows came back">
             <p>Take out one condition at a time to see which one removes everything.</p>
@@ -110,7 +114,7 @@ export function Workspace({
 
   const checkAnswer = (quiet = false) =>
     missing(sql, true) ||
-    work(sql, mode === 'mock' && <p className="foot">This does not count as a wrong answer.</p>, async (tell) => {
+    work(sql, mode === 'mock' && <p>This does not count as a wrong answer.</p>, async (tell) => {
       const verdict = await check(q, sql.trim(), tell);
       setResult(verdict.res);
       onCheck?.(verdict.ok);
@@ -131,26 +135,23 @@ export function Workspace({
   const showAnswer = () => {
     if (mode === 'problem' && !getProgress().solved[q.id]) mark('seen', q.id, Date.now());
     say(
-      <Note>
-        <pre className="sol scroll">
-          <Sql>{q.sql}</Sql>
-        </pre>
+      <Message title="One right answer">
+        <SqlBlock className="rounded-md border bg-code px-3 py-2">{q.sql}</SqlBlock>
         {q.why && (
           <p>
             <Md>{q.why}</Md>
           </p>
         )}
-        <button
-          type="button"
-          className="btn line"
+        <Button
+          variant="outline"
           onClick={() => {
             edit(q.sql);
             void runQuery(q.sql);
           }}
         >
           Put this in the editor
-        </button>
-      </Note>,
+        </Button>
+      </Message>,
     );
   };
 
@@ -162,51 +163,54 @@ export function Workspace({
   }, [autoCheck]);
 
   return (
-    <div>
+    <div className="space-y-4">
       <Editor
-        id={'sql-' + draftKey}
+        id={draftKey}
         label={'Your SQL for: ' + q.title}
         value={sql}
         onChange={edit}
         onRun={() => void runQuery()}
         reset={starter}
-        placeholder="SELECT ..."
         tables={tables}
         nudge={nudge}
+        tall
       />
-      <div className="acts ws">
-        <button type="button" className="btn line" disabled={busy} onClick={() => void runQuery()}>
+      <div className="flex flex-wrap gap-2">
+        <Button className="max-sm:flex-1" variant="outline" disabled={busy} onClick={() => void runQuery()}>
+          <Play />
           Run
-        </button>
-        <button type="button" className="btn" disabled={busy} onClick={() => void checkAnswer()}>
+        </Button>
+        <Button className="max-sm:flex-1" disabled={busy} onClick={() => void checkAnswer()}>
+          <Check />
           Check answer
-        </button>
+        </Button>
         {mode !== 'mock' && (
-          <>
-            <button
-              type="button"
-              className="btn text"
+          <div className="flex gap-1 max-sm:w-full sm:ml-auto">
+            <Button
+              variant="ghost"
               disabled={busy}
               onClick={() =>
                 say(
-                  <Note>
-                    <Md>{q.hint}</Md>
-                  </Note>,
+                  <Message title="Hint">
+                    <p>
+                      <Md>{q.hint}</Md>
+                    </p>
+                  </Message>,
                 )
               }
             >
               Hint
-            </button>
-            <button type="button" className="btn text" disabled={busy} onClick={showAnswer}>
+            </Button>
+            <Button variant="ghost" disabled={busy} onClick={showAnswer}>
               Show answer
-            </button>
-          </>
+            </Button>
+          </div>
         )}
       </div>
       <div aria-live="polite">
         <div key={turn}>{note}</div>
       </div>
-      <div className="out">{result && <ResultGrid result={result} />}</div>
+      {result && <ResultGrid result={result} />}
     </div>
   );
 }
@@ -223,7 +227,6 @@ function VerdictMessage({ verdict, exercise, mode, followUp, order }: VerdictPro
             <Md>{exercise.why}</Md>
           </p>
         )}
-        {mode !== 'mock' && <Feast />}
         {mode === 'problem' && followUp && (
           <FollowUpQuestion id={exercise.id} question={followUp} order={order ?? []} />
         )}
@@ -232,7 +235,7 @@ function VerdictMessage({ verdict, exercise, mode, followUp, order }: VerdictPro
   }
   if (mode === 'mock') {
     return (
-      <Message kind="error" title="Wrong answer">
+      <Message kind="bad" title="Wrong answer">
         <p>
           Your query ran, but the result does not match. You can change it and check again. The reason comes after the
           round.
@@ -241,12 +244,12 @@ function VerdictMessage({ verdict, exercise, mode, followUp, order }: VerdictPro
     );
   }
   return (
-    <Message kind={verdict.trap ? 'warn' : 'error'} title={verdict.trap ? 'You hit a classic trap' : 'Wrong answer'}>
+    <Message kind={verdict.trap ? 'warn' : 'bad'} title={verdict.trap ? 'You hit a classic trap' : 'Wrong answer'}>
       <p>
         <Md>{verdict.why}</Md>
       </p>
       <details>
-        <summary>See the expected result</summary>
+        <summary className="mb-2 font-medium">See the expected result</summary>
         <ResultGrid result={verdict.ref} max={10} />
       </details>
     </Message>
@@ -263,17 +266,20 @@ function FollowUpQuestion({ id, question, order }: { id: string; question: Follo
   const at = order.findIndex((x) => x.id === id);
   const next = [...order.slice(at + 1), ...order.slice(0, Math.max(at, 0))].find((x) => !progress.solved[x.id]);
   return (
-    <div className="so">
+    <div className="space-y-3 border-t border-good/30 pt-4">
       <Choices question={question.q} options={question.options} answer={question.a} chosen={chosen} onChoose={choose} />
       {chosen !== null && (
-        <p className="sowhy">
-          <b>{chosen === question.a ? 'Yes.' : 'Not the best choice.'}</b> <Md>{question.why}</Md>
+        <p>
+          <strong>{chosen === question.a ? 'Yes.' : 'Not the best choice.'}</strong> <Md>{question.why}</Md>
         </p>
       )}
       {chosen !== null && next && (
-        <Link className="btn go" href={paths.problem(next.id)}>
-          Next: {next.title}
-        </Link>
+        <Button asChild className="h-auto min-h-10 whitespace-normal">
+          <Link href={paths.problem(next.id)}>
+            Next: {next.title}
+            <ArrowRight />
+          </Link>
+        </Button>
       )}
     </div>
   );
@@ -289,20 +295,35 @@ export function Choices(p: {
 }) {
   return (
     <>
-      <p className="soq">
+      <p className="font-medium">
         <Md>{p.question}</Md>
       </p>
-      {p.options.map((option, i) => (
-        <button
-          key={i}
-          type="button"
-          disabled={p.chosen !== null}
-          className={cx('opt', p.chosen !== null && i === p.answer && 'yes', p.chosen === i && i !== p.answer && 'no')}
-          onClick={() => p.onChoose(i)}
-        >
-          <Md>{option}</Md>
-        </button>
-      ))}
+      <div className="grid gap-2">
+        {p.options.map((option, i) => {
+          const right = p.chosen !== null && i === p.answer;
+          const wrong = p.chosen === i && i !== p.answer;
+          return (
+            <button
+              key={i}
+              type="button"
+              disabled={p.chosen !== null}
+              className={cn(
+                'flex min-h-12 items-center gap-3 rounded-lg border border-input bg-card px-4 py-2.5 text-left outline-none',
+                'focus-visible:ring-[3px] focus-visible:ring-ring/50 enabled:hover:border-primary enabled:hover:bg-accent',
+                right && 'border-good bg-good-soft',
+                wrong && 'border-bad bg-bad-soft',
+              )}
+              onClick={() => p.onChoose(i)}
+            >
+              <span className="min-w-0 flex-1">
+                <Md>{option}</Md>
+              </span>
+              {right && <Check className="size-5 shrink-0 text-good" role="img" aria-label="Right answer" />}
+              {wrong && <X className="size-5 shrink-0 text-bad" role="img" aria-label="Your answer" />}
+            </button>
+          );
+        })}
+      </div>
     </>
   );
 }

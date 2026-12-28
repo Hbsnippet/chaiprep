@@ -1,6 +1,9 @@
+import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Container, Crumbs } from '@/components/layout';
 import { Spoken } from '@/components/spoken';
+import { Button } from '@/components/ui/button';
 import { INTERVIEW } from '@/content/interview';
 import { ROLES } from '@/content/topics';
 import { pageMeta } from '@/lib/seo';
@@ -27,20 +30,19 @@ export default async function SpokenPage({ params }: PageProps<'/interview/[id]'
   const q = INTERVIEW[at];
   const next = INTERVIEW[(at + 1) % INTERVIEW.length];
   return (
-    <section className="band read">
-      <p className="back">
-        <Link href={paths.interview}>All spoken questions</Link>
-      </p>
-      <h1 className="sm">{q.q}</h1>
-      <p className="foot">
-        {q.kind}, {q.role.map((r) => ROLES[r].toLowerCase()).join(' and ')}
-      </p>
+    <Container className="py-8 *:max-w-3xl">
+      <Crumbs back={{ href: paths.interview, text: 'Interview questions' }} here={q.kind} />
+      <h1 className="text-3xl">{q.q}</h1>
+      <p className="mt-3 mb-8 text-muted-foreground">{q.role.map((r) => ROLES[r]).join(', ')}</p>
       <Spoken question={q} />
-      <p className="acts">
-        <Link className="btn line" href={paths.spoken(next.id)}>
-          Next question
-        </Link>
-      </p>
-    </section>
+      <div className="mt-10 border-t pt-6">
+        <Button asChild variant="outline" size="lg">
+          <Link href={paths.spoken(next.id)}>
+            Next question
+            <ArrowRight />
+          </Link>
+        </Button>
+      </div>
+    </Container>
   );
 }

@@ -1,5 +1,4 @@
 export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
-export const cx = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(' ');
 /** A copy in random order. */
 export const shuffle = <T>(a: T[]): T[] =>
   a

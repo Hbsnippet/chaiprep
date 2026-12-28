@@ -1,7 +1,9 @@
 'use client';
 
+import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
-import { Pips } from '@/components/marks';
+import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
 import { countLessons, problemDone, useProgress } from '@/lib/progress';
 import { paths } from '@/lib/site';
 import type { TopicId } from '@/lib/types';
@@ -18,27 +20,26 @@ export function ProgressFigures({ lessons, outside, questionCount, spokenCount }
   const s = useProgress();
   const solved = Object.values(s.solved);
   const helped = solved.filter((x) => x.help).length;
-  const followUps = Object.values(s.so);
+  const figures: [string, number, number, string?][] = [
+    ['Lessons', countLessons(s, lessons), lessons.length],
+    ['SQL problems', solved.length, questionCount, helped ? `${helped} after seeing the answer` : undefined],
+    ['Spoken questions', Object.keys(s.said).length, spokenCount],
+    ['On other sites', outside.filter((p) => problemDone(s, p)).length, outside.length],
+  ];
   return (
-    <div className="figs">
-      <p>
-        <b>{solved.length}</b> of {questionCount} SQL questions solved
-        {helped > 0 && `, ${helped} after seeing the answer`}
-      </p>
-      <p>
-        <b>{followUps.filter((x) => x.ok).length}</b> of {followUps.length || questionCount} business follow-ups right
-        first time
-      </p>
-      <p>
-        <b>{countLessons(s, lessons)}</b> of {lessons.length} lessons done
-      </p>
-      <p>
-        <b>{Object.keys(s.said).length}</b> of {spokenCount} spoken questions tried
-      </p>
-      <p>
-        <b>{outside.filter((p) => problemDone(s, p)).length}</b> of {outside.length} ticked on other sites
-      </p>
-    </div>
+    <dl className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      {figures.map(([name, done, all, note]) => (
+        <div key={name} className="rounded-xl border bg-card p-4 sm:p-5">
+          <dt className="text-muted-foreground">{name}</dt>
+          <dd className="mt-1">
+            <span className="text-2xl font-semibold tabular-nums">{done}</span>
+            <span className="text-muted-foreground"> of {all}</span>
+            <Progress className="mt-3" value={(done / all) * 100} aria-hidden="true" />
+            {note && <p className="mt-2 text-sm text-muted-foreground">{note}</p>}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -53,36 +54,32 @@ export function NextStep({ topics }: Topics) {
   const weakest = useTopics(topics)
     .filter((t) => t.done < t.all)
     .sort((a, b) => a.done / a.all - b.done / b.all)[0];
-  if (!begun) {
-    return (
-      <p>
-        <Link className="btn" href={paths.problem('payroll-list')}>
-          Solve your first question
-        </Link>
-      </p>
-    );
-  }
+  if (begun && !weakest) return null;
   return (
-    weakest && (
-      <p>
-        <Link className="btn" href={paths.lesson(weakest.id)}>
-          Work on {weakest.name} next
-        </Link>
-      </p>
-    )
+    <Button asChild size="lg">
+      <Link href={begun ? paths.lesson(weakest.id) : paths.problem('payroll-list')}>
+        {begun ? `Next, work on: ${weakest.name}` : 'Solve your first problem'}
+        <ArrowRight />
+      </Link>
+    </Button>
   );
 }
 
 export function TopicBars({ topics }: Topics) {
   return (
-    <ul className="bars">
+    <ul className="divide-y rounded-xl border bg-card">
       {useTopics(topics).map((t) => (
         <li key={t.id}>
-          <Link href={paths.lesson(t.id)}>{t.name}</Link>
-          <Pips done={t.questions.map((_, i) => i < t.done)} />
-          <span>
-            {t.done} of {t.all}
-          </span>
+          <Link
+            href={paths.lesson(t.id)}
+            className="grid min-h-12 grid-cols-[1fr_6rem_3.5rem] items-center gap-4 px-4 py-2 hover:bg-muted sm:grid-cols-[1fr_10rem_3.5rem]"
+          >
+            <span className="font-medium">{t.name}</span>
+            <Progress value={(t.done / t.all) * 100} aria-hidden="true" />
+            <span className="text-right text-sm text-muted-foreground tabular-nums">
+              {t.done} of {t.all}
+            </span>
+          </Link>
         </li>
       ))}
     </ul>

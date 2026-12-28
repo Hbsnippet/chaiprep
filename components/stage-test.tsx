@@ -3,7 +3,10 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { Container, PageHeader } from '@/components/layout';
 import { Rows } from '@/components/lists';
+import { Message } from '@/components/message';
+import { Button } from '@/components/ui/button';
 import { lessonRow } from '@/lib/rows';
 import { Quiz } from '@/components/lesson-parts';
 import { flag, getProgress, lessonDone } from '@/lib/progress';
@@ -55,59 +58,51 @@ export function StageTest({ title, lessons }: { title: string; lessons: TestLess
   };
 
   return (
-    <section className="band read">
-      <p className="back">
-        <Link href={paths.lessons}>All lessons</Link>
-      </p>
-      <h1>{title}: quick test</h1>
-      <p className="lead">
-        {total} questions. Get {pass} right to skip this stage.
-      </p>
-      {asked?.map(({ quiz }, i) => (
-        <Quiz key={quiz.q} quiz={quiz} onAnswer={(ok) => setAnswers((a) => ({ ...a, [i]: ok }))} />
-      ))}
-      <div ref={result} aria-live="polite">
-        {finished && (
-          <>
-            <div className="box">
-              <b>
-                {right} of {total} right
-              </b>
-              <p>
-                {won
-                  ? 'You know this stage. Mark it as done and move on.'
-                  : 'Read these lessons first, then try again.'}
-              </p>
+    <>
+      <PageHeader
+        title={`${title}: quick test`}
+        back={{ href: paths.lessons, text: 'Lessons' }}
+        lead={`${total} questions. Get ${pass} right to skip this stage.`}
+      />
+      <Container className="space-y-4 py-10 *:max-w-3xl">
+        {asked?.map(({ quiz }, i) => (
+          <Quiz key={quiz.q} quiz={quiz} onAnswer={(ok) => setAnswers((a) => ({ ...a, [i]: ok }))} />
+        ))}
+        <div ref={result} aria-live="polite">
+          {finished && (
+            <div className="space-y-4 pt-4">
+              <Message kind={won ? 'good' : 'info'} title={`${right} of ${total} right`}>
+                <p>
+                  {won
+                    ? 'You know this stage. Mark it as done and move on.'
+                    : 'Read these lessons first, then try again.'}
+                </p>
+              </Message>
+              {missed.length > 0 && <Rows rows={missed.map(lessonRow)} className="rounded-xl border bg-card" />}
+              <div className="flex flex-wrap gap-2">
+                {won ? (
+                  <Button size="lg" onClick={skip}>
+                    Mark stage as done
+                  </Button>
+                ) : (
+                  <Button
+                    size="lg"
+                    onClick={() => {
+                      begin();
+                      scrollTo(0, 0);
+                    }}
+                  >
+                    Try new questions
+                  </Button>
+                )}
+                <Button asChild size="lg" variant="outline">
+                  <Link href={paths.lessons}>All lessons</Link>
+                </Button>
+              </div>
             </div>
-            {missed.length > 0 && (
-              <ul className="list">
-                <Rows rows={missed.map(lessonRow)} />
-              </ul>
-            )}
-            <p className="acts">
-              {won ? (
-                <button type="button" className="btn" onClick={skip}>
-                  Mark stage as done
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={() => {
-                    begin();
-                    scrollTo(0, 0);
-                  }}
-                >
-                  Try new questions
-                </button>
-              )}
-              <Link className="btn line" href={paths.lessons}>
-                All lessons
-              </Link>
-            </p>
-          </>
-        )}
-      </div>
-    </section>
+          )}
+        </div>
+      </Container>
+    </>
   );
 }

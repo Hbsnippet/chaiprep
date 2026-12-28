@@ -1,50 +1,99 @@
 'use client';
 
+import { CircleUserRound, Menu, Moon, Sun } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect } from 'react';
-import { Logo } from '@/components/icons';
+import { useEffect, useState } from 'react';
+import { Container } from '@/components/layout';
+import { Logo } from '@/components/logo';
+import { Button } from '@/components/ui/button';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { startLogin } from '@/lib/account';
 import { theme, useMedia } from '@/lib/browser';
 import { countDone, useProgress, useSaveStatus } from '@/lib/progress';
 import { paths } from '@/lib/site';
+import { cn } from '@/lib/utils';
 
 const NAV: { href: string; text: string; also?: string[] }[] = [
+  { href: paths.lessons, text: 'Learn', also: [paths.baPath, paths.sqlTypes, '/test/'] },
   { href: paths.problems, text: 'Problems' },
-  { href: paths.lessons, text: 'Lessons', also: [paths.baPath, paths.sqlTypes, '/test/'] },
   { href: paths.datasets, text: 'Datasets' },
-  { href: paths.interview, text: 'Spoken' },
-  { href: paths.mock, text: 'Mock' },
+  { href: paths.interview, text: 'Interview questions' },
+  { href: paths.mock, text: 'Mock round' },
 ];
 
 export function Header() {
   const path = usePathname();
-  const status = useSaveStatus();
-  const done = countDone(useProgress());
+  const [open, setOpen] = useState(false);
   useEffect(() => void startLogin(), []);
-  return (
-    <header>
-      <Link className="brand" href={paths.home}>
-        <Logo />
-        Sqlprep
-      </Link>
-      <nav aria-label="Main">
-        {NAV.map(({ href, text, also = [] }) => {
-          const here = [href, ...also].some((p) => path.startsWith(p));
-          return (
-            <Link key={href} href={href} aria-current={here ? 'page' : undefined}>
-              {text}
-            </Link>
-          );
-        })}
-      </nav>
-      <div className="right">
-        <ThemeButton />
-        <Link className="badge" href={paths.progress}>
-          {status === 'account' ? 'Signed in' : 'Guest'}, {done} done
+
+  const links = (className: string, onClick?: () => void) =>
+    NAV.map(({ href, text, also = [] }) => {
+      const here = [href, ...also].some((p) => path.startsWith(p));
+      return (
+        <Link
+          key={href}
+          href={href}
+          onClick={onClick}
+          aria-current={here ? 'page' : undefined}
+          className={cn(
+            'rounded-md font-medium text-muted-foreground hover:bg-muted hover:text-foreground',
+            className,
+            here && 'bg-accent text-accent-foreground hover:bg-accent hover:text-accent-foreground',
+          )}
+        >
+          {text}
         </Link>
-      </div>
+      );
+    });
+
+  return (
+    <header className="sticky top-0 z-30 border-b bg-background">
+      <Container className="flex h-16 items-center gap-2">
+        <Link href={paths.home} className="mr-4 flex items-center gap-2.5 text-lg font-semibold tracking-tight">
+          <Logo />
+          Sqlprep
+        </Link>
+        <nav aria-label="Main" className="hidden gap-1 text-[0.95rem] lg:flex">
+          {links('px-3 py-2')}
+        </nav>
+        <div className="ml-auto flex items-center gap-1">
+          <ThemeButton />
+          <ProgressLink />
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Menu">
+                <Menu className="size-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent className="gap-0" aria-describedby={undefined}>
+              <SheetHeader className="border-b">
+                <SheetTitle>Menu</SheetTitle>
+              </SheetHeader>
+              <nav aria-label="Main" className="flex flex-col gap-1 p-3 text-lg">
+                {links('px-3 py-3', () => setOpen(false))}
+              </nav>
+            </SheetContent>
+          </Sheet>
+        </div>
+      </Container>
     </header>
+  );
+}
+
+function ProgressLink() {
+  const signedIn = useSaveStatus() === 'account';
+  const done = countDone(useProgress());
+  return (
+    <Button asChild variant="ghost" data-badge="">
+      <Link href={paths.progress} title={signedIn ? 'Signed in' : 'Guest: progress is saved in this browser'}>
+        <CircleUserRound className="size-5" />
+        <span>
+          <span className="max-sm:sr-only">{signedIn ? 'Signed in' : 'Guest'}, </span>
+          {done} done
+        </span>
+      </Link>
+    </Button>
   );
 }
 
@@ -52,30 +101,22 @@ function ThemeButton() {
   const chosen = theme.use();
   const deviceDark = useMedia('(prefers-color-scheme: dark)');
   const dark = chosen === 'auto' ? deviceDark : chosen === 'dark';
-  const change = () => {
-    const next = dark ? 'light' : 'dark';
-    document.documentElement.dataset.theme = next;
-    theme.set(next);
-  };
+  useEffect(() => {
+    // Reads the choice itself: while the page starts up, `chosen` is still what the server rendered.
+    // Until someone presses the button, follow the device, also when it changes at sunset.
+    const device = matchMedia('(prefers-color-scheme: dark)');
+    const apply = () => {
+      const now = theme.get();
+      document.documentElement.dataset.theme = now === 'auto' ? (device.matches ? 'dark' : 'light') : now;
+    };
+    apply();
+    device.addEventListener('change', apply);
+    return () => device.removeEventListener('change', apply);
+  }, [chosen]);
+  const change = () => theme.set(dark ? 'light' : 'dark');
   return (
-    <button type="button" className="theme" aria-label={dark ? 'Use light mode' : 'Use dark mode'} onClick={change}>
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-        aria-hidden="true"
-      >
-        {dark ? (
-          <>
-            <circle cx="12" cy="12" r="4.2" />
-            <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4" />
-          </>
-        ) : (
-          <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" strokeLinejoin="round" />
-        )}
-      </svg>
-    </button>
+    <Button variant="ghost" size="icon" aria-label={dark ? 'Use light mode' : 'Use dark mode'} onClick={change}>
+      {dark ? <Sun className="size-5" /> : <Moon className="size-5" />}
+    </Button>
   );
 }

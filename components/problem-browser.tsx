@@ -1,8 +1,11 @@
 'use client';
 
+import { Search } from 'lucide-react';
 import { useState } from 'react';
-import { Legend } from '@/components/marks';
 import { ProblemTable, SITE_NAMES } from '@/components/problem-table';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { LEVELS, TOPICS } from '@/content/topics';
 import { isStarred, problemDone, useProgress } from '@/lib/progress';
 import { plural } from '@/lib/text';
@@ -38,42 +41,43 @@ export function ProblemBrowser({ problems }: { problems: Problem[] }) {
   const found = problems.filter(matches).sort((a, b) => a.level - b.level);
 
   const select = (name: keyof Filters, label: string, options: Record<string, string>, all: string) => (
-    <label>
-      {label}
-      <select value={filters[name]} onChange={(e) => set({ [name]: e.target.value })}>
-        <option value="">{all}</option>
-        {Object.entries(options).map(([value, text]) => (
-          <option key={value} value={value}>
-            {text}
-          </option>
-        ))}
-      </select>
-    </label>
+    <NativeSelect
+      aria-label={label}
+      className="bg-card"
+      value={filters[name]}
+      onChange={(e) => set({ [name]: e.target.value })}
+    >
+      <NativeSelectOption value="">{all}</NativeSelectOption>
+      {Object.entries(options).map(([value, text]) => (
+        <NativeSelectOption key={value} value={value}>
+          {text}
+        </NativeSelectOption>
+      ))}
+    </NativeSelect>
   );
 
   return (
-    <>
-      <div className="filters">
-        <label>
-          Search
-          <input
+    <div>
+      <div className="grid grid-cols-2 gap-2 *:w-full sm:flex sm:flex-wrap sm:*:w-auto">
+        <div className="relative col-span-2 sm:min-w-64 sm:flex-1">
+          <Search className="absolute top-3 left-3 size-4 text-muted-foreground" aria-hidden="true" />
+          <Input
             type="search"
+            aria-label="Search problems"
+            className="bg-card pl-9"
             value={text}
             placeholder="Title, topic or company"
             onChange={(e) => set({ text: e.target.value })}
           />
-        </label>
+        </div>
         {select('site', 'Site', SITE_NAMES, 'All sites')}
         {select('topic', 'Topic', TOPICS, 'All topics')}
         {select('level', 'Level', LEVELS, 'All levels')}
-        {select('state', 'Status', { open: 'Not done', done: 'Done', star: 'Saved for later' }, 'All')}
+        {select('state', 'Status', { open: 'Not done', done: 'Done', star: 'Saved for later' }, 'Any status')}
       </div>
-      <div className="over">
-        <p className="foot" aria-live="polite">
-          {plural(found.length, 'problem')}, {found.filter((p) => problemDone(progress, p)).length} done
-        </p>
-        <Legend />
-      </div>
+      <p className="my-4 text-sm text-muted-foreground" aria-live="polite">
+        {plural(found.length, 'problem')}, {found.filter((p) => problemDone(progress, p)).length} done
+      </p>
       <ProblemTable
         problems={found.slice(0, show)}
         empty={
@@ -83,12 +87,12 @@ export function ProblemBrowser({ problems }: { problems: Problem[] }) {
         }
       />
       {found.length > show && (
-        <p className="mid">
-          <button type="button" className="btn line" onClick={() => setShow(show + PAGE)}>
+        <div className="mt-6 text-center">
+          <Button variant="outline" onClick={() => setShow(show + PAGE)}>
             Show 40 more
-          </button>
-        </p>
+          </Button>
+        </div>
       )}
-    </>
+    </div>
   );
 }

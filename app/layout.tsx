@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist_Mono, Inter } from 'next/font/google';
+import { JetBrains_Mono, Onest } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { Footer } from '@/components/footer';
 import { Header } from '@/components/header';
 import { asset, SITE_URL } from '@/lib/site';
 import './globals.css';
 
-const inter = Inter({ subsets: ['latin'], axes: ['opsz'], variable: '--font-inter' });
-const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-mono' });
+const onest = Onest({ subsets: ['latin'], variable: '--font-onest' });
+const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -23,22 +23,23 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#000000' },
+    { media: '(prefers-color-scheme: dark)', color: '#0f141d' },
   ],
 };
 
-// Applies a saved light or dark choice before anything is painted.
-const themeScript = `try{var t=localStorage.getItem('sqlprep:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}`;
+// Sets light or dark before anything is painted: the saved choice, or else what the device uses.
+const themeScript = `(function(){var t;try{t=localStorage.getItem('sqlprep:theme')}catch(e){}
+document.documentElement.dataset.theme=t==='light'||t==='dark'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'})()`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${onest.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
         <Header />
-        <main>{children}</main>
+        <main className="flex-1">{children}</main>
         <Footer />
       </body>
     </html>

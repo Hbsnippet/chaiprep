@@ -225,5 +225,6 @@ export const countLessons = (s: Progress, list: { id: string }[]) => list.filter
 export const problemDone = (s: Progress, p: { id: string; site: string }) =>
   p.site === 'us' ? !!s.solved[p.id] : !!s.ext[p.id]?.on;
 export const isStarred = (s: Progress, id: string) => !!s.star[id]?.on;
+/** Everything finished: lessons, our problems, and the ones ticked by hand. */
 export const countDone = (s: Progress) =>
-  Object.keys(s.solved).length + Object.values(s.ext).filter((x) => x.on).length;
+  Object.keys(s.solved).length + [...Object.values(s.lessons), ...Object.values(s.ext)].filter((x) => x.on).length;

@@ -1,67 +1,89 @@
 'use client';
 
+import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
-import { Pips } from '@/components/marks';
 import { Rows } from '@/components/lists';
-import { lessonRow } from '@/lib/rows';
-import { useMedia } from '@/lib/browser';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
 import { countLessons, lessonDone, useProgress } from '@/lib/progress';
+import { lessonRow } from '@/lib/rows';
 import { paths } from '@/lib/site';
-import { cx, plural } from '@/lib/text';
-import type { LessonInfo, Stage, StageId } from '@/lib/types';
+import { plural } from '@/lib/text';
+import type { LessonInfo, Stage } from '@/lib/types';
+import { cn } from '@/lib/utils';
 
 /** Goes to the first lesson that is not done yet. */
-export function StartButton({ lessons, short }: { lessons: LessonInfo[]; short?: boolean }) {
+export function StartButton({ lessons, className }: { lessons: LessonInfo[]; className?: string }) {
   const progress = useProgress();
   const next = lessons.find((l) => !lessonDone(progress, l.id));
-  const begun = countLessons(progress, lessons) > 0;
-  if (short) {
-    return (
-      <Link className="btn" href={next ? paths.lesson(next.id) : paths.lessons}>
-        {begun ? 'Continue learning' : 'Start from zero'}
+  let text = 'Start learning';
+  if (!next) text = 'Read it again';
+  else if (countLessons(progress, lessons)) text = 'Continue learning';
+  return (
+    <Button asChild size="lg" className={className}>
+      <Link href={paths.lesson((next ?? lessons[0]).id)}>
+        {text}
+        <ArrowRight />
       </Link>
-    );
-  }
-  return (
-    <Link className="btn" href={paths.lesson((next ?? lessons[0]).id)}>
-      {next ? `${begun ? 'Continue' : 'Start'}: ${next.title}` : 'All done. Read it again'}
-    </Link>
+    </Button>
   );
 }
 
-export function LessonsDone({ lessons }: { lessons: LessonInfo[] }) {
+export function LessonsDone({ lessons, className }: { lessons: LessonInfo[]; className?: string }) {
+  const done = countLessons(useProgress(), lessons);
+  const text = `${done} of ${plural(lessons.length, 'lesson')} done`;
   return (
-    <p className="foot">
-      {countLessons(useProgress(), lessons)} of {plural(lessons.length, 'lesson')} done
-    </p>
+    <div className={cn('max-w-sm', className)}>
+      <Progress value={(done / lessons.length) * 100} aria-label={text} />
+      <p className="mt-2 text-sm text-muted-foreground">{text}</p>
+    </div>
   );
 }
 
-const IN_SHORT: Partial<Record<StageId, string>> = {
-  start: 'SELECT, WHERE and NULL',
-  easy: 'GROUP BY, CASE and joins',
-  medium: 'Subqueries, CTEs and pivots',
-  build: 'Create, insert and update',
-  hard: 'Window functions and tuning',
-};
-/** The five stage cards on the home page. */
-export function CourseRoad({ stages, lessons }: { stages: Stage[]; lessons: LessonInfo[] }) {
+function StageNumber({ n, done }: { n: number; done?: boolean }) {
+  return (
+    <span
+      className={cn(
+        'grid size-9 shrink-0 place-items-center rounded-full bg-accent font-semibold text-accent-foreground',
+        done && 'bg-good-soft text-good',
+      )}
+    >
+      {n}
+    </span>
+  );
+}
+
+/** The five stages on the home page. */
+export function CourseSteps({ stages, lessons }: { stages: Stage[]; lessons: LessonInfo[] }) {
   const progress = useProgress();
-  const next = lessons.find((l) => !lessonDone(progress, l.id));
   return (
-    <ol className="road">
+    <ol className="divide-y overflow-hidden rounded-xl border bg-card">
       {stages.map((g, i) => {
         const list = lessons.filter((l) => l.stage === g.id);
         const done = countLessons(progress, list);
         const to = list.find((l) => !lessonDone(progress, l.id)) ?? list[0];
         return (
           <li key={g.id}>
-            <Link href={paths.lesson(to.id)} className={cx(next?.stage === g.id && 'now') || undefined}>
-              <span className="sn">{i + 1}</span>
-              <b>{g.title}</b>
-              <span className="d">{IN_SHORT[g.id]}</span>
-              <Pips done={list.map((l) => lessonDone(progress, l.id))} />
-              <span className="m">{done ? `${done} of ${list.length} done` : plural(list.length, 'lesson')}</span>
+            <Link
+              href={paths.lesson(to.id)}
+              className="group grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 p-4 hover:bg-muted sm:grid-cols-[auto_1fr_9rem_auto] sm:gap-x-6 sm:p-5"
+            >
+              <StageNumber n={i + 1} done={done === list.length} />
+              <div>
+                <h3 className="text-lg">{g.title}</h3>
+                <p className="text-muted-foreground">{g.text}</p>
+              </div>
+              <div className="col-start-2 max-sm:max-w-40 sm:col-start-auto">
+                <Progress value={(done / list.length) * 100} aria-hidden="true" />
+                <p className="mt-1.5 text-sm text-muted-foreground">
+                  {done ? `${done} of ${list.length} done` : plural(list.length, 'lesson')}
+                </p>
+              </div>
+              <ArrowRight
+                className="size-5 text-muted-foreground transition-transform group-hover:translate-x-1 max-sm:hidden"
+                aria-hidden="true"
+              />
             </Link>
           </li>
         );
@@ -70,66 +92,47 @@ export function CourseRoad({ stages, lessons }: { stages: Stage[]; lessons: Less
   );
 }
 
-/** All stages with their lessons. On phones only the current stage is open. */
+/** All stages with their lessons. */
 export function StageList({ stages, lessons }: { stages: Stage[]; lessons: LessonInfo[] }) {
   const progress = useProgress();
-  const wide = useMedia('(min-width: 861px)', true);
-  const current = lessons.find((l) => l.track === 'sql' && !lessonDone(progress, l.id))?.stage ?? stages[0].id;
   return (
-    <div className="stages">
+    <div className="space-y-8">
       {stages.map((g, i) => {
         const list = lessons.filter((l) => l.stage === g.id);
         const done = countLessons(progress, list);
         return (
-          <details key={g.id} className="stage" open={wide || g.id === current}>
-            <summary>
-              {g.id !== 'ba' && <span className="sn">{i + 1}</span>}
-              <span className="st1">
-                <b>{g.title}</b>
-                <span>{g.text}</span>
-              </span>
-              <span className="pr">
-                <Pips done={list.map((l) => lessonDone(progress, l.id))} />
-                <span>
-                  {done} of {list.length}
-                </span>
-              </span>
-            </summary>
-            <ol className="lessons">
-              <Rows rows={list.map(lessonRow)} />
-            </ol>
-            {done < list.length && (
-              <p className="know">
-                Know this already? <Link href={paths.stageTest(g.id)}>Take an 8-question test</Link> and skip the stage.
-              </p>
-            )}
-          </details>
+          <section key={g.id} id={g.id}>
+            <Card className="gap-0 overflow-hidden py-0">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b p-4 sm:p-6">
+                {g.id !== 'ba' && <StageNumber n={i + 1} done={done === list.length} />}
+                <div className="min-w-0 flex-1 basis-60">
+                  <h2 className="text-xl">{g.title}</h2>
+                  <p className="text-muted-foreground">{g.text}</p>
+                </div>
+                <div className="w-40">
+                  <Progress value={(done / list.length) * 100} aria-hidden="true" />
+                  <p className="mt-1.5 text-sm text-muted-foreground">
+                    {done} of {list.length} done
+                  </p>
+                </div>
+              </div>
+              <Rows ordered rows={list.map(lessonRow)} className="sm:px-2" />
+              {done < list.length && (
+                <p className="border-t bg-muted px-4 py-3 text-sm sm:px-6">
+                  Know this already?{' '}
+                  <Link
+                    href={paths.stageTest(g.id)}
+                    className="font-medium text-accent-foreground underline underline-offset-4"
+                  >
+                    Take an 8-question test
+                  </Link>{' '}
+                  and skip the stage.
+                </p>
+              )}
+            </Card>
+          </section>
         );
       })}
     </div>
-  );
-}
-
-export function PathStart({ lessons }: { lessons: LessonInfo[] }) {
-  const progress = useProgress();
-  const done = countLessons(progress, lessons);
-  const next = lessons.find((l) => !lessonDone(progress, l.id));
-  return (
-    <>
-      <p>
-        {done} of {plural(lessons.length, 'lesson')} done
-      </p>
-      <p>
-        {next ? (
-          <Link className="btn go" href={paths.lesson(next.id)}>
-            {done ? 'Continue' : 'Start'}: {next.title}
-          </Link>
-        ) : (
-          <Link className="btn" href={paths.mock}>
-            All lessons done. Try a mock round
-          </Link>
-        )}
-      </p>
-    </>
   );
 }

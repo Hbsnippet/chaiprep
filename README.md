@@ -25,7 +25,8 @@ npm run build
 - `lib/progress.ts`, `lib/mock.ts`: progress and mock rounds, saved in the browser
 - `lib/account.ts`: login, and saving progress to Supabase
 - `lib/site.ts`: the address of every page. `lib/seo.ts`: title, description and share preview
-- `lib/pictures/`: the moving dot pictures
+- `components/ui/`: standard parts from [shadcn/ui](https://ui.shadcn.com): buttons, cards, dialogs and so on. Colours and fonts are set at the top of `app/globals.css` (Tailwind CSS)
+- `lib/codemirror.ts`: the SQL editor
 - `design/SKILL.md`: the design guide the look follows
 - `scripts/build_data.py`: made the CSV files in `public/data` from the source data
 
@@ -66,3 +67,4 @@ Lessons are in `content/course`, one file per stage. A lesson starts with `# id 
 
 - Data: [Online Retail II](https://doi.org/10.24432/C5CG6D) (D. Chen) and [Online Shoppers Purchasing Intention](https://doi.org/10.24432/C5F88Q) (C. Sakar, Y. Kastro), UCI Machine Learning Repository, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Both were changed for practice, as described on each dataset page. The company tables are invented.
 - [sql.js](https://github.com/sql-js/sql.js) 1.17.0 and [supabase-js](https://github.com/supabase/supabase-js) 2.121.0, both MIT. See `licences/`.
+- [shadcn/ui](https://github.com/shadcn-ui/ui), [Radix UI](https://www.radix-ui.com), [Tailwind CSS](https://tailwindcss.com) and [CodeMirror](https://codemirror.net), all MIT. [Lucide](https://lucide.dev) icons, ISC. [Onest](https://fonts.google.com/specimen/Onest) and [JetBrains Mono](https://fonts.google.com/specimen/JetBrains+Mono) fonts, SIL Open Font License.

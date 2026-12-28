@@ -1,10 +1,13 @@
 'use client';
 
+import { FileUp, Play } from 'lucide-react';
 import { useEffect, useEffectEvent, useState, type ChangeEvent, type ReactNode } from 'react';
 import { Editor } from '@/components/editor';
-import { EmptyMessage, ErrorMessage, Note } from '@/components/message';
+import { Container } from '@/components/layout';
+import { Busy, EmptyMessage, ErrorMessage, Message } from '@/components/message';
 import { ResultGrid } from '@/components/result-grid';
 import { Schema } from '@/components/schema';
+import { Button } from '@/components/ui/button';
 import { DATASETS } from '@/content/datasets';
 import { addCsv, ownTables, run } from '@/lib/engine';
 import { setDraft, useDraft } from '@/lib/progress';
@@ -29,13 +32,13 @@ export function Playground({
   const [nudge, setNudge] = useState(0);
 
   const go = async () => {
-    if (!tables.length) return setOut(<Note>Add a CSV file first.</Note>);
+    if (!tables.length) return setOut(<Message title="Add a CSV file first" />);
     if (isBlank(sql)) {
       setNudge((n) => n + 1);
       return setOut(<EmptyMessage key={nudge} />);
     }
     try {
-      const result = await run(db, sql, (t) => setOut(<Note>{t}</Note>));
+      const result = await run(db, sql, (t) => setOut(<Busy>{t}</Busy>));
       setOut(<ResultGrid result={result} max={200} />);
     } catch (e) {
       setOut(<ErrorMessage key={Date.now()} error={e} sql={sql} />);
@@ -56,34 +59,36 @@ export function Playground({
   }, [runNow]);
 
   return (
-    <section className="band stageband">
-      <div className="win">
-        <div className="side">
-          <h2 className="sm">Tables</h2>
-          {tables.length ? <Schema tables={tables} /> : <p className="foot">No files yet.</p>}
-        </div>
-        <div>
-          <Editor
-            id={draftKey}
-            label="Your SQL"
-            value={sql}
-            onChange={edit}
-            onRun={go}
-            reset={start}
-            tables={tables}
-            nudge={nudge}
-          />
-          <div className="acts">
-            <button type="button" className="btn" onClick={go}>
-              Run
-            </button>
-          </div>
-          <div className="out" aria-live="polite">
-            {out}
-          </div>
-        </div>
+    <Container className="grid gap-6 py-8 lg:grid-cols-[18rem_minmax(0,1fr)]">
+      <div>
+        <h2 className="mb-3 text-lg">Tables</h2>
+        {tables.length ? (
+          <Schema tables={tables} />
+        ) : (
+          <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+            Your files show up here as tables.
+          </p>
+        )}
       </div>
-    </section>
+      <div className="min-w-0 space-y-4">
+        <Editor
+          id={draftKey}
+          label="Your SQL"
+          value={sql}
+          onChange={edit}
+          onRun={go}
+          reset={start}
+          tables={tables}
+          nudge={nudge}
+          tall
+        />
+        <Button onClick={go}>
+          <Play />
+          Run
+        </Button>
+        <div aria-live="polite">{out}</div>
+      </div>
+    </Container>
   );
 }
 
@@ -116,23 +121,25 @@ export function OwnCsv() {
     const input = e.target;
     for (const f of [...(input.files ?? [])]) {
       if (f.size > 40e6) {
-        setNote(<Note kind="bad">{f.name} is over 40 MB. Try a smaller sample.</Note>);
+        setNote(<Message kind="bad">{f.name} is over 40 MB. Try a smaller sample.</Message>);
         continue;
       }
-      setNote(<Note>Reading {f.name}</Note>);
+      setNote(<Busy>Reading {f.name}</Busy>);
       try {
         const name = tableName(f.name);
         const { rows } = await addCsv(name, await f.text());
         setNote(
-          <Note kind="good">
+          <Message kind="good">
             {f.name} is ready as table {name}, with {plural(rows, 'row')}.
-          </Note>,
+          </Message>,
         );
         setDraft('free-mine', `SELECT *\nFROM ${name}\nLIMIT 20;`);
         setTables(ownTables());
         setLatest(name);
       } catch {
-        setNote(<Note kind="bad">Could not read {f.name}. Save it as a CSV with column names in the first row.</Note>);
+        setNote(
+          <Message kind="bad">Could not read {f.name}. Save it as a CSV with column names in the first row.</Message>,
+        );
       }
     }
     input.value = '';
@@ -140,15 +147,18 @@ export function OwnCsv() {
 
   return (
     <>
-      <div className="band csv">
-        <p>
-          <label className="btn">
+      <Container className="pt-8">
+        <Button asChild size="lg">
+          <label className="cursor-pointer focus-within:ring-[3px] focus-within:ring-ring/50">
+            <FileUp />
             Add CSV files
-            <input type="file" accept=".csv,.tsv,.txt,text/csv" multiple onChange={add} />
+            <input type="file" className="sr-only" accept=".csv,.tsv,.txt,text/csv" multiple onChange={add} />
           </label>
-        </p>
-        <div aria-live="polite">{note}</div>
-      </div>
+        </Button>
+        <div className="mt-4" aria-live="polite">
+          {note}
+        </div>
+      </Container>
       <Playground
         key={latest}
         db="mine"

@@ -1,4 +1,5 @@
 import { Account } from '@/components/account';
+import { Container, PageHeader } from '@/components/layout';
 import { NextStep, ProgressFigures, TopicBars } from '@/components/progress-view';
 import { INTERVIEW } from '@/content/interview';
 import { QUESTIONS } from '@/content/questions';
@@ -22,25 +23,24 @@ export default function ProgressPage() {
   }));
   return (
     <>
-      <section className="band top">
-        <h1>Your progress</h1>
+      <PageHeader title="Your progress">
+        <NextStep topics={topics} />
+      </PageHeader>
+      <Container className="space-y-12 py-10">
         <ProgressFigures
           lessons={getLessons().map(({ id }) => ({ id }))}
           outside={PROBLEMS.filter((p) => p.site !== 'us').map(({ id, site }) => ({ id, site }))}
           questionCount={QUESTIONS.length}
           spokenCount={INTERVIEW.length}
         />
-      </section>
-      <section className="band">
-        <NextStep topics={topics} />
-        <div className="two">
-          <div>
-            <h2>By topic</h2>
+        <div className="grid items-start gap-12 lg:grid-cols-2">
+          <section>
+            <h2 className="mb-4 text-xl">SQL problems by topic</h2>
             <TopicBars topics={topics} />
-          </div>
+          </section>
           <Account />
         </div>
-      </section>
+      </Container>
     </>
   );
 }
