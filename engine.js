@@ -73,8 +73,8 @@ window.Engine = (function () {
   async function check(q, sql, tell) {
     const u = await run(q.db, sql, tell), ref = await run(q.db, q.sql);
     if (same(u.rows, ref.rows, q.ordered) && u.cols.length === ref.cols.length) return { ok: true, res: u };
-    for (const t of q.traps) { if (t.when && !t.when.test(sql)) continue; try { const r = await run(q.db, t.sql); if (r.cols.length === u.cols.length && same(u.rows, r.rows, q.ordered)) return { ok: false, res: u, why: t.why, trap: true }; } catch (e) { } }
-    return { ok: false, res: u, why: diagnose(u, ref, q.ordered) };
+    for (const t of q.traps) { if (t.when && !t.when.test(sql)) continue; try { const r = await run(q.db, t.sql); if (r.cols.length === u.cols.length && same(u.rows, r.rows, q.ordered)) return { ok: false, res: u, why: t.why, trap: true, ref }; } catch (e) { } }
+    return { ok: false, res: u, why: diagnose(u, ref, q.ordered), ref };
   }
   return { run, check, need, addCSV, mine, same, start };
 })();
