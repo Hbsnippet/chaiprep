@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Container } from '@/components/layout';
 import { Logo } from '@/components/logo';
+import { Search } from '@/components/search';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { startLogin } from '@/lib/account';
@@ -58,6 +59,7 @@ export function Header() {
           {links('px-3 py-2')}
         </nav>
         <div className="ml-auto flex items-center gap-1">
+          <Search />
           <ThemeButton />
           <ProgressLink />
           <Sheet open={open} onOpenChange={setOpen}>

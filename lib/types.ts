@@ -120,3 +120,6 @@ export type Problem = {
 export type Cell = string | number | null;
 export type Result = { cols: string[]; rows: Cell[][]; more?: boolean; ms?: number };
 export type Verdict = { ok: true; res: Result } | { ok: false; res: Result; ref: Result; why: string; trap: boolean };
+
+/** One heading in the search box, with what is under it. */
+export type SearchGroup = { name: string; items: { text: string; href: string; note: string }[] };

@@ -75,7 +75,7 @@ export default async function LessonPage({ params }: PageProps<'/lessons/[id]'>)
           {lesson.body.map((_, i) => (
             <LessonBlock key={i} lesson={lesson} index={i} />
           ))}
-          <section className="rounded-xl bg-accent p-5 sm:p-6">
+          <section className="rounded-xl bg-muted p-5 sm:p-6">
             <h2 className="mb-3 pt-0! text-xl!">Remember</h2>
             <Bullets items={lesson.recap} />
           </section>
@@ -94,7 +94,7 @@ export default async function LessonPage({ params }: PageProps<'/lessons/[id]'>)
 
 function Bullets({ items }: { items: string[] }) {
   return (
-    <ul className="list-disc space-y-2 pl-5 marker:text-primary">
+    <ul className="list-disc space-y-2 pl-5 marker:text-muted-foreground">
       {items.map((x) => (
         <li key={x}>
           <Md>{x}</Md>
@@ -185,7 +185,7 @@ function YourTurn({ lesson, index, block }: { lesson: Lesson; index: number; blo
   const tables = tablesFor(block.db as DatasetId | 'lab');
   const { db, sql, hint, ordered } = block;
   return (
-    <section className="space-y-4 rounded-xl border-2 border-primary/30 p-4 sm:p-6">
+    <section className="space-y-4 rounded-xl border border-input p-4 sm:p-6">
       <h2 className="pt-0!">Your turn</h2>
       <p>
         <Md>{block.task}</Md>

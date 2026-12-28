@@ -68,26 +68,21 @@ export default function Home() {
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: oldLinksScript }} />
-      <section className="bg-hero text-hero-foreground">
+      <section className="border-b bg-hero text-hero-foreground">
         <Container className="grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-2 lg:gap-14 lg:py-20">
           <div>
             <h1 className="text-4xl leading-[1.1] font-bold sm:text-5xl">Learn SQL and pass the analyst interview</h1>
-            <p className="mt-5 max-w-xl text-lg text-hero-foreground/85">
+            <p className="mt-5 max-w-xl text-lg text-muted-foreground">
               Start from zero with {lessons.length} short lessons. Then solve problems on real data, and find out
               exactly why an answer is wrong.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <StartButton lessons={lessons} className="bg-white text-[#1748bd] hover:bg-white/90" />
-              <Button
-                asChild
-                size="lg"
-                variant="ghost"
-                className="border border-white/50 text-white hover:bg-white/10 hover:text-white dark:hover:bg-white/10"
-              >
+              <StartButton lessons={lessons} />
+              <Button asChild size="lg" variant="outline">
                 <Link href={paths.problems}>Solve problems</Link>
               </Button>
             </div>
-            <p className="mt-4 text-sm text-hero-foreground/85">
+            <p className="mt-4 text-sm text-muted-foreground">
               Free, no login needed. For data analyst and business analyst roles.
             </p>
           </div>
@@ -108,7 +103,7 @@ export default function Home() {
         title="This query looks right. It returns nobody."
         lead="Press Check answer to see why, then fix it. Every problem explains its classic mistakes like this."
       >
-        <div className="grid gap-6 rounded-2xl border bg-card p-4 sm:p-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-8">
+        <div className="grid gap-6 rounded-xl border bg-background p-4 sm:p-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-8">
           <div className="space-y-4">
             <h3 className="text-xl">{question.title}</h3>
             <p>
@@ -216,7 +211,7 @@ function Feature({ icon: Icon, href, title, children }: FeatureProps) {
       <h3 className="mt-4 text-lg">
         <Link
           href={href}
-          className="group-hover:text-accent-foreground group-hover:underline after:absolute after:inset-0"
+          className="group-hover:underline group-hover:decoration-foreground/40 group-hover:underline-offset-4 after:absolute after:inset-0"
         >
           {title}
         </Link>

@@ -1,0 +1,44 @@
+import { DATASETS } from '@/content/datasets';
+import { INTERVIEW } from '@/content/interview';
+import { STAGES, TOPICS } from '@/content/topics';
+import { getLessons } from '@/lib/course';
+import { PROBLEMS } from '@/lib/problems';
+import { paths } from '@/lib/site';
+import type { SearchGroup } from '@/lib/types';
+
+/** Everything the search box can find. It is fetched when someone first opens the search. */
+export const dynamic = 'force-static';
+
+export function GET() {
+  const stage = Object.fromEntries(STAGES.map((g) => [g.id, g.title]));
+  const groups: SearchGroup[] = [
+    {
+      name: 'Lessons',
+      items: getLessons().map((l) => ({ text: l.title, href: paths.lesson(l.id), note: stage[l.stage] })),
+    },
+    {
+      name: 'Problems',
+      items: PROBLEMS.filter((p) => p.site === 'us').map((p) => ({
+        text: p.title,
+        href: p.href,
+        note: TOPICS[p.topic],
+      })),
+    },
+    {
+      name: 'Interview questions',
+      items: INTERVIEW.map((q) => ({ text: q.q, href: paths.spoken(q.id), note: q.kind })),
+    },
+    {
+      name: 'Datasets and tools',
+      items: [
+        ...Object.entries(DATASETS).map(([id, d]) => ({ text: d.name, href: paths.dataset(id), note: 'Dataset' })),
+        { text: 'Your own CSV', href: paths.ownCsv, note: 'Dataset' },
+        { text: 'Mock round', href: paths.mock, note: '40 minutes' },
+        { text: 'Compare SQL types', href: paths.sqlTypes, note: 'Table' },
+        { text: 'Business analyst path', href: paths.baPath, note: 'Lessons' },
+        { text: 'Your progress', href: paths.progress, note: '' },
+      ],
+    },
+  ];
+  return Response.json(groups);
+}

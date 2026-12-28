@@ -5,14 +5,14 @@ import { explain } from '@/lib/sql-errors';
 import { cn } from '@/lib/utils';
 
 const KINDS = {
-  info: [Info, 'border-border bg-muted', 'text-primary!'],
+  info: [Info, 'border-border bg-muted', 'text-foreground!'],
   good: [CircleCheck, 'border-good/40 bg-good-soft', 'text-good!'],
   warn: [TriangleAlert, 'border-warn/40 bg-warn-soft', 'text-warn!'],
   bad: [CircleX, 'border-bad/40 bg-bad-soft', 'text-bad!'],
 } as const;
 export type MessageKind = keyof typeof KINDS;
 
-/** One box for everything the site says: blue for notes, green for right, amber for a warning, red for wrong. */
+/** One box for everything the site says: grey for notes, green for right, orange for a warning, red for wrong. */
 export function Message({
   kind = 'info',
   title,
@@ -59,7 +59,7 @@ export function ErrorMessage({ error, sql, children }: { error: unknown; sql: st
         <pre className="overflow-x-auto rounded-md border bg-card px-3 py-2 font-mono text-sm">
           <span className="mr-3 text-muted-foreground">Line {at.line}</span>
           {at.before}
-          <mark className="rounded-xs bg-pick text-foreground">{at.word}</mark>
+          <mark className="highlight rounded-xs text-foreground">{at.word}</mark>
           {at.after}
         </pre>
       )}

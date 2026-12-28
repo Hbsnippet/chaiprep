@@ -2,6 +2,7 @@
 
 import { ExternalLink, Star } from 'lucide-react';
 import Link from 'next/link';
+import { useState } from 'react';
 import { LevelBadge, Mark } from '@/components/marks';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -40,10 +41,14 @@ export function ProblemTable({ problems, empty }: { problems: Problem[]; empty?:
 function ProblemRow({ problem: p, progress }: { problem: Problem; progress: Saved }) {
   const done = problemDone(progress, p);
   const starred = isStarred(progress, p.id);
+  // only something ticked just now bounces, not everything that was done before
+  const [ticked, setTicked] = useState(false);
+  const [starTapped, setStarTapped] = useState(false);
   // the sign for another site stays on the same line as the last word
   const cut = p.title.lastIndexOf(' ') + 1;
   const [start, last] = [p.title.slice(0, cut), p.title.slice(cut)];
-  const link = 'font-medium after:absolute after:inset-0 hover:text-accent-foreground hover:underline';
+  const link =
+    'font-medium after:absolute after:inset-0 hover:underline hover:decoration-foreground/40 hover:underline-offset-4';
   return (
     <li className="relative grid grid-cols-[2.5rem_1fr_auto_2.5rem] items-center gap-x-2 px-2 py-2.5 hover:bg-muted sm:px-4 md:grid-cols-[2.5rem_1fr_10rem_5rem_2.5rem] md:gap-x-4">
       {p.site === 'us' ? (
@@ -58,9 +63,12 @@ function ProblemRow({ problem: p, progress }: { problem: Problem; progress: Save
           aria-pressed={done}
           aria-label={`Mark ${p.title} as done`}
           title="Mark as done"
-          onClick={() => flag('ext', p.id, !done)}
+          onClick={() => {
+            setTicked(true);
+            flag('ext', p.id, !done);
+          }}
         >
-          <Mark kind={done ? 'done' : 'open'} decorative />
+          <Mark kind={done ? 'done' : 'open'} decorative className={ticked && done ? 'pop' : undefined} />
         </Button>
       )}
       <div className="min-w-0">
@@ -91,9 +99,12 @@ function ProblemRow({ problem: p, progress }: { problem: Problem; progress: Save
         aria-pressed={starred}
         aria-label={`Save ${p.title} for later`}
         title="Save for later"
-        onClick={() => flag('star', p.id, !starred)}
+        onClick={() => {
+          setStarTapped(true);
+          flag('star', p.id, !starred);
+        }}
       >
-        <Star className={cn('size-4.5 text-input', starred && 'fill-[#f2b01e] text-[#f2b01e]')} />
+        <Star className={cn('size-4.5 text-input', starred && 'fill-star text-star', starTapped && starred && 'pop')} />
       </Button>
     </li>
   );

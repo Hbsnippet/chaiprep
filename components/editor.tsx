@@ -22,7 +22,7 @@ function Frame({
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-lg border bg-code focus-within:border-primary',
+        'overflow-hidden rounded-lg border bg-code focus-within:border-foreground/60',
         miss && 'border-bad focus-within:border-bad',
       )}
     >

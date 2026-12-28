@@ -2,7 +2,7 @@
 
 import { ArrowRight, Check, Play, X } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useState, type CSSProperties, type ReactNode } from 'react';
 import { Editor, SqlBlock } from '@/components/editor';
 import { Busy, EmptyMessage, ErrorMessage, Message } from '@/components/message';
 import { ResultGrid } from '@/components/result-grid';
@@ -227,6 +227,7 @@ function VerdictMessage({ verdict, exercise, mode, followUp, order }: VerdictPro
             <Md>{exercise.why}</Md>
           </p>
         )}
+        {mode === 'problem' && order && <SolvedBar id={exercise.id} total={order.length} />}
         {mode === 'problem' && followUp && (
           <FollowUpQuestion id={exercise.id} question={followUp} order={order ?? []} />
         )}
@@ -253,6 +254,27 @@ function VerdictMessage({ verdict, exercise, mode, followUp, order }: VerdictPro
         <ResultGrid result={verdict.ref} max={10} />
       </details>
     </Message>
+  );
+}
+
+/** How many of our problems are solved now, growing by the one just solved. */
+function SolvedBar({ id, total }: { id: string; total: number }) {
+  const { solved } = useProgress();
+  const count = Object.keys(solved).length;
+  const [first] = useState(() => (solved[id]?.at ?? 0) > Date.now() - 5000);
+  const width = (n: number) => `${(100 * n) / total}%`;
+  return (
+    <div className="max-w-xs">
+      <div className="h-2 overflow-hidden rounded-full bg-good/20" aria-hidden="true">
+        <div
+          className={cn('h-full rounded-full bg-good', first && 'grow')}
+          style={{ width: width(count), '--from': width(count - 1) } as CSSProperties}
+        />
+      </div>
+      <p className="mt-1.5 text-sm">
+        {count} of {total} problems solved
+      </p>
+    </div>
   );
 }
 
@@ -309,7 +331,7 @@ export function Choices(p: {
               disabled={p.chosen !== null}
               className={cn(
                 'flex min-h-12 items-center gap-3 rounded-lg border border-input bg-card px-4 py-2.5 text-left outline-none',
-                'focus-visible:ring-[3px] focus-visible:ring-ring/50 enabled:hover:border-primary enabled:hover:bg-accent',
+                'focus-visible:ring-[3px] focus-visible:ring-ring/50 enabled:hover:border-foreground/50 enabled:hover:bg-accent',
                 right && 'border-good bg-good-soft',
                 wrong && 'border-bad bg-bad-soft',
               )}

@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from 'next';
-import { JetBrains_Mono, Onest } from 'next/font/google';
+import { Inter, JetBrains_Mono } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { Footer } from '@/components/footer';
 import { Header } from '@/components/header';
 import { asset, SITE_URL } from '@/lib/site';
 import './globals.css';
 
-const onest = Onest({ subsets: ['latin'], variable: '--font-onest' });
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains' });
 
 export const metadata: Metadata = {
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#0f141d' },
+    { media: '(prefers-color-scheme: dark)', color: '#191919' },
   ],
 };
 
@@ -33,7 +33,7 @@ document.documentElement.dataset.theme=t==='light'||t==='dark'?t:matchMedia('(pr
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${onest.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

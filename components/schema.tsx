@@ -8,7 +8,7 @@ export function Schema({ tables, open = true }: { tables: TableInfo[]; open?: bo
       {tables.map((t) => (
         <details key={t.name} open={open} className="group">
           <summary className="flex min-h-11 list-none items-center gap-2 px-3 font-mono text-sm font-medium hover:bg-muted">
-            <Table2 className="size-4 text-primary" aria-hidden="true" />
+            <Table2 className="size-4 text-muted-foreground" aria-hidden="true" />
             {t.name}
             <ChevronRight
               className="ml-auto size-4 text-muted-foreground transition-transform group-open:rotate-90"

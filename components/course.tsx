@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import Link from 'next/link';
 import { Rows } from '@/components/lists';
 import { Button } from '@/components/ui/button';
@@ -41,53 +41,73 @@ export function LessonsDone({ lessons, className }: { lessons: LessonInfo[]; cla
   );
 }
 
-function StageNumber({ n, done }: { n: number; done?: boolean }) {
+/** now: the stage to work on next. */
+function StageNumber({ n, done, now }: { n: number; done?: boolean; now?: boolean }) {
   return (
     <span
       className={cn(
-        'grid size-9 shrink-0 place-items-center rounded-full bg-accent font-semibold text-accent-foreground',
+        'grid size-9 shrink-0 place-items-center rounded-full bg-secondary font-semibold',
+        now && 'bg-primary text-primary-foreground',
         done && 'bg-good-soft text-good',
       )}
     >
-      {n}
+      {done ? <Check className="size-5" role="img" aria-label={`Stage ${n} done`} /> : n}
     </span>
   );
 }
 
-/** The five stages on the home page. */
+/** The five stages on the home page, as a path with the next one picked out. */
 export function CourseSteps({ stages, lessons }: { stages: Stage[]; lessons: LessonInfo[] }) {
   const progress = useProgress();
+  const steps = stages.map((stage) => {
+    const list = lessons.filter((l) => l.stage === stage.id);
+    const next = list.find((l) => !lessonDone(progress, l.id));
+    return { stage, list, next, done: countLessons(progress, list) };
+  });
+  const now = steps.findIndex((x) => x.next);
   return (
-    <ol className="divide-y overflow-hidden rounded-xl border bg-card">
-      {stages.map((g, i) => {
-        const list = lessons.filter((l) => l.stage === g.id);
-        const done = countLessons(progress, list);
-        const to = list.find((l) => !lessonDone(progress, l.id)) ?? list[0];
-        return (
-          <li key={g.id}>
-            <Link
-              href={paths.lesson(to.id)}
-              className="group grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 p-4 hover:bg-muted sm:grid-cols-[auto_1fr_9rem_auto] sm:gap-x-6 sm:p-5"
-            >
-              <StageNumber n={i + 1} done={done === list.length} />
-              <div>
-                <h3 className="text-lg">{g.title}</h3>
-                <p className="text-muted-foreground">{g.text}</p>
-              </div>
-              <div className="col-start-2 max-sm:max-w-40 sm:col-start-auto">
-                <Progress value={(done / list.length) * 100} aria-hidden="true" />
-                <p className="mt-1.5 text-sm text-muted-foreground">
-                  {done ? `${done} of ${list.length} done` : plural(list.length, 'lesson')}
+    <ol>
+      {steps.map(({ stage, list, next, done }, i) => (
+        <li key={stage.id} className="relative pb-3 last:pb-0">
+          {i < steps.length - 1 && (
+            <span
+              className={cn(
+                'absolute top-10 -bottom-4 left-[2.0625rem] w-0.5 bg-border sm:left-[2.3125rem]',
+                !next && 'bg-good',
+              )}
+              aria-hidden="true"
+            />
+          )}
+          <Link
+            href={paths.lesson((next ?? list[0]).id)}
+            className={cn(
+              'group relative grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 rounded-xl border border-transparent p-4 hover:bg-muted sm:grid-cols-[auto_1fr_9rem_auto] sm:gap-x-6 sm:p-5',
+              i === now && 'border-border bg-card shadow-sm',
+            )}
+          >
+            <StageNumber n={i + 1} done={!next} now={i === now} />
+            <div>
+              <h3 className="text-lg">{stage.title}</h3>
+              <p className="text-muted-foreground">{stage.text}</p>
+              {i === now && next && (
+                <p className="mt-2 font-medium underline decoration-foreground/30 underline-offset-4">
+                  {done ? 'Continue with' : 'Begin with'}: {next.title}
                 </p>
-              </div>
-              <ArrowRight
-                className="size-5 text-muted-foreground transition-transform group-hover:translate-x-1 max-sm:hidden"
-                aria-hidden="true"
-              />
-            </Link>
-          </li>
-        );
-      })}
+              )}
+            </div>
+            <div className="col-start-2 max-sm:max-w-40 sm:col-start-auto">
+              {done > 0 && <Progress className="mb-1.5" value={(done / list.length) * 100} aria-hidden="true" />}
+              <p className="text-sm text-muted-foreground">
+                {done ? `${done} of ${list.length} done` : plural(list.length, 'lesson')}
+              </p>
+            </div>
+            <ArrowRight
+              className="size-5 text-muted-foreground transition-transform group-hover:translate-x-1 max-sm:hidden"
+              aria-hidden="true"
+            />
+          </Link>
+        </li>
+      ))}
     </ol>
   );
 }

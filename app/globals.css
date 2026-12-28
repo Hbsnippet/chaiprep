@@ -3,91 +3,97 @@
 
 @custom-variant dark (&:is([data-theme='dark'] *));
 
-/* The theme. Every colour on the site is one of these; design/SKILL.md says what each is for. */
+/* The theme, with Notion's light and dark colours (from the @notionhq/custom-blocks package). Every colour on the site is one of these; design/SKILL.md says what each is for. */
 :root {
   --background: #ffffff;
-  --foreground: #131b2e;
+  --foreground: #2c2c2b;
   --card: #ffffff;
-  --card-foreground: #131b2e;
+  --card-foreground: #2c2c2b;
   --popover: #ffffff;
-  --popover-foreground: #131b2e;
-  --primary: #1f5ae0;
+  --popover-foreground: #2c2c2b;
+  --primary: #2c2c2b;
   --primary-foreground: #ffffff;
-  --secondary: #e9eef8;
-  --secondary-foreground: #1b2a4a;
-  --muted: #f4f7fc;
-  --muted-foreground: #566079;
-  --accent: #e8f0ff;
-  --accent-foreground: #1748bd;
-  --destructive: #c42b2b;
-  --border: #dde3ee;
-  --input: #c3ccdc;
-  --ring: #1f5ae0;
+  --secondary: #f0efed;
+  --secondary-foreground: #2c2c2b;
+  --muted: #f9f8f7;
+  --muted-foreground: #5f5e59;
+  --accent: #f0efed;
+  --accent-foreground: #2c2c2b;
+  --destructive: #924943;
+  --border: #e6e5e3;
+  --input: #d4d3cf;
+  --ring: #2783de;
 
-  --hero: #1c52d1;
-  --hero-foreground: #ffffff;
-  --good: #0e7a53;
-  --good-soft: #e5f6ee;
-  --warn: #8f5a00;
-  --warn-soft: #fff4d9;
-  --bad: #c42b2b;
-  --bad-soft: #fdecec;
-  --pick: #ffe58a;
+  --hero: #f9f8f7;
+  --hero-foreground: #2c2c2b;
+  --good: #37674c;
+  --good-soft: #e8f1ec;
+  --warn: #88522f;
+  --warn-soft: #fbebde;
+  --bad: #924943;
+  --bad-soft: #fce9e7;
+  --pick: #fae8c1;
+  --check: #2783de;
+  --star: #d8a32f;
+  --code-inline: #924943;
 
-  --code: #f7f9fd;
-  --code-keyword: #1748bd;
-  --code-text: #0e7a53;
-  --code-number: #a34700;
-  --code-comment: #647088;
+  --code: #f9f8f7;
+  --code-keyword: #355f8b;
+  --code-text: #37674c;
+  --code-number: #88522f;
+  --code-comment: #5f5e59;
   color-scheme: light;
 }
 
 [data-theme='dark'] {
-  --background: #0f141d;
-  --foreground: #e8edf7;
-  --card: #161d29;
-  --card-foreground: #e8edf7;
-  --popover: #1a2230;
-  --popover-foreground: #e8edf7;
-  --primary: #8ab1ff;
-  --primary-foreground: #0a1c44;
-  --secondary: #222c3d;
-  --secondary-foreground: #dbe4f5;
-  --muted: #131a25;
-  --muted-foreground: #a0abc0;
-  --accent: #1c2c4f;
-  --accent-foreground: #b3ccff;
-  --destructive: #ff8f8a;
-  --border: #283245;
-  --input: #3d4a62;
-  --ring: #8ab1ff;
+  --background: #191919;
+  --foreground: #e6e5e3;
+  --card: #202020;
+  --card-foreground: #e6e5e3;
+  --popover: #262626;
+  --popover-foreground: #e6e5e3;
+  --primary: #e6e5e3;
+  --primary-foreground: #191919;
+  --secondary: #2c2c2b;
+  --secondary-foreground: #e6e5e3;
+  --muted: #202020;
+  --muted-foreground: #ada9a3;
+  --accent: #2c2c2b;
+  --accent-foreground: #f0efed;
+  --destructive: #e97366;
+  --border: #383836;
+  --input: #5f5e59;
+  --ring: #5e9fe8;
 
-  --hero: #16357f;
-  --hero-foreground: #ffffff;
-  --good: #5fd3a0;
-  --good-soft: #12312a;
-  --warn: #f3c25b;
-  --warn-soft: #33290f;
-  --bad: #ff9b96;
-  --bad-soft: #3a1c20;
-  --pick: #5a4a12;
+  --hero: #202020;
+  --hero-foreground: #e6e5e3;
+  --good: #72bc8f;
+  --good-soft: #24342b;
+  --warn: #de9255;
+  --warn-soft: #3d2a1d;
+  --bad: #e97366;
+  --bad-soft: #412725;
+  --pick: #655121;
+  --check: #5e9fe8;
+  --star: #e2b044;
+  --code-inline: #e97366;
 
-  --code: #121924;
-  --code-keyword: #9dbdff;
-  --code-text: #7bdcb0;
-  --code-number: #ffb77a;
-  --code-comment: #8e99af;
+  --code: #202020;
+  --code-keyword: #83abe1;
+  --code-text: #8bb79d;
+  --code-number: #de9255;
+  --code-comment: #a19e99;
   color-scheme: dark;
 }
 
 @theme inline {
-  --font-sans: var(--font-onest), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, Menlo, Consolas, monospace;
 
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 10px;
-  --radius-xl: 14px;
+  --radius-xl: 12px;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -116,6 +122,8 @@
   --color-bad: var(--bad);
   --color-bad-soft: var(--bad-soft);
   --color-pick: var(--pick);
+  --color-check: var(--check);
+  --color-star: var(--star);
   --color-code: var(--code);
 
   --animate-accordion-down: accordion-down 0.2s ease-out;
@@ -151,7 +159,7 @@
   h1,
   h2,
   h3 {
-    @apply leading-tight font-semibold tracking-tight text-balance;
+    @apply leading-tight font-[650] tracking-tight text-balance;
   }
   button:not(:disabled),
   summary,
@@ -163,12 +171,48 @@
 @layer components {
   /* `code` inside a sentence */
   :not(pre) > code {
-    @apply rounded-sm bg-secondary px-1.5 py-0.5 font-mono text-[0.86em] text-secondary-foreground;
+    @apply rounded-sm bg-secondary px-1.5 py-0.5 font-mono text-[0.86em];
+    color: var(--code-inline);
     overflow-wrap: anywhere;
+  }
+  /* on a coloured box and in answers to choose from, code keeps the colour of the text around it: red would look wrong */
+  [data-message] :not(pre) > code,
+  button :not(pre) > code {
+    color: inherit;
+    @apply bg-foreground/8;
   }
   /* long text with links in it */
   .prose-links a:not([data-slot='button']) {
-    @apply font-medium text-accent-foreground underline decoration-primary/30 underline-offset-4 hover:decoration-primary;
+    @apply font-medium text-accent-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground;
+  }
+}
+
+/* A highlighter drawn over the picked word or row, from left to right */
+@utility highlight {
+  background: linear-gradient(var(--pick), var(--pick)) left / 100% 100% no-repeat;
+  animation: highlight 0.5s ease-out;
+}
+@keyframes highlight {
+  from {
+    background-size: 0 100%;
+  }
+}
+/* A tick that lands with a small bounce, for something just done */
+@utility pop {
+  animation: pop 0.45s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+@keyframes pop {
+  from {
+    transform: scale(0.4);
+  }
+}
+/* A progress bar that grows from where it was before */
+@utility grow {
+  animation: grow 0.9s 0.3s ease-out backwards;
+}
+@keyframes grow {
+  from {
+    width: var(--from);
   }
 }
 

@@ -51,7 +51,7 @@ function DataCard({ icon: Icon, title, href, note, button, children }: DataCardP
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2.5 text-xl">
-          <Icon className="size-5 text-primary" aria-hidden="true" />
+          <Icon className="size-5 text-muted-foreground" aria-hidden="true" />
           <h2>{title}</h2>
         </CardTitle>
       </CardHeader>

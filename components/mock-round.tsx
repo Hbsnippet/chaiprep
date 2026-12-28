@@ -66,7 +66,7 @@ function Start({ questions, spoken }: Content) {
         <ul className="mt-6 grid gap-8 md:grid-cols-3">
           {STEPS.map(([Icon, title, text]) => (
             <li key={title}>
-              <Icon className="size-6 text-primary" aria-hidden="true" />
+              <Icon className="size-6 text-muted-foreground" aria-hidden="true" />
               <h3 className="mt-3 text-lg">{title}</h3>
               <p className="mt-1 text-muted-foreground">{text}</p>
             </li>

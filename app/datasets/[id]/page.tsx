@@ -38,7 +38,7 @@ export default async function DatasetPage({ params }: PageProps<'/datasets/[id]'
             <section>
               <h2 className="text-2xl">{d.brief.title}</h2>
               <p className="mt-2 text-lg text-muted-foreground">{d.brief.goal}</p>
-              <ol className="mt-5 list-decimal space-y-3 pl-5 marker:font-semibold marker:text-primary">
+              <ol className="mt-5 list-decimal space-y-3 pl-5 marker:font-semibold marker:text-muted-foreground">
                 {d.brief.steps.map((s) => (
                   <li key={s} className="pl-1">
                     <Md>{s}</Md>

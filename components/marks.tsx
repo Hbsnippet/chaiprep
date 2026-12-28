@@ -15,11 +15,12 @@ const MARKS = {
 export type MarkKind = keyof typeof MARKS;
 
 /** decorative: something next to the mark already says it, such as a pressed button. */
-export function Mark({ kind, label, decorative }: { kind: MarkKind; label?: string; decorative?: boolean }) {
+type MarkProps = { kind: MarkKind; label?: string; decorative?: boolean; className?: string };
+export function Mark({ kind, label, decorative, className }: MarkProps) {
   const [Icon, name, colour] = MARKS[kind];
   return (
     <Icon
-      className={cn('size-5 shrink-0', colour)}
+      className={cn('size-5 shrink-0', colour, className)}
       {...(decorative ? { 'aria-hidden': true } : { role: 'img', 'aria-label': label ?? name })}
     />
   );
