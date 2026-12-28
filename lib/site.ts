@@ -5,6 +5,9 @@ const onVercel = process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process
 /** The public address, used in canonical links, the sitemap and share previews. */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || onVercel || 'http://localhost:3000').replace(/\/$/, '');
 
+/** The source code on GitHub. */
+export const REPO_URL = 'https://github.com/Hbsnippet/sqlprep';
+
 export const paths = {
   home: '/',
   lessons: '/lessons/',

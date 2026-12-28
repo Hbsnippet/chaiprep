@@ -1,6 +1,6 @@
 'use client';
 
-import { CircleUserRound, Menu, Moon, Sun } from 'lucide-react';
+import { CircleUserRound, Menu, Moon, Star, Sun } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -13,7 +13,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/co
 import { loginOn, startLogin } from '@/lib/account';
 import { theme, useMedia } from '@/lib/browser';
 import { countDone, useProgress, useSaveStatus } from '@/lib/progress';
-import { paths } from '@/lib/site';
+import { paths, REPO_URL } from '@/lib/site';
 import { cn } from '@/lib/utils';
 
 const NAV: { href: string; text: string; also?: string[] }[] = [
@@ -60,10 +60,11 @@ export function Header() {
           Sqlprep
         </Link>
         <nav aria-label="Main" className="hidden gap-1 text-[0.95rem] lg:flex">
-          {links('px-2 py-2 xl:px-3')}
+          {links('px-2 py-2')}
         </nav>
         <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
           <Search />
+          <StarLink />
           <ThemeButton />
           <ProgressLink />
           <AccountButton />
@@ -86,12 +87,33 @@ export function Header() {
                 >
                   Your progress
                 </Link>
+                <a
+                  href={REPO_URL}
+                  target="_blank"
+                  rel="noopener"
+                  className="flex items-center gap-2 rounded-md px-3 py-3 font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+                >
+                  <Star className="size-5" aria-hidden="true" />
+                  Star us on GitHub
+                </a>
               </nav>
             </SheetContent>
           </Sheet>
         </div>
       </Container>
     </header>
+  );
+}
+
+/** Opens the repository, where people can star it. On phones it is in the menu instead. */
+function StarLink() {
+  return (
+    <Button asChild variant="outline" size="sm" className="max-sm:hidden">
+      <a href={REPO_URL} target="_blank" rel="noopener" aria-label="Star Sqlprep on GitHub" title="Star us on GitHub">
+        <Star aria-hidden="true" />
+        Star
+      </a>
+    </Button>
   );
 }
 
@@ -106,7 +128,7 @@ function ProgressLink() {
         <span>
           <span className="sr-only">{signedIn ? 'Signed in' : 'Guest'}, </span>
           {done}
-          <span className="max-sm:sr-only"> done</span>
+          <span className="max-sm:sr-only lg:sr-only"> done</span>
         </span>
       </Link>
     </Button>
