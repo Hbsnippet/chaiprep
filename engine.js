@@ -1,6 +1,6 @@
 /* Page side of the SQL engine: loads tables on demand, runs queries with a time limit, compares answers. */
 window.Engine = (function () {
-  const LIMIT = 10000; let w = null, n = 0, wait = {}, local = null, loaded = {}, texts = {};
+  let LIMIT = 10000, w = null, n = 0, wait = {}, local = null, loaded = {}, texts = {};
   function script(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Could not load ' + src)); document.head.append(s); }); }
   async function bootLocal() {
     await script('dbcore.js');
@@ -16,14 +16,14 @@ window.Engine = (function () {
         w.onerror = e => { e.preventDefault && e.preventDefault(); kill('worker failed'); };
       }
       const id = ++n;
-      wait[id] = { ok, no, t: ms && setTimeout(() => kill('This query ran for more than 10 seconds, so it was stopped. Look for a join with no ON condition, or a recursive query that never ends.'), ms) };
+      wait[id] = { ok, no, t: ms && setTimeout(() => kill(`This query ran for more than ${LIMIT / 1000} seconds, so it was stopped. Look for a join with no ON condition, or a recursive query that never ends.`), ms) };
       w.postMessage({ ...m, id });
     });
   }
   let mode = null;
   function start() {
     return mode = mode || (async () => {
-      try { await Promise.race([send({ op: 'ping' }), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 15000))]); return 'worker'; }
+      try { const hi = await Promise.race([send({ op: 'ping' }), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 15000))]); if (hi.slow) LIMIT = 40000; /* the fallback engine for browsers without WebAssembly */ return 'worker'; }
       catch (e) { kill('restart'); local = local || await bootLocal(); return 'page'; }
     })();
   }
