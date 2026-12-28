@@ -66,7 +66,8 @@ export default async function LessonPage({ params }: PageProps<'/lessons/[id]'>)
         <p className="mt-3 text-lg text-muted-foreground">
           {lesson.goal}. About {lesson.mins} minutes.
         </p>
-        {lesson.body.some((b) => b.type === 'run' || b.type === 'code') && (
+        {/* only where the choice changes an example */}
+        {lesson.body.some((b) => 'variants' in b && b.variants) && (
           <div className="mt-6 border-b pb-8">
             <SqlTypePicker />
           </div>
