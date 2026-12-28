@@ -1,10 +1,10 @@
 /* Problems on other sites. We only link to them: title, address, level, and for DataLemur the company it names.
-   Topics are ours. LeetCode rows are its "SQL 50" plan. DataLemur rows were free to open when checked in December 2026.
+   Topics are ours. LeetCode rows are its "SQL 50" plan, then its other database problems that were free in December 2026. DataLemur rows were free to open when checked in December 2026.
    Row: [slug, title, level 1-3, topic, company] */
 import type { OutsideRow, Site, SiteId } from '@/lib/types';
 
 export const SITES: Record<SiteId, Site> = {
-  lc: { name: 'LeetCode', url: s => 'https://leetcode.com/problems/' + s + '/', home: 'https://leetcode.com/studyplan/top-sql-50/', about: 'The SQL 50 study plan, in the usual LeetCode format.' },
+  lc: { name: 'LeetCode', url: s => 'https://leetcode.com/problems/' + s + '/', home: 'https://leetcode.com/studyplan/top-sql-50/', about: 'The SQL 50 study plan and every other free SQL problem.' },
   dl: { name: 'DataLemur', url: s => 'https://datalemur.com/questions/' + s, home: 'https://datalemur.com/questions?category=SQL', about: 'Questions labelled with the company they are linked to.' },
   hr: { name: 'HackerRank', url: s => 'https://www.hackerrank.com/challenges/' + s + '/problem', home: 'https://www.hackerrank.com/domains/sql', about: 'Short drills, good for the very first steps.' }
 };
@@ -59,7 +59,63 @@ lc: [
 ["second-highest-salary", "Second Highest Salary", 2, "subqueries"],
 ["group-sold-products-by-the-date", "Group Sold Products By The Date", 1, "groupby"],
 ["list-the-products-ordered-in-a-period", "List the Products Ordered in a Period", 1, "dates"],
-["find-users-with-valid-e-mails", "Find Users With Valid E-Mails", 1, "cleaning"]
+["find-users-with-valid-e-mails", "Find Users With Valid E-Mails", 1, "cleaning"],
+// free to open, outside SQL 50
+["combine-two-tables", "Combine Two Tables", 1, "joins"],
+["nth-highest-salary", "Nth Highest Salary", 2, "ranking"],
+["rank-scores", "Rank Scores", 2, "ranking"],
+["employees-earning-more-than-their-managers", "Employees Earning More Than Their Managers", 1, "selfjoin"],
+["duplicate-emails", "Duplicate Emails", 1, "cleaning"],
+["customers-who-never-order", "Customers Who Never Order", 1, "nulls"],
+["department-highest-salary", "Department Highest Salary", 2, "ranking"],
+["trips-and-users", "Trips and Users", 3, "case"],
+["game-play-analysis-i", "Game Play Analysis I", 1, "groupby"],
+["customer-placing-the-largest-number-of-orders", "Customer Placing the Largest Number of Orders", 1, "groupby"],
+["human-traffic-of-stadium", "Human Traffic of Stadium", 3, "windows"],
+["sales-person", "Sales Person", 1, "subqueries"],
+["tree-node", "Tree Node", 2, "case"],
+["swap-sex-of-employees", "Swap Sex of Employees", 1, "case"],
+["actors-and-directors-who-cooperated-at-least-three-times", "Actors and Directors Who Cooperated At Least Three Times", 1, "having"],
+["sales-analysis-iii", "Sales Analysis III", 1, "having"],
+["market-analysis-i", "Market Analysis I", 2, "joins"],
+["reformat-department-table", "Reformat Department Table", 1, "case"],
+["capital-gainloss", "Capital Gain/Loss", 2, "case"],
+["top-travellers", "Top Travellers", 1, "joins"],
+["bank-account-summary-ii", "Bank Account Summary II", 1, "having"],
+["daily-leads-and-partners", "Daily Leads and Partners", 1, "groupby"],
+["find-total-time-spent-by-each-employee", "Find Total Time Spent by Each Employee", 1, "groupby"],
+["rearrange-products-table", "Rearrange Products Table", 1, "setops"],
+["calculate-special-bonus", "Calculate Special Bonus", 1, "case"],
+["the-latest-login-in-2020", "The Latest Login in 2020", 1, "dates"],
+["employees-with-missing-information", "Employees With Missing Information", 1, "setops"],
+["odd-and-even-transactions", "Odd and Even Transactions", 2, "case"],
+["first-letter-capitalization-ii", "First Letter Capitalization II", 3, "text"],
+["find-students-who-improved", "Find Students Who Improved", 2, "ranking"],
+["find-valid-emails", "Find Valid Emails", 1, "text"],
+["find-invalid-ip-addresses", "Find Invalid IP Addresses", 3, "text"],
+["find-products-with-valid-serial-numbers", "Find Products with Valid Serial Numbers", 1, "text"],
+["dna-pattern-recognition", "DNA Pattern Recognition", 2, "text"],
+["analyze-organization-hierarchy", "Analyze Organization Hierarchy", 3, "selfjoin"],
+["analyze-subscription-conversion", "Analyze Subscription Conversion", 2, "case"],
+["find-product-recommendation-pairs", "Find Product Recommendation Pairs", 2, "selfjoin"],
+["find-category-recommendation-pairs", "Find Category Recommendation Pairs", 3, "selfjoin"],
+["seasonal-sales-analysis", "Seasonal Sales Analysis", 2, "ranking"],
+["find-books-with-no-available-copies", "Find Books with No Available Copies", 1, "joins"],
+["find-consistently-improving-employees", "Find Consistently Improving Employees", 2, "windows"],
+["find-covid-recovery-patients", "Find COVID Recovery Patients", 2, "dates"],
+["find-drivers-with-improved-fuel-efficiency", "Find Drivers with Improved Fuel Efficiency", 2, "case"],
+["find-overbooked-employees", "Find Overbooked Employees", 2, "dates"],
+["find-students-with-study-spiral-pattern", "Find Students with Study Spiral Pattern", 3, "windows"],
+["find-stores-with-inventory-imbalance", "Find Stores with Inventory Imbalance", 2, "ranking"],
+["find-books-with-polarized-opinions", "Find Books with Polarized Opinions", 2, "having"],
+["find-loyal-customers", "Find Loyal Customers", 2, "having"],
+["find-zombie-sessions", "Find Zombie Sessions", 3, "having"],
+["find-golden-hour-customers", "Find Golden Hour Customers", 2, "case"],
+["find-churn-risk-customers", "Find Churn Risk Customers", 2, "windows"],
+["most-common-course-pairs", "Most Common Course Pairs", 3, "windows"],
+["find-users-with-high-token-usage", "Find Users with High Token Usage", 1, "having"],
+["find-emotionally-consistent-users", "Find Emotionally Consistent Users", 2, "subqueries"],
+["find-users-with-persistent-behavior-patterns", "Find Users with Persistent Behavior Patterns", 3, "windows"]
 ],
 dl: [
 ["sql-histogram-tweets", "Histogram of Tweets", 1, "subqueries", "Twitter"],

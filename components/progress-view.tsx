@@ -2,6 +2,8 @@
 
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import { Mark } from '@/components/marks';
+import { Md } from '@/components/text';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { countLessons, problemDone, useProgress } from '@/lib/progress';
@@ -62,6 +64,45 @@ export function NextStep({ topics }: Topics) {
         <ArrowRight />
       </Link>
     </Button>
+  );
+}
+
+/** The common mistakes this person made, the most frequent first. Nothing is shown until there is one. */
+export function Mistakes({ problems }: { problems: { id: string; title: string; traps: string[] }[] }) {
+  const { slips, solved } = useProgress();
+  const list = Object.entries(slips)
+    .flatMap(([key, { n, at }]) => {
+      const cut = key.lastIndexOf(':');
+      const problem = problems.find((p) => p.id === key.slice(0, cut));
+      const why = problem?.traps[+key.slice(cut + 1)];
+      return problem && why ? [{ key, n, at, why, id: problem.id, title: problem.title }] : [];
+    })
+    .sort((a, b) => b.n - a.n || b.at - a.at)
+    .slice(0, 6);
+  if (!list.length) return null;
+  return (
+    <section>
+      <h2 className="text-xl">Your common mistakes</h2>
+      <p className="mt-1 mb-4 text-muted-foreground">Read these again before an interview.</p>
+      <ul className="divide-y rounded-xl border bg-card">
+        {list.map((x) => (
+          <li key={x.key} className="flex gap-3 p-4">
+            <Mark kind={solved[x.id] ? 'done' : 'tried'} className="mt-0.5" />
+            <div className="min-w-0 flex-1">
+              <Link href={paths.problem(x.id)} className="font-medium hover:underline">
+                {x.title}
+              </Link>
+              <p className="mt-1 text-muted-foreground">
+                <Md>{x.why}</Md>
+              </p>
+            </div>
+            <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
+              {x.n === 1 ? 'once' : `${x.n} times`}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

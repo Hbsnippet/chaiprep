@@ -11,7 +11,9 @@ export type TopicId =
   | 'fanout'
   | 'nulls'
   | 'case'
+  | 'text'
   | 'dates'
+  | 'setops'
   | 'subqueries'
   | 'ranking'
   | 'windows'
@@ -63,6 +65,9 @@ export type Question = Exercise & {
   why: string;
   so: FollowUp;
 };
+
+/** A broken query to repair. The right answer is that of the question with the same id. */
+export type Fix = { id: string; title: string; text: string; sql: string; hint: string; why: string };
 
 export type SpokenQuestion = {
   id: string;
@@ -119,7 +124,9 @@ export type Problem = {
 /* ---------- running SQL ---------- */
 export type Cell = string | number | null;
 export type Result = { cols: string[]; rows: Cell[][]; more?: boolean; ms?: number };
-export type Verdict = { ok: true; res: Result } | { ok: false; res: Result; ref: Result; why: string; trap: boolean };
+/** slip: which of the question's traps it was */
+export type Verdict =
+  { ok: true; res: Result } | { ok: false; res: Result; ref: Result; why: string; trap: boolean; slip?: number };
 
 /** One heading in the search box, with what is under it. */
 export type SearchGroup = { name: string; items: { text: string; href: string; note: string }[] };

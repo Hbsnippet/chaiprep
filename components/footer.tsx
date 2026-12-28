@@ -11,6 +11,8 @@ const LINKS: Record<string, [text: string, href: string][]> = {
   ],
   Practise: [
     ['Problems', paths.problems],
+    ['Fix the query', paths.fixes],
+    ['Questions by company', paths.companies],
     ['Datasets', paths.datasets],
     ['Interview questions', paths.interview],
     ['Mock round', paths.mock],
