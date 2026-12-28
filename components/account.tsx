@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Message } from '@/components/message';
+import { SignInOptions } from '@/components/sign-in';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -16,10 +17,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { emailLink, loginMethods, loginOn, signInWith, signOut, useAccount } from '@/lib/account';
+import { loginOn, signOut, useAccount } from '@/lib/account';
 import { clearProgress, exportCode, importCode, useSaveStatus } from '@/lib/progress';
-
-const errorText = (e: unknown, fallback: string) => (e instanceof Error && e.message) || fallback;
 
 /** Login, moving progress by code, and starting over. */
 export function Account() {
@@ -44,7 +43,10 @@ export function Account() {
       {user ? (
         <SignOut />
       ) : loginOn ? (
-        <SignIn />
+        <div className="max-w-sm space-y-4">
+          <p>Sign in to keep your progress on every device.</p>
+          <SignInOptions />
+        </div>
       ) : (
         <p className="text-sm text-muted-foreground">
           Sign-in is not available here yet. Use the code below to change devices.
@@ -72,49 +74,6 @@ function SignOut() {
         Sign out
       </Button>
       <div aria-live="polite">{note && <Message kind="bad">{note}</Message>}</div>
-    </>
-  );
-}
-
-function SignIn() {
-  const [note, setNote] = useState<ReactNode>(null);
-  const withSite = async (provider: 'google' | 'github') => {
-    try {
-      await signInWith(provider);
-    } catch (e) {
-      setNote(<Message kind="bad">{errorText(e, 'Sign-in did not start. Try again.')}</Message>);
-    }
-  };
-  const byEmail = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const address = String(new FormData(e.currentTarget).get('email')).trim();
-    try {
-      await emailLink(address);
-      setNote(<Message kind="good">We sent a link to {address}. Open it on this device to sign in.</Message>);
-    } catch (x) {
-      setNote(<Message kind="bad">{errorText(x, 'The email was not sent. Try again.')}</Message>);
-    }
-  };
-  return (
-    <>
-      <p>Sign in to keep your progress on every device.</p>
-      <div className="flex flex-wrap gap-2">
-        {loginMethods.includes('google') && <Button onClick={() => withSite('google')}>Continue with Google</Button>}
-        {loginMethods.includes('github') && <Button onClick={() => withSite('github')}>Continue with GitHub</Button>}
-      </div>
-      {loginMethods.includes('email') && (
-        <form onSubmit={byEmail} className="space-y-3">
-          <label className="block space-y-2">
-            <span>Or get a sign-in link by email</span>
-            <Input name="email" type="email" autoComplete="email" required />
-          </label>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline">Email me a link</Button>
-          </div>
-        </form>
-      )}
-      <p className="text-sm text-muted-foreground">We store your email address and your progress, and nothing else.</p>
-      <div aria-live="polite">{note}</div>
     </>
   );
 }

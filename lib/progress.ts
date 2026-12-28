@@ -103,6 +103,7 @@ let status: SaveStatus = 'guest';
 let timer: ReturnType<typeof setTimeout> | undefined;
 let saving = false;
 let again = false;
+let saved: Progress | null = null; // what the account got last
 
 const listeners = new Set<() => void>();
 const tell = () => listeners.forEach((f) => f());
@@ -121,14 +122,21 @@ async function push() {
     return;
   }
   saving = true;
+  const to = remote;
   try {
-    const to = remote;
-    state = merge(getProgress(), (await to.load()) || {});
-    write(KEY, state);
-    await to.save(state);
-    if (remote) status = 'account';
+    const theirs = (await to.load()) || {};
+    // Read our side only now: the person may have solved something while the account was loading.
+    // After signing out in the meantime there is nothing left to save.
+    if (remote === to) {
+      const next = merge(getProgress(), theirs);
+      state = next;
+      write(KEY, next);
+      await to.save(next);
+      saved = next;
+      if (remote === to) status = 'account';
+    }
   } catch {
-    if (remote) status = 'failed';
+    if (remote === to) status = 'failed';
   }
   saving = false;
   tell();
@@ -139,7 +147,7 @@ async function push() {
 }
 
 function change(next: Progress) {
-  state = next;
+  state = merge(next, read(KEY, {})); // another tab may have saved since we last looked
   write(KEY, state);
   clearTimeout(timer);
   timer = setTimeout(push, 800);
@@ -177,21 +185,47 @@ export async function connect(to: Remote) {
 }
 /** Saves what is pending. True when the account has everything. */
 export async function flush() {
-  clearTimeout(timer);
-  while (saving) await new Promise((r) => setTimeout(r, 100));
-  await push();
+  do {
+    clearTimeout(timer);
+    while (saving) await new Promise((r) => setTimeout(r, 100));
+    await push();
+  } while (status === 'account' && saved !== state); // something was solved during the save: once more
   return status === 'account';
 }
-/** After signing out: back to a guest with nothing saved here, in case the device is shared. */
-export function disconnect() {
+/** The login ended by itself or in another tab. What is saved in this browser stays. */
+export function pause() {
   remote = null;
   clearTimeout(timer);
   status = 'guest';
+  tell();
+}
+function forget() {
   state = empty();
   drafts = {};
-  write(KEY, state);
-  write(DRAFTS, drafts);
-  tell();
+  pause();
+}
+/** After signing out: back to a guest with nothing saved here, in case the device is shared. */
+export function disconnect() {
+  try {
+    localStorage.removeItem(KEY); // other open tabs see this and forget it too
+    localStorage.removeItem(DRAFTS);
+  } catch {}
+  forget();
+}
+
+/* ---------- other tabs ---------- */
+if (typeof window !== 'undefined') {
+  // the browser sends this only to the tabs that did not make the change
+  window.addEventListener('storage', (e) => {
+    if (e.key === null || (e.key === KEY && e.newValue === null)) forget();
+    else if (e.key === KEY) {
+      state = merge(getProgress(), read(KEY, {}));
+      tell();
+    } else if (e.key === DRAFTS && e.newValue !== null) {
+      drafts = null; // read again when needed
+      tell();
+    }
+  });
 }
 
 /* ---------- moving to another device by code ---------- */
