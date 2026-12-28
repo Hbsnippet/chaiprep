@@ -1,9 +1,10 @@
 'use client';
 
-import { CircleUserRound, Menu, Moon, Star, Sun } from 'lucide-react';
+import { CircleUserRound, Menu, Moon, Sun } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { FaGithub } from 'react-icons/fa6';
 import { Container } from '@/components/layout';
 import { Logo } from '@/components/logo';
 import { Search } from '@/components/search';
@@ -27,6 +28,7 @@ const NAV: { href: string; text: string; also?: string[] }[] = [
 export function Header() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
+  const stars = useStars();
   useEffect(() => void startLogin(), []);
 
   const links = (className: string, onClick?: () => void) =>
@@ -64,7 +66,7 @@ export function Header() {
         </nav>
         <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
           <Search />
-          <StarLink />
+          <StarLink stars={stars} />
           <ThemeButton />
           <ProgressLink />
           <AccountButton />
@@ -93,8 +95,9 @@ export function Header() {
                   rel="noopener"
                   className="flex items-center gap-2 rounded-md px-3 py-3 font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
                 >
-                  <Star className="size-5" aria-hidden="true" />
+                  <FaGithub className="size-5" aria-hidden="true" />
                   Star us on GitHub
+                  <span className="ml-auto tabular-nums">{stars}</span>
                 </a>
               </nav>
             </SheetContent>
@@ -105,13 +108,31 @@ export function Header() {
   );
 }
 
+/** The number of GitHub stars right now, such as 12 or 1.2K. Empty until it loads, or if GitHub does not answer. */
+function useStars() {
+  const [stars, setStars] = useState('');
+  useEffect(() => {
+    fetch(REPO_URL.replace('https://github.com/', 'https://api.github.com/repos/'))
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((repo) => setStars(Intl.NumberFormat('en', { notation: 'compact' }).format(repo.stargazers_count)))
+      .catch(() => {}); // the logo and link still work without the number
+  }, []);
+  return stars;
+}
+
 /** Opens the repository, where people can star it. On phones it is in the menu instead. */
-function StarLink() {
+function StarLink({ stars }: { stars: string }) {
   return (
-    <Button asChild variant="outline" size="sm" className="max-sm:hidden">
-      <a href={REPO_URL} target="_blank" rel="noopener" aria-label="Star Sqlprep on GitHub" title="Star us on GitHub">
-        <Star aria-hidden="true" />
-        Star
+    <Button asChild variant="ghost" className="max-sm:hidden">
+      <a
+        href={REPO_URL}
+        target="_blank"
+        rel="noopener"
+        aria-label={stars ? `Star Sqlprep on GitHub, stars: ${stars}` : 'Star Sqlprep on GitHub'}
+        title="Star us on GitHub"
+      >
+        <FaGithub className="size-5" aria-hidden="true" />
+        {stars && <span className="tabular-nums">{stars}</span>}
       </a>
     </Button>
   );
