@@ -42,6 +42,14 @@ Five numbered stages, each a card with its own progress dots, all open to everyo
 
 Every answer from Run and Check answer is a card with a strip of dots on the left and a sign made of dots: blue for an empty editor, red for an error or a wrong answer, amber for a trap, no rows, a slow query or ending the round, green for correct. Each colour has three quiet steps (`--e`, `--w`, `--o`, and `--d` for blue), as soft as the slate blue. The dots arrive scattered and settle. The title says what happened, and the text says what to do next. If the bad word is there only once, show its line.
 
+## Progress marks
+
+Done is a plain green check with no circle. Tried is a small amber half circle, wrong a red cross, skipped a grey dash. Not done stays empty in the problem table and is a tiny grey dot in other lists. Only problems that people tick by hand show an empty ring.
+
+## Footer
+
+The name and one line on the left, three short link lists, then the name set large in blue dots that thin out towards the bottom, and the credits in small text.
+
 ## Words
 
 Say what the thing is: "Problems", "Lessons", "Check answer". When an answer is wrong, name the mistake and the fix.

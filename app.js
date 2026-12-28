@@ -5,7 +5,10 @@ const md = t => esc(t).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^
 const Q = QUESTIONS, L = LESSONS, I = INTERVIEW, byId = (a, id) => a.find(x => x.id === id);
 const LV = ['', 'Easy', 'Medium', 'Hard'], ROLE = { da: 'Data analyst', ba: 'Business analyst' };
 const main = $('main'), S = () => Store.s;
-const tick = on => `<span class="tick${on ? ' on' : ''}" role="img" aria-label="${on ? 'Done' : 'Not done'}"></span>`;
+/* how far along something is: a plain green check when done, as on LeetCode. MARK also has the signs for tried, wrong and skipped */
+const MARK = { on: ['Done', 'M4.5 12.5l5 5L19.5 7'], tried: ['Tried, not solved yet', 'M12 4.5a7.5 7.5 0 1 0 0 15a7.5 7.5 0 1 0 0-15zM12 4.5v15a7.5 7.5 0 0 0 0-15z'], no: ['Wrong', 'M6.5 6.5l11 11M17.5 6.5l-11 11'], skip: ['Skipped', 'M7 12h10'] };
+const mark = (k, label) => `<span class="tick ${k}" role="img" aria-label="${label || MARK[k][0]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MARK[k][1]}"/></svg></span>`;
+const tick = (on, tried) => on ? mark('on') : tried ? mark('tried') : '<span class="tick" role="img" aria-label="Not done"></span>';
 function dots(map, swap = {}) {
   const by = {}, w = Math.max(...map.map(r => r.length));
   map.forEach((r, y) => [...r].forEach((c, x) => { if (c !== '.') (by[c] = by[c] || []).push(`M${x + .5} ${y + .5}h0`); }));
@@ -79,6 +82,24 @@ function feast(cv) {
   paints.set(cv, () => { if (calm.matches || (t0 && performance.now() - t0 >= END)) end(); else last = ''; });
   calm.matches ? end() : requestAnimationFrame(loop);
 }
+/* the name in the footer, set in dots that thin out towards the bottom */
+function wordmark(cv) {
+  const draw = () => {
+    const W = cv.clientWidth; if (!W) return;
+    const cols = W < 600 ? 96 : 190, cell = W / cols, t = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), font = n => `700 ${n}px Inter, system-ui, sans-serif`;
+    t.font = font(100); const m = t.measureText('Sqlprep'), fit = 100 * cols / (m.actualBoundingBoxLeft + m.actualBoundingBoxRight), rows = Math.round(fit * .86);
+    t.canvas.width = cols; t.canvas.height = rows; t.font = font(fit); t.textBaseline = 'alphabetic'; t.fillText('Sqlprep', m.actualBoundingBoxLeft * fit / 100, Math.round(fit * .76));
+    const px = t.getImageData(0, 0, cols, rows).data, d = Math.min(devicePixelRatio || 1, 2), css = getComputedStyle(cv), C = i => css.getPropertyValue('--d' + i), g = cv.getContext('2d');
+    cv.style.height = rows * cell + 'px'; cv.width = Math.round(W * d); cv.height = Math.round(rows * cell * d); g.scale(d * cell, d * cell);
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      if (px[(y * cols + x) * 4 + 3] < 128) continue; const f = y / rows;
+      g.fillStyle = C((x * 7 + y * 13) % 10 / 10 < 1.15 - f * 1.5 ? 3 : 2); g.beginPath(); g.arc(x + .5, y + .5, .45 - .3 * f * f, 0, 7); g.fill();
+    }
+  };
+  let was = 0; draw(); new ResizeObserver(() => { if (cv.clientWidth !== was) { was = cv.clientWidth; draw(); } }).observe(cv);
+  paints.set(cv, draw); document.fonts && document.fonts.load('700 40px Inter').then(draw, () => { });
+}
+wordmark($('#wordmark'));
 const FEAST = '<canvas class="feast" role="img" aria-label="The crocodile eats the table"></canvas>';
 /* the hourglass on the mock page: sand runs dot by dot on the same grid, then the glass turns over. Tap to turn it early */
 function hourglass(cv, level) { // level: how much has run, 0 to 1, for a real countdown. That one is small, so it has fewer, bigger dots
@@ -320,22 +341,22 @@ const PROBS = [...Q.map(q => ({ id: q.id, site: 'us', title: q.title, level: q.l
 const isDone = p => p.site === 'us' ? !!S().solved[p.id] : !!(S().ext[p.id] || {}).on, starred = p => !!(S().star[p.id] || {}).on;
 const siteName = k => k === 'us' ? 'Sqlprep' : SITES[k].name;
 const flip = (k, id, on) => Store.mark(k, id, { at: Date.now(), on: on ? 1 : 0 });
-const prow = p => `<li data-p="${esc(p.id)}">${p.site === 'us' ? tick(isDone(p)) : `<button class="tk" aria-pressed="${isDone(p)}" aria-label="Mark ${esc(p.title)} as done" title="Mark as done">${tick(isDone(p)).replace(/ role="img" aria-label="[^"]*"/, '')}</button>`}<a href="${esc(p.href)}"${p.site === 'us' ? '' : ' target="_blank" rel="noopener"'}><span class="t">${esc(p.title)}</span><span class="m">${esc(siteName(p.site))}${p.co ? ', ' + esc(p.co) : ''}</span></a><span class="m tp">${esc(TOPICS[p.topic])}</span><span class="pill lv${p.level}">${LV[p.level]}</span><button class="st" aria-pressed="${starred(p)}" aria-label="Save ${esc(p.title)} for later" title="Save for later"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.00 3.50L14.53 9.22L20.75 9.86L16.09 14.03L17.41 20.14L12.00 17.00L6.59 20.14L7.91 14.03L3.25 9.86L9.47 9.22z"/></svg></button></li>`;
+const prow = p => `<li data-p="${esc(p.id)}">${p.site === 'us' ? tick(isDone(p), S().tries[p.id]) : `<button class="tk" aria-pressed="${isDone(p)}" aria-label="Mark ${esc(p.title)} as done" title="Mark as done">${tick(isDone(p)).replace(/ role="img" aria-label="[^"]*"/, '')}</button>`}<a href="${esc(p.href)}"${p.site === 'us' ? '' : ' target="_blank" rel="noopener"'}><span class="t">${esc(p.title)}</span><span class="m">${esc(siteName(p.site))}${p.co ? ', ' + esc(p.co) : ''}</span></a><span class="m tp">${esc(TOPICS[p.topic])}</span><span class="pill lv${p.level}">${LV[p.level]}</span><button class="st" aria-pressed="${starred(p)}" aria-label="Save ${esc(p.title)} for later" title="Save for later"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.00 3.50L14.53 9.22L20.75 9.86L16.09 14.03L17.41 20.14L12.00 17.00L6.59 20.14L7.91 14.03L3.25 9.86L9.47 9.22z"/></svg></button></li>`;
 function wire(ul, after) {
   ul.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const p = PROBS.find(x => x.id === b.closest('li').dataset.p);
-    if (b.classList.contains('tk')) { const on = !isDone(p); flip('ext', p.id, on); b.setAttribute('aria-pressed', on); $('.tick', b).classList.toggle('on', on); }
+    if (b.classList.contains('tk')) { const on = !isDone(p); flip('ext', p.id, on); b.setAttribute('aria-pressed', on); $('.tick', b).outerHTML = tick(on).replace(/ role="img" aria-label="[^"]*"/, ''); }
     else { const on = !starred(p); flip('star', p.id, on); b.setAttribute('aria-pressed', on); }
     after && after();
   });
 }
 const totals = () => { const c = l => { const a = PROBS.filter(p => !l || p.level === l); return `<b>${a.filter(isDone).length}</b>/${a.length}`; }; return `<span>${c(0)} <small>Done</small></span><span>${c(1)} <small>Easy</small></span><span>${c(2)} <small>Medium</small></span><span>${c(3)} <small>Hard</small></span>`; };
 const THEAD = '<div class="thead" aria-hidden="true"><span>Done</span><span>Title</span><span>Source</span><span>Topic</span><span>Level</span><span>Save</span></div>';
-const LEGEND = `<p class="legend"><span>${tick(true)}Done</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.00 3.50L14.53 9.22L20.75 9.86L16.09 14.03L17.41 20.14L12.00 17.00L6.59 20.14L7.91 14.03L3.25 9.86L9.47 9.22z"/></svg>Saved for later</span></p>`;
+const LEGEND = `<p class="legend"><span>${mark('on')}Done</span><span>${mark('tried')}Tried</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.00 3.50L14.53 9.22L20.75 9.86L16.09 14.03L17.41 20.14L12.00 17.00L6.59 20.14L7.91 14.03L3.25 9.86L9.47 9.22z"/></svg>Saved for later</span></p>`;
 const matrix = list => `<svg class="dots grow" viewBox="0 0 ${Math.min(list.length, 40)} ${Math.ceil(list.length / 40)}" role="img" aria-label="${list.filter(isDone).length} of ${list.length} done"><path class="e0" d="${list.map((p, i) => isDone(p) ? '' : `M${i % 40 + .5} ${(i / 40 | 0) + .5}h0`).join('')}"/><path class="h0" d="${list.map((p, i) => isDone(p) ? `M${i % 40 + .5} ${(i / 40 | 0) + .5}h0` : '').join('')}"/></svg>`;
 
 /* ---------- list rows ---------- */
-const qrow = q => `<li><a href="#q-${q.id}">${tick(S().solved[q.id])}<span class="t">${esc(q.title)}</span><span class="m lv${q.level}">${LV[q.level]}</span></a></li>`;
+const qrow = q => `<li><a href="#q-${q.id}">${tick(S().solved[q.id], S().tries[q.id])}<span class="t">${esc(q.title)}</span><span class="m lv${q.level}">${LV[q.level]}</span></a></li>`;
 const irow = q => `<li><a href="#say-${q.id}">${tick(S().said[q.id])}<span class="t">${esc(q.q)}</span><span class="m">${esc(q.kind)}</span></a></li>`;
 const lrow = l => `<li><a href="#lesson-${l.id}">${tick(Store.lessonDone(l.id))}<span class="t">${esc(l.title)}</span><span class="m">${l.mins} min</span></a></li>`;
 const daPath = L.filter(l => l.track === 'sql'), baPath = [...L.filter(l => l.track === 'ba'), ...['first', 'where', 'select', 'groupby', 'joins', 'case', 'metricdrop'].map(i => byId(L, i))];
@@ -592,8 +613,17 @@ function mockView() {
 }
 function mockEnd() {
   clearInterval(clock);
-  const sq = mock.items.filter(x => x.t === 'q'), ok = sq.filter(x => x.res === true).length;
-  main.innerHTML = `<section class="band read"><h1>Round over: ${ok} of ${sq.length} SQL questions right</h1><ul class="list">${mock.items.map(x => { const q = byId(x.t === 'q' ? Q : I, x.id); if (!q) return ''; return `<li><a href="#${x.t}-${x.id}">${tick(x.res === true || (x.res && x.res[0] / x.res[1] >= .6))}<span class="t">${esc(q.title || q.q)}</span><span class="m">${x.t === 'q' ? (x.res === true ? 'Right' : x.res === false ? 'Not solved' : 'Skipped') : x.res ? `${x.res[0]} of ${x.res[1]} points` : 'Skipped'}</span></a></li>`; }).join('')}</ul><p>Open any question to see the answer and the usual traps. Your SQL from the round stays below.</p>${sq.map(x => Store.draft('mock-' + x.id) ? `<details><summary>${esc(byId(Q, x.id).title)}: your SQL</summary><pre class="sol scroll">${paint(Store.draft('mock-' + x.id)).trimEnd()}</pre></details>` : '').join('')}<p class="acts"><button class="btn" id="again">New round</button></p></section>`;
+  const its = mock.items.map(x => ({ ...x, q: byId(x.t === 'q' ? Q : I, x.id), sql: x.t === 'q' ? Store.draft('mock-' + x.id) || '' : '' })).filter(x => x.q), sq = its.filter(x => x.t === 'q'), sp = its.filter(x => x.t !== 'q');
+  const ok = sq.filter(x => x.res === true).length, said = sp.filter(x => x.res).length;
+  const row = x => {
+    const [k, text] = x.t !== 'q' ? (x.res ? [x.res[0] / x.res[1] >= .6 ? 'on' : 'tried', `${x.res[0]} of ${x.res[1]} points covered`] : ['skip', 'Skipped']) : x.res === true ? ['on', 'Right'] : x.res === false ? ['no', 'Wrong'] : blank(x.sql) ? ['skip', 'Skipped'] : ['skip', 'Not checked'];
+    return `<li><a href="#${x.t}-${x.id}">${mark(k, text)}<span class="t">${esc(x.q.title || x.q.q)}</span><span class="m">${text}</span></a></li>`;
+  };
+  const wrote = sq.filter(x => !blank(x.sql));
+  main.innerHTML = `<section class="band read result"><h1>Your mock round result</h1><p class="lead">${ok === sq.length ? 'Every SQL question was right.' : its.some(x => x.res !== null) || wrote.length ? 'See what went well and what to practise next.' : 'You ended this round without answering, so there is nothing to score yet.'} Open a question to see its answer and the usual mistakes.</p>
+  <h2>SQL questions <span>${ok} of ${sq.length} right</span></h2><ul class="list">${sq.map(row).join('')}</ul>
+  <h2>Spoken questions <span>${said} of ${sp.length} answered</span></h2><p class="foot">You score these yourself, so they are not part of the SQL score.</p><ul class="list">${sp.map(row).join('')}</ul>
+  ${wrote.length ? `<h2>Your SQL from this round</h2>${wrote.map(x => `<details><summary>${esc(x.q.title)}</summary><pre class="sol scroll">${paint(x.sql).trimEnd()}</pre></details>`).join('')}` : ''}<p class="acts"><button class="btn" id="again">Start a new round</button></p></section>`;
   $('#again').onclick = () => { mock = null; keep(); mockView(); scrollTo(0, 0); };
 }
 
