@@ -14,9 +14,10 @@ Sqlprep is a practice tool, so it should look like one: problems first, plain ty
 - **One accent, slate blue.** `#45628c` in light, `#a3b8d9` in dark. It is for links, ticks, SQL keywords and dots.
 - **The problem grid is soft green.** `--g2` for done, `--g1` for not done yet. The small bar chart icon is green too. Topic dots on the progress page stay slate blue and grey.
 - **The logo is always orange.** `#ff4b20` with a dark crocodile, the same in both modes.
-- **Dark mode is true black.** The page and tables are `#000`, never grey or tinted.
-- **Other colours carry meaning.** Easy is LeetCode's green, `#00b8a3`, with a deeper `#00806f` on white so it can be read. Medium is muted amber, hard is soft red, a saved star is soft gold. They colour words and icons, never backgrounds.
-- **Surfaces, not colour bands.** Use `--bg`, `--panel` and `--raise` with a 1px `--line` border. No shadows or gradients.
+- **Dark mode is true black.** The page is `#000`, never grey or tinted. Only raised surfaces are lighter.
+- **Other colours carry meaning.** Easy is LeetCode's green, `#00b8a3`, with a deeper `#00806f` on white so it can be read. Medium is muted amber, hard is soft red, a saved star is soft gold. They colour words, icons and the light tint behind a level label, nothing larger.
+- **What people work on comes forward.** The problem table, course stages, exercises and the solving window sit on `--card` with a `--rim` border. In light mode the section behind is `--sheet` and the card has the soft `--lift` shadow. In dark mode the card is a lighter black. Table rows alternate with `--zebra`. Everything else stays flat on `--bg`, with no gradients.
+- **Say what an icon means.** The tick means done and the star means saved for later. The table has headings for both, and a short legend shows them on phones.
 - **Both themes always.** Use the variables at the top of `style.css`, never a fixed colour. Text needs a contrast of 4.5 to 1 or more.
 - **Dots are for one picture per page.** Use the crocodile, the hourglass, small plan icons or the progress grid, in the four blues `--d1` to `--d4`.
 
@@ -31,6 +32,10 @@ Sqlprep is a practice tool, so it should look like one: problems first, plain ty
 ## Code editor
 
 Keep it ordinary: file name bar, line numbers, SQL colours, Reset and Copy. It follows the light or dark theme.
+
+## Lessons
+
+Five numbered stages, each a card with its own progress dots, all open to everyone. A lesson has short text, live examples, one tab for each spelling of the SQL, a "Your turn" exercise, quick checks and a "Remember" list. Nothing is locked: a test lets people skip a stage.
 
 ## Words
 

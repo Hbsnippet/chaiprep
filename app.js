@@ -44,14 +44,14 @@ let repaint = () => { };
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 
 /* ---------- editor ---------- */
-const KW = /(--[^\n]*)|('(?:[^']|'')*'?)|\b(SELECT|FROM|WHERE|GROUP|ORDER|BY|HAVING|LIMIT|JOIN|LEFT|INNER|RIGHT|FULL|CROSS|ON|USING|AS|AND|OR|NOT|IN|IS|NULL|EXISTS|BETWEEN|LIKE|CASE|WHEN|THEN|ELSE|END|WITH|UNION|ALL|DISTINCT|OVER|PARTITION|ROWS|PRECEDING|CURRENT|ROW|DESC|ASC|COUNT|SUM|AVG|MIN|MAX|ROUND|COALESCE|LAG|LEAD|ROW_NUMBER|RANK|DENSE_RANK|NTILE)\b|\b(\d+(?:\.\d+)?)\b/gi;
+const KW = /(--[^\n]*)|('(?:[^']|'')*'?)|\b(SELECT|FROM|WHERE|GROUP|ORDER|BY|HAVING|LIMIT|OFFSET|FETCH|NEXT|ONLY|TOP|JOIN|LEFT|INNER|RIGHT|FULL|CROSS|ON|USING|AS|AND|OR|NOT|IN|IS|NULL|EXISTS|BETWEEN|LIKE|ILIKE|CASE|WHEN|THEN|ELSE|END|WITH|RECURSIVE|UNION|INTERSECT|EXCEPT|ALL|DISTINCT|OVER|PARTITION|ROWS|RANGE|UNBOUNDED|PRECEDING|FOLLOWING|CURRENT|ROW|DESC|ASC|COUNT|SUM|AVG|MIN|MAX|ROUND|COALESCE|CAST|LAG|LEAD|ROW_NUMBER|RANK|DENSE_RANK|NTILE|CREATE|TABLE|TEMPORARY|VIEW|INDEX|TRIGGER|PROCEDURE|FUNCTION|ALTER|ADD|DROP|RENAME|COLUMN|TRUNCATE|INSERT|INTO|VALUES|UPDATE|SET|DELETE|MERGE|PRIMARY|FOREIGN|KEY|REFERENCES|UNIQUE|CHECK|DEFAULT|INTEGER|INT|VARCHAR|DECIMAL|DATE|CONFLICT|DO|NOTHING|BEGIN|START|TRANSACTION|COMMIT|ROLLBACK|GRANT|REVOKE|TO|EXPLAIN|QUERY|PLAN|CALL|EXEC|GO|RETURNS|RETURN)\b|\b(\d+(?:\.\d+)?)\b/gi;
 function paint(t) {
   let o = '', i = 0;
   t.replace(KW, (m, c, s, k, n, at) => { o += esc(t.slice(i, at)) + `<span class="${c ? 'c' : s ? 's' : k ? 'k' : 'n'}">${esc(m)}</span>`; i = at + m.length; });
   return o + esc(t.slice(i)) + '\n';
 }
-function editor(box, { id, value, label, ds, run, reset }) {
-  box.innerHTML = `<div class="ide"><div class="bar"><span class="file">query.sql</span><span class="eng">SQLite</span>${reset === undefined ? '' : '<button type="button" data-e="reset">Reset</button>'}<button type="button" data-e="copy">Copy</button></div><div class="ed"><div class="gut" aria-hidden="true"></div><div class="code"><pre aria-hidden="true"></pre><textarea id="${id}" aria-label="${esc(label)}. Tab indents. Press Escape, then Tab, to leave." wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></div></div></div>` + (ds ? `<div class="keys scroll" role="group" aria-label="Insert into the query"></div>` : '');
+function editor(box, { id, value, label, ds, run, reset, eng = 'SQLite' }) {
+  box.innerHTML = `<div class="ide"><div class="bar"><span class="file">query.sql</span><span class="eng">${eng}</span>${reset === undefined ? '' : '<button type="button" data-e="reset">Reset</button>'}<button type="button" data-e="copy">Copy</button></div><div class="ed"><div class="gut" aria-hidden="true"></div><div class="code"><pre aria-hidden="true"></pre><textarea id="${id}" aria-label="${esc(label)}. Tab indents. Press Escape, then Tab, to leave." wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></div></div></div>` + (ds ? `<div class="keys scroll" role="group" aria-label="Insert into the query"></div>` : '');
   const ta = $('textarea', box), pre = $('pre', box), gut = $('.gut', box); let free = false;
   const sync = () => { pre.innerHTML = paint(ta.value); const n = ta.value.split('\n').length; if (gut.childElementCount !== n) gut.innerHTML = Array.from({ length: n }, (_, i) => `<i>${i + 1}</i>`).join(''); };
   const fire = () => ta.dispatchEvent(new Event('input', { bubbles: true }));
@@ -101,10 +101,15 @@ function friendly(e) {
   if (/misuse of aggregate/.test(m)) return 'COUNT, SUM and AVG cannot go in WHERE. Use HAVING, after GROUP BY.';
   if (/misuse of window/.test(m)) return 'A window function cannot go in WHERE. Put it in a CTE, then filter outside.';
   if (/readonly|read-only/.test(m)) return 'The practice tables are read-only. Use SELECT.';
-  if (x = m.match(/no such function: (.+)/)) return `${x[1]} does not exist in SQLite, which runs here. The dates lesson lists the SQLite versions of common functions.`;
+  if (x = m.match(/no such function: (.+)/)) return `${x[1]} does not exist in SQLite, which runs here. Look up the SQLite version on the SQL types page, under Lessons.`;
+  if (x = m.match(/UNIQUE constraint failed: (.+)/)) return `The database refused this row. ${x[1]} must be unique, and that value is already there.`;
+  if (x = m.match(/CHECK constraint failed: (.+)/)) return `The database refused this row. It breaks the rule: ${x[1]}.`;
+  if (x = m.match(/NOT NULL constraint failed: (.+)/)) return `The database refused this row. ${x[1]} needs a value.`;
+  if (/FOREIGN KEY constraint failed/.test(m)) return 'The database refused this. The foreign key points to a row that does not exist.';
   return m;
 }
 function tablesOf(ds) {
+  if (ds === 'lab') ds = 'company';
   if (ds === 'mine') return Object.entries(Engine.mine).map(([name, t]) => ({ name, cols: t.info.cols.map((c, i) => [c, t.info.types[i].toLowerCase()]) }));
   return Object.entries(DATASETS[ds].tables).map(([name, t]) => ({ name, cols: t.cols }));
 }
@@ -124,8 +129,8 @@ function workspace(el, q, o = {}) {
     if (busy) return;
     if (a === 'hint') return say('info', '<p>' + md(q.hint) + '</p>');
     if (a === 'answer') {
-      if (!S().solved[q.id]) Store.mark('seen', q.id, Date.now());
-      say('info', `<pre class="sol scroll">${paint(q.sql).trimEnd()}</pre><p>${md(q.why)}</p><button class="btn line" data-a="use">Put this in the editor</button>`); return;
+      if (!o.ex && !S().solved[q.id]) Store.mark('seen', q.id, Date.now());
+      say('info', `<pre class="sol scroll">${paint(q.sql).trimEnd()}</pre>${q.why ? `<p>${md(q.why)}</p>` : ''}<button class="btn line" data-a="use">Put this in the editor</button>`); return;
     }
     if (a === 'use') { ed.value = q.sql; Store.draft(key, q.sql); say('', ''); return go('run'); }
     const sql = ed.value.trim(); if (!sql) return say('info', '<p>Write a query first. The hint can get you started.</p>');
@@ -135,9 +140,10 @@ function workspace(el, q, o = {}) {
       if (a === 'run') { const r = await Engine.run(q.db, sql, tell); clearTimeout(wait); say('', ''); out.innerHTML = grid(r); }
       else {
         const r = await Engine.check(q, sql, tell); clearTimeout(wait); out.innerHTML = grid(r.res);
-        if (!quiet) Store.mark('tries', q.id, (S().tries[q.id] || 0) + 1);
+        if (!quiet && !o.ex) Store.mark('tries', q.id, (S().tries[q.id] || 0) + 1);
         o.onCheck && o.onCheck(r.ok);
-        if (r.ok) {
+        if (r.ok && o.ex) { Store.mark('ex', key, Date.now()); say('good', '<p><b>Correct.</b> Your result matches.</p>'); }
+        else if (r.ok) {
           if (!quiet && !S().solved[q.id]) Store.mark('solved', q.id, { at: Date.now(), help: S().seen[q.id] ? 1 : 0 });
           say('good', o.mock ? '<p><b>Correct.</b></p>' : `<p><b>Correct.</b> ${md(q.why)}</p>${follow(q)}`);
         } else say('bad', o.mock ? '<p><b>Not yet.</b> You will see why at the end of the round.</p>' : `<p><b>${r.trap ? 'You hit a classic trap.' : 'Not yet.'}</b> ${r.trap ? md(r.why) : esc(r.why)}</p>`);
@@ -166,7 +172,7 @@ const PROBS = [...Q.map(q => ({ id: q.id, site: 'us', title: q.title, level: q.l
 const isDone = p => p.site === 'us' ? !!S().solved[p.id] : !!(S().ext[p.id] || {}).on, starred = p => !!(S().star[p.id] || {}).on;
 const siteName = k => k === 'us' ? 'Sqlprep' : SITES[k].name;
 const flip = (k, id, on) => Store.mark(k, id, { at: Date.now(), on: on ? 1 : 0 });
-const prow = p => `<li data-p="${esc(p.id)}">${p.site === 'us' ? tick(isDone(p)) : `<button class="tk" aria-pressed="${isDone(p)}" aria-label="Mark ${esc(p.title)} as done">${tick(isDone(p)).replace(/ role="img" aria-label="[^"]*"/, '')}</button>`}<a href="${esc(p.href)}"${p.site === 'us' ? '' : ' target="_blank" rel="noopener"'}><span class="t">${esc(p.title)}</span><span class="m">${esc(siteName(p.site))}${p.co ? ', ' + esc(p.co) : ''}</span></a><span class="m tp">${esc(TOPICS[p.topic])}</span><span class="m lv${p.level}">${LV[p.level]}</span><button class="st" aria-pressed="${starred(p)}" aria-label="Save ${esc(p.title)} for later"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.00 3.50L14.53 9.22L20.75 9.86L16.09 14.03L17.41 20.14L12.00 17.00L6.59 20.14L7.91 14.03L3.25 9.86L9.47 9.22z"/></svg></button></li>`;
+const prow = p => `<li data-p="${esc(p.id)}">${p.site === 'us' ? tick(isDone(p)) : `<button class="tk" aria-pressed="${isDone(p)}" aria-label="Mark ${esc(p.title)} as done" title="Mark as done">${tick(isDone(p)).replace(/ role="img" aria-label="[^"]*"/, '')}</button>`}<a href="${esc(p.href)}"${p.site === 'us' ? '' : ' target="_blank" rel="noopener"'}><span class="t">${esc(p.title)}</span><span class="m">${esc(siteName(p.site))}${p.co ? ', ' + esc(p.co) : ''}</span></a><span class="m tp">${esc(TOPICS[p.topic])}</span><span class="pill lv${p.level}">${LV[p.level]}</span><button class="st" aria-pressed="${starred(p)}" aria-label="Save ${esc(p.title)} for later" title="Save for later"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.00 3.50L14.53 9.22L20.75 9.86L16.09 14.03L17.41 20.14L12.00 17.00L6.59 20.14L7.91 14.03L3.25 9.86L9.47 9.22z"/></svg></button></li>`;
 function wire(ul, after) {
   ul.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const p = PROBS.find(x => x.id === b.closest('li').dataset.p);
@@ -176,15 +182,54 @@ function wire(ul, after) {
   });
 }
 const totals = () => { const c = l => { const a = PROBS.filter(p => !l || p.level === l); return `<b>${a.filter(isDone).length}</b>/${a.length}`; }; return `<span>${c(0)} <small>Done</small></span><span>${c(1)} <small>Easy</small></span><span>${c(2)} <small>Medium</small></span><span>${c(3)} <small>Hard</small></span>`; };
-const THEAD = '<div class="thead" aria-hidden="true"><span>Title</span><span>Source</span><span>Topic</span><span>Difficulty</span></div>';
+const THEAD = '<div class="thead" aria-hidden="true"><span>Done</span><span>Title</span><span>Source</span><span>Topic</span><span>Level</span><span>Save</span></div>';
+const LEGEND = `<p class="legend"><span>${tick(true)}Done</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.00 3.50L14.53 9.22L20.75 9.86L16.09 14.03L17.41 20.14L12.00 17.00L6.59 20.14L7.91 14.03L3.25 9.86L9.47 9.22z"/></svg>Saved for later</span></p>`;
 const matrix = list => `<svg class="dots grow" viewBox="0 0 ${Math.min(list.length, 40)} ${Math.ceil(list.length / 40)}" role="img" aria-label="${list.filter(isDone).length} of ${list.length} done"><path class="e0" d="${list.map((p, i) => isDone(p) ? '' : `M${i % 40 + .5} ${(i / 40 | 0) + .5}h0`).join('')}"/><path class="h0" d="${list.map((p, i) => isDone(p) ? `M${i % 40 + .5} ${(i / 40 | 0) + .5}h0` : '').join('')}"/></svg>`;
 
 /* ---------- list rows ---------- */
 const qrow = q => `<li><a href="#q-${q.id}">${tick(S().solved[q.id])}<span class="t">${esc(q.title)}</span><span class="m lv${q.level}">${LV[q.level]}</span></a></li>`;
 const irow = q => `<li><a href="#say-${q.id}">${tick(S().said[q.id])}<span class="t">${esc(q.q)}</span><span class="m">${esc(q.kind)}</span></a></li>`;
 const lrow = l => `<li><a href="#lesson-${l.id}">${tick(Store.lessonDone(l.id))}<span class="t">${esc(l.title)}</span><span class="m">${l.mins} min</span></a></li>`;
-const daPath = L.filter(l => l.track === 'sql'), baPath = [...L.filter(l => l.track === 'ba'), ...['select', 'groupby', 'joins', 'case', 'metricdrop'].map(i => byId(L, i))];
+const daPath = L.filter(l => l.track === 'sql'), baPath = [...L.filter(l => l.track === 'ba'), ...['first', 'where', 'select', 'groupby', 'joins', 'case', 'metricdrop'].map(i => byId(L, i))];
 const done = p => p.filter(l => Store.lessonDone(l.id)).length;
+
+/* ---------- the type of SQL a person uses ---------- */
+const TYPES = { sqlite: 'SQLite', my: 'MySQL', pg: 'PostgreSQL', ms: 'SQL Server' };
+let kind = 'sqlite'; try { kind = localStorage.getItem('sqlprep:sql') || kind; } catch (e) { }
+const type = () => TYPES[kind] ? kind : 'sqlite';
+const pickType = () => `<fieldset class="types"><legend>Which SQL do you use?</legend>${Object.entries(TYPES).map(([k, t]) => `<input class="vh" type="radio" name="sqlt" id="ty-${k}" value="${k}"${k === type() ? ' checked' : ''}><label for="ty-${k}">${t}</label>`).join('')}</fieldset>`;
+function wireType(after) { const f = $('.types'); if (f) f.onchange = e => { kind = e.target.value; try { localStorage.setItem('sqlprep:sql', kind); } catch (x) { } after && after(); }; }
+
+/* ---------- lesson parts ---------- */
+/* An example with one tab for each spelling. Types that share a spelling share a tab. */
+function example(el, l, i) {
+  const b = l.body[i], code = b[0] === 'code', ds = code ? null : b[1], sql = code ? b[1] : b[2], other = (code ? b[2] : b[3]) || {}, k = `les-${l.id}-${i}`;
+  const tabs = []; for (const t of Object.keys(TYPES)) { const v = other[t] || sql, x = tabs.find(y => y.v === v); x ? x.t.push(t) : tabs.push({ v, t: [t] }); }
+  let on = tabs.findIndex(x => x.t.includes(type()));
+  const show = () => {
+    const here = tabs[on], live = !code && here.v === sql;
+    el.innerHTML = `${tabs.length > 1 ? `<div class="vers" role="group" aria-label="Type of SQL">${tabs.map((x, j) => `<button type="button" data-v="${j}" aria-pressed="${j === on}">${x.t.map(t => TYPES[t]).join(', ')}</button>`).join('')}</div>` : ''}<div class="edbox"></div>${code ? '' : `<div class="acts"><button class="btn line" data-run>Run</button><span class="foot">${!live ? 'Your browser runs the SQLite version.' : b[0] === 'fail' ? 'This one fails on purpose.' : ds === 'lab' ? 'Runs on a practice copy. It resets each time.' : 'Change it and run it again.'}</span></div><div class="note" aria-live="polite"></div><div class="out"></div>`}`;
+    let ed = null;
+    if (live) { ed = editor($('.edbox', el), { id: k, value: Store.draft(k) ?? sql, label: 'Example query', run: () => go(), reset: sql, eng: 'SQLite' }); ed.ta.addEventListener('input', () => Store.draft(k, ed.value)); }
+    else {
+      $('.edbox', el).innerHTML = `<div class="ide"><div class="bar"><span class="file">${here.t.map(t => TYPES[t]).join(', ')}</span><span class="eng"></span><button type="button" data-copy>Copy</button></div><pre class="ro scroll" tabindex="0">${paint(here.v).trimEnd()}</pre></div>`;
+      $('[data-copy]', el).onclick = async e => { try { await navigator.clipboard.writeText(here.v); e.target.textContent = 'Copied'; } catch (x) { getSelection().selectAllChildren($('.ro', el)); e.target.textContent = 'Selected'; } };
+    }
+    $$('[data-v]', el).forEach(x => x.onclick = () => { on = +x.dataset.v; show(); $(`[data-v="${on}"]`, el).focus({ preventScroll: true }); });
+    const n = $('.note', el), go = async () => { try { const r = await Engine.run(ds, ed ? ed.value : sql, t => { n.className = 'note info'; n.textContent = t; }); n.className = 'note'; n.textContent = ''; $('.out', el).innerHTML = grid(r, 30); } catch (e) { n.className = 'note bad'; n.textContent = friendly(e); $('.out', el).innerHTML = ''; } };
+    if (!code) $('[data-run]', el).onclick = go;
+  };
+  show();
+}
+function quiz(el, b, after) {
+  const [, q, opts, a, why] = b;
+  el.innerHTML = `<div role="group" aria-label="Quick check"><p class="soq">${md(q)}</p>${opts.map((x, i) => `<button type="button" class="opt" data-o="${i}">${md(x)}</button>`).join('')}<p class="sowhy" aria-live="polite"></p></div>`;
+  el.onclick = e => {
+    const p = e.target.closest('[data-o]'); if (!p || p.disabled) return; const i = +p.dataset.o, ok = i === a;
+    $$('[data-o]', el).forEach((x, j) => { x.disabled = true; x.classList.toggle('yes', j === a); x.classList.toggle('no', j === i && !ok); });
+    $('.sowhy', el).innerHTML = `<b>${ok ? 'Right.' : 'Not quite.'}</b> ${md(why)}`; after && after(ok);
+  };
+}
 
 /* ---------- views ---------- */
 const V = {
@@ -192,15 +237,15 @@ const V = {
     const q = byId(Q, 'dept-headcount'), out = PROBS.filter(p => p.site !== 'us').length;
     const plan = (icon, href, h, t, tag) => `<a class="plan" href="${href}"><span class="ic">${dots(ICON[icon], icon === 'bars' ? { k: 'h' } : {})}</span><h3>${h}</h3><p>${t}</p><span class="m">${tag}</span></a>`;
     const pick = [...PROBS.filter(p => p.site === 'us').sort((a, b) => a.level - b.level).filter((p, i) => i % 6 === 0), ...['lc', 'dl', 'hr'].flatMap(k => PROBS.filter(p => p.site === k).slice(0, k === 'hr' ? 1 : 2))].slice(0, 10);
-    main.innerHTML = `<section class="band hero"><div class="ask2"><div><h1>Practice SQL for analyst interviews</h1><p class="lead">Solve ${Q.length} problems here on real store and website data. When an answer is wrong, you see which mistake you made. ${out} more from LeetCode, DataLemur and HackerRank sit in the same list.</p><p class="acts"><a class="btn" href="#problems">Start solving</a><a class="btn line" href="#learn">Read the lessons</a></p><p class="foot">Free, no login needed. For data analyst and business analyst roles.</p></div>
+    main.innerHTML = `<section class="band hero"><div class="ask2"><div><h1>Practice SQL for analyst interviews</h1><p class="lead">Solve ${Q.length} problems here on real store and website data. When an answer is wrong, you see which mistake you made. ${out} more from LeetCode, DataLemur and HackerRank sit in the same list.</p><p class="acts"><a class="btn" href="#problems">Start solving</a><a class="btn line" href="#learn">Learn SQL from zero</a></p><p class="foot">Free, no login needed. For data analyst and business analyst roles.</p></div>
     <figure class="scene"><canvas id="croc" role="img" aria-label="A crocodile made of blue dots, about to eat a small square of dots"></canvas><figcaption>An INNER JOIN eating the department with no employees. Try it below.</figcaption></figure></div></section>
-    <section class="band alt"><div class="headline"><h2 class="big">Problems</h2><p class="counts" id="tot" aria-live="polite"></p></div><div class="table">${THEAD}<ul class="list probs" id="ql">${pick.map(prow).join('')}</ul></div><a class="btn line" href="#problems">See all ${PROBS.length} problems</a></section>
+    <section class="band alt sheet"><div class="headline"><h2 class="big">Problems</h2><p class="counts" id="tot" aria-live="polite"></p></div><div class="table">${THEAD}<ul class="list probs" id="ql">${pick.map(prow).join('')}</ul></div><div class="over"><a class="btn line" href="#problems">See all ${PROBS.length} problems</a>${LEGEND}</div></section>
     <section class="band"><h2 class="big">See why an answer is wrong</h2><p class="lead">This query runs, but it loses a department. Fix it and check again.</p><div class="win"><div class="side"><h3>${esc(q.title)}</h3><p>${md(q.ask)}</p><div class="schema">${schema(q.db, innerWidth > 860)}</div></div><div id="live"></div></div></section>
-    <section class="band alt"><h2 class="big">Study plans and practice</h2><div class="three">${plan('bars', '#path-da', 'Data analyst path', 'From the first SELECT to retention and metric drops.', plural(daPath.length, 'lesson'))}${plan('flow', '#path-ba', 'Business analyst path', 'Requirements, stakeholders and the SQL most courses skip.', plural(baPath.length, 'lesson'))}${plan('time', '#mock', 'Mock round', 'Five questions against the clock, no hints.', '40 minutes')}${plan('talk', '#interview', 'Spoken questions', 'Answer out loud, then tick what you covered.', plural(I.length, 'question'))}${plan('list', '#data', 'Real datasets', 'Two years of store orders and 12,330 website visits.', 'With project briefs')}${plan('file', '#data-mine', 'Your own CSV', 'Open a Kaggle file here. It never leaves your device.', 'CSV, TSV')}</div></section>
+    <section class="band alt"><h2 class="big">Study plans and practice</h2><div class="three">${plan('bars', '#learn', 'SQL from zero to advanced', 'Five stages, from your first SELECT to slow queries and warehouse design.', plural(daPath.length, 'lesson'))}${plan('flow', '#path-ba', 'Business analyst path', 'Requirements, stakeholders and the SQL most courses skip.', plural(baPath.length, 'lesson'))}${plan('time', '#mock', 'Mock round', 'Five questions against the clock, no hints.', '40 minutes')}${plan('talk', '#interview', 'Spoken questions', 'Answer out loud, then tick what you covered.', plural(I.length, 'question'))}${plan('list', '#data', 'Real datasets', 'Two years of store orders and 12,330 website visits.', 'With project briefs')}${plan('file', '#data-mine', 'Your own CSV', 'Open a Kaggle file here. It never leaves your device.', 'CSV, TSV')}</div></section>
     <section class="band"><h2 class="big">Questions</h2><div class="faq">${[
       ['Do I need an account?', 'No. Everything works as a guest and your progress stays in this browser. Signing in only keeps it for your other devices.'],
       ['Is the data real?', 'The store orders and website visits are real, published for research and reused under an open licence. The small company used for warm-up questions is invented, and it says so.'],
-      ['Which SQL does it use?', 'SQLite, which runs inside your browser. Most queries work unchanged in MySQL and PostgreSQL. Where they differ, mainly dates, the lesson shows the other version.'],
+      ['Which SQL does it use?', 'You choose: SQLite, MySQL, PostgreSQL or SQL Server. The lessons show commands in the type you pick. Queries here run on SQLite, inside your browser, and most work unchanged in the others.'],
       ['Can you see what I solve on LeetCode?', 'No. Those problems open on their own site. Come back and tick them here to keep one list.'],
       ['Where does my own CSV go?', 'Nowhere. The file is read on your device and is gone when you close the page.']
     ].map(([a, b]) => `<details name="faq"><summary>${a}</summary><p>${b}</p></details>`).join('')}</div></section>`;
@@ -209,35 +254,75 @@ const V = {
     workspace($('#live'), q, { key: 'home-join', starter: 'SELECT d.department_name,\n       COUNT(*) AS employees\nFROM departments d\nJOIN employees e\n  ON e.department_id = d.department_id\nGROUP BY d.department_name;', auto: 'check' });
   },
   learn() {
-    main.innerHTML = `<section class="band top"><h1>Lessons</h1><p class="lead">About ten minutes each. Every SQL example is a live query you can change and run.</p></section><section class="band"><div class="two"><div id="sql"><h2>SQL</h2><ul class="list">${daPath.map(lrow).join('')}</ul></div><div><h2>Business analysis</h2><ul class="list">${L.filter(l => l.track === 'ba').map(lrow).join('')}</ul></div></div></section>`;
+    const cur = daPath.find(l => !Store.lessonDone(l.id)), n = done(daPath), wide = innerWidth > 860;
+    const stage = (g, i) => {
+      const a = L.filter(l => l.stage === g.id), d = done(a), sql = g.id !== 'ba';
+      return `<details class="stage"${wide || (cur ? cur.stage === g.id : i === 0) ? ' open' : ''}><summary><span class="sn">${sql ? i + 1 : ''}</span><span class="st1"><b>${esc(g.title)}</b><span>${esc(g.text)}</span></span><span class="pr"><span class="pips" aria-hidden="true">${a.map(l => `<i${Store.lessonDone(l.id) ? ' class="on"' : ''}></i>`).join('')}</span><span>${d} of ${a.length}</span></span></summary><ol class="lessons">${a.map(l => `<li><a href="#lesson-${l.id}">${tick(Store.lessonDone(l.id))}<span class="t">${esc(l.title)}</span><span class="m">${l.mins} min</span></a></li>`).join('')}</ol>${d < a.length ? `<p class="know">Know this already? <a href="#test-${g.id}">Take an 8-question test</a> and skip the stage.</p>` : ''}</details>`;
+    };
+    main.innerHTML = `<section class="band top"><h1>Learn SQL from zero to advanced</h1><p class="lead">${daPath.length} short lessons in five stages. Run real queries as you read, and check yourself as you go.</p>
+    <div class="start">${pickType()}<p class="acts"><a class="btn" href="#lesson-${(cur || daPath[0]).id}">${cur ? (n ? 'Continue: ' : 'Start: ') + esc(cur.title) : 'All done. Read it again'}</a><a class="btn line" href="#types">Compare SQL types</a></p><p class="foot">${n} of ${plural(daPath.length, 'lesson')} done</p></div></section>
+    <section class="band sheet"><div class="stages">${STAGES.map(stage).join('')}</div></section>`;
+    wireType();
+  },
+  types() {
+    main.innerHTML = `<section class="band top"><p class="back"><a href="#learn">All lessons</a></p><h1>How the types of SQL differ</h1><p class="lead">Most of SQL is the same everywhere. These are the parts that change.</p>${pickType()}</section><section class="band sheet"><div class="diffs" id="df"></div><p class="foot">SQLite, MySQL 8 and PostgreSQL 16 entries were run on those databases. SQL Server entries follow its documentation and were not run.</p></section>`;
+    const draw = () => { $('#df').innerHTML = SQLTYPES.map(([g, rows]) => `<h2>${esc(g)}</h2><div class="table scroll"><table class="diff"><thead><tr><th>Task</th>${Object.entries(TYPES).map(([k, t]) => `<th${k === type() ? ' class="me"' : ''}>${t}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><th scope="row">${esc(r[0])}</th>${Object.keys(TYPES).map((k, i) => `<td data-t="${TYPES[k]}"${k === type() ? ' class="me"' : ''}>${/[()=*|'"`[]|[A-Z]{3}|^\d/.test(r[i + 1]) && !/^(no,|yes,|drops)/.test(r[i + 1]) ? `<code>${esc(r[i + 1])}</code>` : esc(r[i + 1])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`).join(''); };
+    draw(); wireType(draw);
+  },
+  test(id) {
+    const g = byId(STAGES, id); if (!g) return V.none();
+    const mix = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]), a = L.filter(l => l.stage === id);
+    // one question from as many different lessons as possible
+    const all = mix(a.map(l => mix(l.body.filter(b => b[0] === 'quiz')).map((b, i) => ({ b, l, i })))).flat().sort((x, y) => x.i - y.i).slice(0, 8), pass = Math.ceil(all.length * .8);
+    let right = 0, n = 0; const miss = [];
+    main.innerHTML = `<section class="band read"><p class="back"><a href="#learn">All lessons</a></p><h1>${esc(g.title)}: quick test</h1><p class="lead">${all.length} questions. Get ${pass} right to skip this stage.</p>${all.map((x, i) => `<div class="quiz" data-q="${i}"></div>`).join('')}<div id="res" aria-live="polite"></div></section>`;
+    $$('.quiz').forEach((el, i) => quiz(el, all[i].b, ok => {
+      n++; ok ? right++ : miss.push(all[i].l); if (n < all.length) return;
+      const won = right >= pass, back = [...new Set(miss)];
+      $('#res').innerHTML = `<div class="box"><b>${right} of ${all.length} right</b><p>${won ? 'You know this stage. Mark it as done and move on.' : 'Read these lessons first, then try again.'}</p></div>${back.length ? `<ul class="list">${back.map(lrow).join('')}</ul>` : ''}<p class="acts">${won ? '<button class="btn" id="skip">Mark stage as done</button>' : '<button class="btn" id="redo">Try new questions</button>'}<a class="btn line" href="#learn">All lessons</a></p>`;
+      if (won) $('#skip').onclick = () => { a.forEach(l => Store.lessonDone(l.id) || flip('lessons', l.id, true)); location.hash = '#learn'; };
+      else $('#redo').onclick = () => { V.test(id); scrollTo(0, 0); };
+      $('#res').scrollIntoView({ block: 'nearest' });
+    }));
   },
   path(r) {
     if (!ROLE[r]) return V.none();
-    const p = r === 'da' ? daPath : baPath, n = done(p), nx = p.find(l => !Store.lessonDone(l.id)), says = I.filter(q => q.role.includes(r));
-    main.innerHTML = `<section class="band top"><h1>${ROLE[r]} path</h1><p class="lead">${r === 'da' ? 'SQL first, then the case questions. Do the practice at the end of each lesson before you move on.' : 'Requirements and stakeholders first, then the SQL most courses for this role leave out.'}</p></section><section class="band"><p>${n} of ${plural(p.length, 'lesson')} done</p>${nx ? `<p><a class="btn go" href="#lesson-${nx.id}">${n ? 'Continue' : 'Start'}: ${esc(nx.title)}</a></p>` : '<p><a class="btn" href="#mock">All lessons done. Try a mock round</a></p>'}<div class="two"><div><h2>Lessons</h2><ul class="list">${p.map(lrow).join('')}</ul></div><div><h2>Spoken questions for this role</h2><ul class="list">${says.map(irow).join('')}</ul></div></div></section>`;
+    if (r === 'da') return V.learn();
+    const p = baPath, n = done(p), nx = p.find(l => !Store.lessonDone(l.id)), says = I.filter(q => q.role.includes(r));
+    main.innerHTML = `<section class="band top"><h1>${ROLE[r]} path</h1><p class="lead">Requirements and stakeholders first, then the SQL most courses for this role leave out.</p></section><section class="band"><p>${n} of ${plural(p.length, 'lesson')} done</p>${nx ? `<p><a class="btn go" href="#lesson-${nx.id}">${n ? 'Continue' : 'Start'}: ${esc(nx.title)}</a></p>` : '<p><a class="btn" href="#mock">All lessons done. Try a mock round</a></p>'}<div class="two"><div><h2>Lessons</h2><ul class="list">${p.map(lrow).join('')}</ul></div><div><h2>Spoken questions for this role</h2><ul class="list">${says.map(irow).join('')}</ul></div></div></section>`;
   },
   lesson(id) {
     const l = byId(L, id); if (!l) return V.none();
-    const p = l.track === 'ba' ? baPath : daPath, nx = p[p.indexOf(l) + 1];
-    const B = { p: b => `<p>${md(b[1])}</p>`, trap: b => `<div class="box trap"><b>Trap</b><p>${md(b[1])}</p></div>`, db: b => `<div class="box"><b>Other databases</b><p>${md(b[1])}</p></div>`, say: b => `<div class="box"><b>Say it in the interview</b><p>${md(b[1])}</p></div>`, list: b => `<ul class="plain">${b[1].map(x => `<li>${md(x)}</li>`).join('')}</ul>`, run: (b, i) => `<div class="snip" data-i="${i}"></div>` };
-    main.innerHTML = `<article class="band read"><p class="back"><a href="#learn">All lessons</a></p><h1>${esc(l.title)}</h1>${l.body.map((b, i) => B[b[0]](b, i)).join('')}
-    <h2>Practise it</h2><ul class="list">${(l.qs || []).map(i => qrow(byId(Q, i))).join('')}${(l.iqs || []).map(i => irow(byId(I, i))).join('')}</ul><div class="acts"><button class="btn" id="fin"></button>${nx ? `<a class="btn line" href="#lesson-${nx.id}">Next: ${esc(nx.title)}</a>` : ''}</div></article>`;
-    $$('.snip').forEach(el => {
-      const [, ds, sql] = l.body[el.dataset.i], k = `les-${l.id}-${el.dataset.i}`;
-      el.innerHTML = `<div class="edbox"></div><div class="acts"><button class="btn line">Run</button><span class="foot">Change it and run again. Tables: ${tablesOf(ds).map(t => `<code>${t.name}</code>`).join(' ')}</span></div><div class="note" aria-live="polite"></div><div class="out"></div>`;
-      const go = async () => { const n = $('.note', el); try { const r = await Engine.run(ds, ed.value, t => { n.className = 'note info'; n.textContent = t; }); n.className = 'note'; n.textContent = ''; $('.out', el).innerHTML = grid(r, 30); } catch (e) { n.className = 'note bad'; n.textContent = friendly(e); $('.out', el).innerHTML = ''; } };
-      const ed = editor($('.edbox', el), { id: k, value: Store.draft(k) ?? sql, label: 'Example query', run: go, reset: sql });
-      ed.ta.addEventListener('input', () => Store.draft(k, ed.value));
-      $('.btn', el).onclick = go;
-    });
-    const f = $('#fin'), lab = () => f.textContent = Store.lessonDone(id) ? 'Lesson done. Undo' : 'Mark lesson as done'; lab();
-    f.onclick = () => { Store.mark('lessons', id, { at: Date.now(), on: Store.lessonDone(id) ? 0 : 1 }); lab(); };
+    const track = L.filter(x => x.track === l.track), at = track.indexOf(l), pv = track[at - 1], nx = track[at + 1], g = byId(STAGES, l.stage), a = L.filter(x => x.stage === l.stage);
+    const box = (c, h) => b => `<div class="box ${c}"><b>${h}</b><p>${md(b[1])}</p></div>`;
+    const B = {
+      p: b => `<p>${md(b[1])}</p>`, h: b => `<h2>${md(b[1])}</h2>`, list: b => `<ul class="plain">${b[1].map(x => `<li>${md(x)}</li>`).join('')}</ul>`,
+      table: b => `<div class="scroll grid tbl" tabindex="0" role="region" aria-label="Table"><table><thead><tr>${b[1][0].map(x => `<th>${md(x)}</th>`).join('')}</tr></thead><tbody>${b[1].slice(1).map(r => `<tr>${r.map(x => `<td>${md(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`,
+      trap: box('trap', 'Trap'), db: box('dbs', 'SQL types'), say: box('', 'Say it in the interview'),
+      run: (b, i) => `<div class="snip" data-i="${i}"></div>`, code: (b, i) => `<div class="snip" data-i="${i}"></div>`, fail: (b, i) => `<div class="snip" data-i="${i}"></div>`,
+      quiz: (b, i) => `<div class="quiz" data-q="${i}"></div>`, try: (b, i) => `<section class="try" data-x="${i}"><h2>Your turn</h2><p class="ask">${md(b[2])}</p><details class="tabs"><summary>Tables and columns</summary><div class="schema">${schema(b[1], true)}</div></details><div class="wsx"></div></section>`
+    };
+    const toc = STAGES.filter(x => L.some(y => y.stage === x.id && y.track === l.track)).map(x => { const m = L.filter(y => y.stage === x.id); return `<details${x.id === l.stage ? ' open' : ''}><summary>${esc(x.title)} <span>${done(m)}/${m.length}</span></summary><ol>${m.map(y => `<li><a href="#lesson-${y.id}"${y.id === id ? ' aria-current="page"' : ''}>${tick(Store.lessonDone(y.id))}${esc(y.title)}</a></li>`).join('')}</ol></details>`; }).join('');
+    const work = [...(l.qs || []).map(i => qrow(byId(Q, i))), ...(l.iqs || []).map(i => irow(byId(I, i)))].join(''), hasSql = l.body.some(b => b[0] === 'run' || b[0] === 'code');
+    main.innerHTML = `<div class="course"><aside><details class="toc"${innerWidth > 1040 ? ' open' : ''}><summary>All lessons</summary><nav aria-label="Lessons">${toc}</nav></details></aside><article class="read">
+    <p class="back"><a href="#learn">${esc(g.title)}</a>, lesson ${a.indexOf(l) + 1} of ${a.length}</p><h1>${esc(l.title)}</h1><p class="lead">${esc(l.goal)}. About ${l.mins} minutes.</p>${hasSql ? pickType() : ''}
+    ${l.body.map((b, i) => (b[0] === 'quiz' && (l.body[i - 1] || [])[0] !== 'quiz' ? '<h2>Quick check</h2>' : '') + B[b[0]](b, i)).join('')}
+    <div class="recap"><h2>Remember</h2><ul class="plain">${l.recap.map(x => `<li>${md(x)}</li>`).join('')}</ul></div>
+    ${work ? `<h2>Practise it</h2><div class="table"><ul class="list">${work}</ul></div>` : ''}
+    <div class="acts end">${pv ? `<a class="btn line" href="#lesson-${pv.id}">Back</a>` : ''}<button class="btn" id="fin"></button>${Store.lessonDone(id) ? '<button class="btn text" id="undo">Mark as not done</button>' : ''}</div></article></div>`;
+    const draw = () => $$('.snip').forEach(el => example(el, l, +el.dataset.i)); draw(); if (hasSql) wireType(draw);
+    $$('.quiz').forEach(el => quiz(el, l.body[el.dataset.q]));
+    $$('.try').forEach(el => { const [, ds, , hint, sql, ordered] = l.body[el.dataset.x]; workspace($('.wsx', el), { id: `${l.id}-${el.dataset.x}`, title: l.title, db: ds, sql, hint, traps: [], ordered: !!ordered }, { ex: true, key: `ex-${l.id}-${el.dataset.x}` }); });
+    const me = $('.toc [aria-current]'), side = $('.course aside'); if (me && side.scrollHeight > side.clientHeight) side.scrollTop = me.offsetTop - side.clientHeight / 2;
+    $('#fin').textContent = nx ? (Store.lessonDone(id) ? 'Next: ' : 'Done. Next: ') + nx.title : Store.lessonDone(id) ? 'All lessons' : 'Finish the course';
+    $('#fin').onclick = () => { if (!Store.lessonDone(id)) flip('lessons', id, true); location.hash = nx ? '#lesson-' + nx.id : '#learn'; };
+    if ($('#undo')) $('#undo').onclick = () => { flip('lessons', id, false); V.lesson(id); };
   },
   problems() {
     const f = V.f = V.f || { text: '', site: '', topic: '', level: '', state: '' }; let show = 40;
     const sel = (id, lab, opts) => `<label>${lab}<select id="f-${id}">${opts.map(([v, t]) => `<option value="${v}"${String(f[id]) === String(v) ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`;
-    main.innerHTML = `<section class="band top"><h1>Problems</h1><p class="lead">Solve ours here. The rest open on their own site, then you tick them off.</p><p class="counts" id="tot" aria-live="polite"></p><div id="mx"></div></section>
-    <section class="band"><div class="filters"><label>Search<input id="f-text" type="search" value="${esc(f.text)}" placeholder="Title, topic or company"></label>${sel('site', 'Site', [['', 'All sites'], ['us', 'Sqlprep'], ...Object.entries(SITES).map(([k, x]) => [k, x.name])])}${sel('topic', 'Topic', [['', 'All topics'], ...Object.entries(TOPICS)])}${sel('level', 'Level', [['', 'All levels'], [1, 'Easy'], [2, 'Medium'], [3, 'Hard']])}${sel('state', 'Status', [['', 'All'], ['open', 'Not done'], ['done', 'Done'], ['star', 'Saved for later']])}</div><p class="foot" id="cnt" aria-live="polite"></p><div class="table">${THEAD}<ul class="list probs" id="ql"></ul></div><p class="mid"><button class="btn line" id="more" hidden>Show 40 more</button></p>
+    main.innerHTML = `<section class="band top"><h1>Problems</h1><p class="lead">Solve ours here. The rest open on their own site, then you tick them off. Tap a star to save a problem for later.</p><p class="counts" id="tot" aria-live="polite"></p><div id="mx"></div></section>
+    <section class="band sheet"><div class="filters"><label>Search<input id="f-text" type="search" value="${esc(f.text)}" placeholder="Title, topic or company"></label>${sel('site', 'Site', [['', 'All sites'], ['us', 'Sqlprep'], ...Object.entries(SITES).map(([k, x]) => [k, x.name])])}${sel('topic', 'Topic', [['', 'All topics'], ...Object.entries(TOPICS)])}${sel('level', 'Level', [['', 'All levels'], [1, 'Easy'], [2, 'Medium'], [3, 'Hard']])}${sel('state', 'Status', [['', 'All'], ['open', 'Not done'], ['done', 'Done'], ['star', 'Saved for later']])}</div><div class="over"><p class="foot" id="cnt" aria-live="polite"></p>${LEGEND}</div><div class="table">${THEAD}<ul class="list probs" id="ql"></ul></div><p class="mid"><button class="btn line" id="more" hidden>Show 40 more</button></p>
     <div class="three sites">${Object.values(SITES).map(x => `<div><h2 class="sm">${esc(x.name)}</h2><p>${esc(x.about)}</p><a href="${x.home}" target="_blank" rel="noopener">Open ${esc(x.name)}</a></div>`).join('')}</div><p class="foot">Sqlprep is not connected to these sites and cannot see your account there. Topics are our own labels.</p></section>`;
     const tot = () => { $('#tot').innerHTML = totals(); $('#mx').innerHTML = matrix(PROBS); };
     const draw = () => {
@@ -253,7 +338,7 @@ const V = {
   q(id) {
     const q = byId(Q, id); if (!q) return V.none();
     const like = PROBS.filter(p => p.site !== 'us' && p.topic === q.topic).sort((a, b) => Math.abs(a.level - q.level) - Math.abs(b.level - q.level)).slice(0, 4);
-    main.innerHTML = `<section class="band stageband"><p class="back"><a href="#problems">All problems</a></p><div class="win"><div class="side"><h1 class="sm">${esc(q.title)}</h1><p class="foot"><span class="lv${q.level}">${LV[q.level]}</span>, ${q.role.map(r => ROLE[r].toLowerCase()).join(' and ')}</p><p class="ask">${md(q.ask)}</p><p class="foot">Lesson: <a href="#lesson-${q.topic}">${esc(byId(L, q.topic).title)}</a><br>Data: <a href="#data-${q.db}">${esc(DATASETS[q.db].name)}</a></p><div class="schema">${schema(q.db, innerWidth > 860)}</div></div><div id="ws"></div></div></section>${like.length ? `<section class="band"><h2>More on ${esc(TOPICS[q.topic].toLowerCase().replace('nulls', 'NULLs').replace('ctes', 'CTEs'))}, on other sites</h2><div class="table">${THEAD}<ul class="list probs" id="like">${like.map(prow).join('')}</ul></div></section>` : ''}`;
+    main.innerHTML = `<section class="band stageband"><p class="back"><a href="#problems">All problems</a></p><div class="win"><div class="side"><h1 class="sm">${esc(q.title)}</h1><p class="foot"><span class="lv${q.level}">${LV[q.level]}</span>, ${q.role.map(r => ROLE[r].toLowerCase()).join(' and ')}</p><p class="ask">${md(q.ask)}</p><p class="foot">Lesson: <a href="#lesson-${q.topic}">${esc(byId(L, q.topic).title)}</a><br>Data: <a href="#data-${q.db}">${esc(DATASETS[q.db].name)}</a></p><div class="schema">${schema(q.db, innerWidth > 860)}</div></div><div id="ws"></div></div></section>${like.length ? `<section class="band sheet"><h2>More on ${esc(TOPICS[q.topic].toLowerCase().replace('nulls', 'NULLs').replace('ctes', 'CTEs'))}, on other sites</h2><div class="table">${THEAD}<ul class="list probs" id="like">${like.map(prow).join('')}</ul></div></section>` : ''}`;
     workspace($('#ws'), q); if (like.length) wire($('#like'));
   },
   interview() {
@@ -390,10 +475,10 @@ else claudeAccount.then(a => { acct = a; if (a && Store.wasAccount) Store.connec
 function route() {
   clearInterval(clock);
   const raw = location.hash.slice(1), h = raw.includes('=') ? 'progress' : raw, i = h.indexOf('-'), a = i < 0 ? h : h.slice(0, i), b = i < 0 ? undefined : h.slice(i + 1);
-  const name = { '': 'home' }[a] || a; const known = ['home', 'learn', 'path', 'lesson', 'practice', 'q', 'interview', 'say', 'data', 'mock', 'progress', 'problems'];
+  const name = { '': 'home' }[a] || a; const known = ['home', 'learn', 'path', 'lesson', 'practice', 'q', 'interview', 'say', 'data', 'mock', 'progress', 'problems', 'types', 'test'];
   (known.includes(name) ? V[name] : V.none)(b);
-  const sec = { lesson: 'learn', path: 'learn', q: 'problems', practice: 'problems', say: 'interview' }[name] || name;
-  $$('nav a').forEach(x => x.hash === '#' + sec ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
+  const sec = { lesson: 'learn', path: 'learn', types: 'learn', test: 'learn', q: 'problems', practice: 'problems', say: 'interview' }[name] || name;
+  $$('header nav a').forEach(x => x.hash === '#' + sec ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
 }
 /* light or dark: follows the device until the person picks one */
 const root = document.documentElement, sysDark = matchMedia('(prefers-color-scheme: dark)'), isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : sysDark.matches;

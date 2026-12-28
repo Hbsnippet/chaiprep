@@ -16,7 +16,7 @@ window.Engine = (function () {
         w.onerror = e => { e.preventDefault && e.preventDefault(); kill('worker failed'); };
       }
       const id = ++n;
-      wait[id] = { ok, no, t: ms && setTimeout(() => kill('This query ran for more than 10 seconds, so it was stopped. Look for a join with no ON condition.'), ms) };
+      wait[id] = { ok, no, t: ms && setTimeout(() => kill('This query ran for more than 10 seconds, so it was stopped. Look for a join with no ON condition, or a recursive query that never ends.'), ms) };
       w.postMessage({ ...m, id });
     });
   }
@@ -30,7 +30,7 @@ window.Engine = (function () {
   async function call(m, ms) {
     if (await start() === 'worker') return send(m, ms);
     await new Promise(r => setTimeout(r));
-    return m.op === 'load' ? local.load(m.name, m.text, m.clean) : local.run(m.sql);
+    return m.op === 'load' ? local.load(m.name, m.text, m.clean) : local[m.op](m.sql);
   }
   async function text(file, tell) {
     if (texts[file]) return texts[file];
@@ -51,7 +51,7 @@ window.Engine = (function () {
   }
   const mine = {};
   async function addCSV(name, csv) { const info = await call({ op: 'load', name, text: csv, clean: true }); mine[name] = { text: csv, info }; loaded[name] = 1; return info; }
-  async function run(ds, sql, tell) { await need(ds, tell); return call({ op: 'run', sql }, LIMIT); }
+  async function run(ds, sql, tell) { const lab = ds === 'lab'; await need(lab ? 'company' : ds, tell); return call({ op: lab ? 'lab' : 'run', sql }, LIMIT); }
 
   /* ---- comparing answers ---- */
   const cell = v => v === null ? '\u0000' : typeof v === 'number' ? (Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : v.toFixed(4)) : String(v).trim();

@@ -4,7 +4,7 @@ window.Store = (function () {
   const KEY = 'sqlprep:v1', D = 'sqlprep:drafts', M = 'sqlprep:mode';
   const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
   const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
-  const empty = () => ({ solved: {}, so: {}, seen: {}, lessons: {}, said: {}, tries: {}, ext: {}, star: {}, reset: 0 });
+  const empty = () => ({ solved: {}, so: {}, seen: {}, lessons: {}, said: {}, tries: {}, ext: {}, star: {}, ex: {}, reset: 0 });
   let s = null, drafts = get(D, {}), remote = null, status = 'guest', subs = [], timer, saving = false, again = false;
   const loadLocal = () => { s = tidy(get(KEY, {})); };
   const tell = () => subs.forEach(f => f());
@@ -14,7 +14,7 @@ window.Store = (function () {
     a = tidy(a); b = tidy(b);
     if (a.reset !== b.reset) return a.reset > b.reset ? a : b;
     const o = empty(); o.reset = a.reset;
-    for (const k of ['solved', 'so', 'seen', 'lessons', 'said', 'tries', 'ext', 'star']) {
+    for (const k of ['solved', 'so', 'seen', 'lessons', 'said', 'tries', 'ext', 'star', 'ex']) {
       const x = a[k] || {}, y = b[k] || {};
       for (const i of new Set([...Object.keys(x), ...Object.keys(y)])) {
         const p = x[i], q = y[i];

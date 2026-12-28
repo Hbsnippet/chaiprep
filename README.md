@@ -1,6 +1,6 @@
 # Sqlprep
 
-Interview practice for data analysts and business analysts: SQL lessons, questions on real data, spoken questions and mock rounds. Everything runs in the browser. It works for guests, and login is optional.
+Interview practice for data analysts and business analysts: a SQL course from zero to advanced (51 lessons in five stages, for SQLite, MySQL, PostgreSQL and SQL Server), business analysis lessons, questions on real data, spoken questions and mock rounds. Everything runs in the browser. It works for guests, and login is optional.
 
 ## Put it online with GitHub Pages
 
@@ -20,7 +20,9 @@ Email links also work: add `'email'` to `methods` in `config.js`. Supabase's bui
 
 ## Files
 
-- `questions.js`, `lessons.js`, `interview.js`, `datasets.js`: all content
+- `course/`: the lessons as plain text files, one per stage. After a change, run `node tools/build_course.js`, which writes `lessons.js`
+- `sqltypes.js`: the page that compares the types of SQL
+- `questions.js`, `interview.js`, `datasets.js`: the rest of the content
 - `problems.js`: links to problems on LeetCode, DataLemur and HackerRank. Only titles and links are stored
 - `art.js`: the dot pictures, one letter per dot
 - `design/SKILL.md`: the design guide the look follows
@@ -29,7 +31,20 @@ Email links also work: add `'email'` to `methods` in `config.js`. Supabase's bui
 - `app.js`, `style.css`: pages and look
 - `tools/build_data.py`: made the CSV files from the source data
 
-No build step. To run it locally: `python3 -m http.server`, then open `http://localhost:8000`.
+Only the lessons have a build step. To run it locally: `python3 -m http.server`, then open `http://localhost:8000`.
+
+## Writing a lesson
+
+A lesson starts with `# id | Title | minutes | practice question ids | goal`. After that:
+
+- A plain line is a paragraph, `## ` a heading, `- ` a list and `| a | b |` a table.
+- ` ```run company ` is a live SQLite example on the `company`, `retail` or `web` tables. `lab` gives it a writable copy that resets.
+- ` ```my `, ` ```pg ` and ` ```ms ` right after an example hold its MySQL, PostgreSQL and SQL Server versions. Leave them out when the SQL is the same. `LIMIT` and `AVG` are changed for SQL Server by the build.
+- ` ```fail lab ` is an example that fails on purpose, and ` ```code ` one that does not run.
+- ` ```try company ` is an exercise: a `task:` line, a `hint:` line, then the answer.
+- `!trap`, `!db` and `!say` are notes. `? ` starts a quick check, with `- ` for wrong answers, `* ` for the right one and `= ` for the reason. `+ ` adds a line to "Remember".
+
+Keep the lesson ids. Saved progress and the practice questions point to them.
 
 ## Credits
 

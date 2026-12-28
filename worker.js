@@ -8,6 +8,6 @@ async function boot() {
 onmessage = async ({ data: m }) => {
   try {
     const core = await (ready = ready || boot());
-    postMessage({ id: m.id, ok: m.op === 'load' ? core.load(m.name, m.text, m.clean) : m.op === 'run' ? core.run(m.sql) : true });
+    postMessage({ id: m.id, ok: m.op === 'load' ? core.load(m.name, m.text, m.clean) : m.op === 'run' ? core.run(m.sql) : m.op === 'lab' ? core.lab(m.sql) : true });
   } catch (e) { postMessage({ id: m.id, err: String(e && e.message || e) }); }
 };

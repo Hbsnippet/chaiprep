@@ -29,7 +29,7 @@
     });
   }
   class Core {
-    constructor(SQL) { this.db = new SQL.Database(); }
+    constructor(SQL) { this.SQL = SQL; this.db = new SQL.Database(); }
     load(name, text, clean) {
       const rows = parseCSV(text), width = rows[0].length;
       const head = clean ? cleanNames(rows[0]) : rows[0], body = rows.slice(1);
@@ -53,15 +53,31 @@
       return { cols: head, types, rows: body.length };
     }
     run(sql) {
+      const out = this.each(this.db, sql);
+      if (!out) throw new Error('Nothing to show. Start your query with SELECT or WITH.');
+      return out;
+    }
+    /* A fresh practice copy of the company tables for each run, so that lessons can change data. */
+    lab(sql) {
+      const db = new this.SQL.Database();
+      try {
+        db.run('CREATE TABLE departments (department_id INTEGER PRIMARY KEY, department_name VARCHAR(50), city VARCHAR(50));'
+          + 'CREATE TABLE employees (employee_id INTEGER PRIMARY KEY, name VARCHAR(50), department_id INTEGER, manager_id INTEGER, salary INTEGER, hire_date DATE);');
+        for (const t of ['departments', 'employees']) for (const r of this.db.exec('SELECT * FROM ' + t)[0].values) db.run(`INSERT INTO ${t} VALUES(${r.map(() => '?').join(',')})`, r);
+        db.run('PRAGMA foreign_keys=ON');
+        return this.each(db, sql) || { cols: ['result'], rows: [['It ran. Add a SELECT at the end to see the table.']], ms: 0 };
+      } finally { db.close(); }
+    }
+    each(db, sql) {
       if (/query_only|attach\s/i.test(sql)) throw new Error('That command is turned off here.');
       let out = null; const t = Date.now(), MAX = 20000;
-      for (const st of this.db.iterateStatements(sql)) {
+      for (const st of db.iterateStatements(sql)) {
         const cols = st.getColumnNames(), rows = []; let more = false;
         while (st.step()) { if (rows.length >= MAX) { more = true; break; } if (cols.length) rows.push(st.get()); }
         if (cols.length) out = { cols, rows, more };
       }
-      if (!out) throw new Error('Nothing to show. Start your query with SELECT or WITH.');
-      out.ms = Date.now() - t; return out;
+      if (out) out.ms = Date.now() - t;
+      return out;
     }
   }
   g.SqlCore = Core;
