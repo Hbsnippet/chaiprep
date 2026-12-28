@@ -7,9 +7,10 @@ import { useEffect, useState } from 'react';
 import { Container } from '@/components/layout';
 import { Logo } from '@/components/logo';
 import { Search } from '@/components/search';
+import { AccountButton } from '@/components/sign-in';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import { startLogin } from '@/lib/account';
+import { loginOn, startLogin } from '@/lib/account';
 import { theme, useMedia } from '@/lib/browser';
 import { countDone, useProgress, useSaveStatus } from '@/lib/progress';
 import { paths } from '@/lib/site';
@@ -38,7 +39,7 @@ export function Header() {
           onClick={onClick}
           aria-current={here ? 'page' : undefined}
           className={cn(
-            'rounded-md font-medium text-muted-foreground hover:bg-muted hover:text-foreground',
+            'rounded-md font-medium whitespace-nowrap text-muted-foreground hover:bg-muted hover:text-foreground',
             className,
             here && 'bg-accent text-accent-foreground hover:bg-accent hover:text-accent-foreground',
           )}
@@ -51,17 +52,21 @@ export function Header() {
   return (
     <header className="sticky top-0 z-30 border-b bg-background">
       <Container className="flex h-16 items-center gap-2">
-        <Link href={paths.home} className="mr-4 flex items-center gap-2.5 text-lg font-semibold tracking-tight">
+        <Link
+          href={paths.home}
+          className="flex items-center gap-2.5 text-lg font-semibold tracking-tight sm:mr-2 xl:mr-4"
+        >
           <Logo />
           Sqlprep
         </Link>
         <nav aria-label="Main" className="hidden gap-1 text-[0.95rem] lg:flex">
-          {links('px-3 py-2')}
+          {links('px-2 py-2 xl:px-3')}
         </nav>
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
           <Search />
           <ThemeButton />
           <ProgressLink />
+          <AccountButton />
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Menu">
@@ -74,6 +79,13 @@ export function Header() {
               </SheetHeader>
               <nav aria-label="Main" className="flex flex-col gap-1 p-3 text-lg">
                 {links('px-3 py-3', () => setOpen(false))}
+                <Link
+                  href={paths.progress}
+                  onClick={() => setOpen(false)}
+                  className="rounded-md px-3 py-3 font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+                >
+                  Your progress
+                </Link>
               </nav>
             </SheetContent>
           </Sheet>
@@ -87,12 +99,14 @@ function ProgressLink() {
   const signedIn = useSaveStatus() === 'account';
   const done = countDone(useProgress());
   return (
-    <Button asChild variant="ghost" data-badge="">
+    // On phones the account button takes this place, and the menu has a link to the progress page
+    <Button asChild variant="ghost" data-badge="" className={cn('max-sm:px-2.5', loginOn && 'max-sm:hidden')}>
       <Link href={paths.progress} title={signedIn ? 'Signed in' : 'Guest: progress is saved in this browser'}>
         <CircleUserRound className="size-5" />
         <span>
-          <span className="max-sm:sr-only">{signedIn ? 'Signed in' : 'Guest'}, </span>
-          {done} done
+          <span className="sr-only">{signedIn ? 'Signed in' : 'Guest'}, </span>
+          {done}
+          <span className="max-sm:sr-only"> done</span>
         </span>
       </Link>
     </Button>

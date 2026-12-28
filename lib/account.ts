@@ -1,6 +1,6 @@
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { useSyncExternalStore } from 'react';
-import { connect, disconnect, flush, type Remote } from '@/lib/progress';
+import { connect, disconnect, flush, pause, type Remote } from '@/lib/progress';
 import { BASE_PATH, paths } from '@/lib/site';
 
 /* Login with Supabase. It stays off until the two keys in .env.example are filled in.
@@ -14,8 +14,9 @@ export const loginMethods = (process.env.NEXT_PUBLIC_LOGIN_METHODS || 'google')
   .map((m) => m.trim()) as LoginMethod[];
 export const loginOn = !!(url && key);
 
-type Account = { user: User | null; error: string };
-const GUEST: Account = { user: null, error: '' };
+/** ready: we know whether someone is signed in, so the header does not flash "Sign in" first */
+type Account = { user: User | null; error: string; ready: boolean };
+const GUEST: Account = { user: null, error: '', ready: false };
 let account = GUEST;
 const listeners = new Set<() => void>();
 const set = (next: Partial<Account>) => {
@@ -53,6 +54,18 @@ const saveTo = (sb: SupabaseClient, user: User): Remote => ({
   },
 });
 
+/** Name and picture as GitHub or Google gives them. An email link gives neither. */
+export function profile(user: User) {
+  const { full_name, name, user_name, avatar_url } = user.user_metadata as Record<string, string | undefined>;
+  return { name: full_name || name || user_name || user.email || 'Your account', picture: avatar_url };
+}
+
+async function signedIn(sb: SupabaseClient, user: User) {
+  if (account.user?.id === user.id) return;
+  set({ user, error: '' });
+  await connect(saveTo(sb, user));
+}
+
 let started = false;
 /** Picks up an earlier login, or the one that Google or an email link just sent back. Runs once, from the header. */
 export async function startLogin() {
@@ -67,13 +80,21 @@ export async function startLogin() {
   try {
     const sb = await supabase();
     const { data } = await sb.auth.getSession();
-    const user = data.session?.user ?? null;
+    // Later changes: signing in or out in another tab, or a login that ran out.
+    sb.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT') {
+        pause();
+        set({ user: null });
+      } else if (event === 'SIGNED_IN' && session) {
+        // Supabase asks not to call it from inside this function, so this waits a moment
+        setTimeout(() => void signedIn(sb, session.user));
+      }
+    });
     if (back.has('access_token')) history.replaceState(history.state, '', location.pathname);
-    if (!user) return;
-    set({ user });
-    await connect(saveTo(sb, user));
+    set({ ready: true });
+    if (data.session) await signedIn(sb, data.session.user);
   } catch {
-    set({ error: 'Login could not be reached. You can keep going as a guest.' });
+    set({ ready: true, error: 'Login could not be reached. You can keep going as a guest.' });
   }
 }
 
@@ -90,7 +111,7 @@ export async function emailLink(email: string) {
 export async function signOut() {
   if (!(await flush())) return false;
   await (await supabase()).auth.signOut({ scope: 'local' });
-  set(GUEST);
+  set({ user: null, error: '' });
   disconnect();
   return true;
 }

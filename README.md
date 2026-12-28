@@ -43,10 +43,12 @@ Two things are in visitors' browsers and links already, so keep them: the storag
 1. Create a project at [supabase.com](https://supabase.com).
 2. SQL Editor: paste all of `supabase/progress.sql` and run it.
 3. Authentication, URL Configuration: set the Site URL to your site's address, and add that address followed by `/progress/` under Redirect URLs. Add `http://localhost:3000/progress/` too, to test on your computer.
-4. Authentication, Sign In / Providers: switch on Google, and follow [Supabase's Google guide](https://supabase.com/docs/guides/auth/social-login/auth-google) for the client ID and secret.
+4. Authentication, Sign In / Providers: switch on GitHub or Google, and follow Supabase's guide for [GitHub](https://supabase.com/docs/guides/auth/social-login/auth-github) or [Google](https://supabase.com/docs/guides/auth/social-login/auth-google) for the client ID and secret. List the ones you switched on in `NEXT_PUBLIC_LOGIN_METHODS`.
 5. Copy `.env.example` to `.env.local` and fill in the project URL and the **publishable** key. Online, add the same names on Vercel (Settings, Environment Variables) or on GitHub (Settings, Secrets and variables, Actions, Variables), then deploy again. Never use the secret key here.
 
 Email links also work: add `email` to `NEXT_PUBLIC_LOGIN_METHODS`. Supabase's built-in email only delivers to your own team, so connect an email service (custom SMTP) first.
+
+`npm test` checks that progress is not lost while it is being saved to the account.
 
 ## Search engines
 
