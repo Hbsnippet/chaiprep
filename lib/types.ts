@@ -1,0 +1,122 @@
+/* ---------- content ---------- */
+export type SqlType = 'sqlite' | 'my' | 'pg' | 'ms';
+export type Role = 'da' | 'ba';
+export type Level = 1 | 2 | 3;
+export type StageId = 'start' | 'easy' | 'medium' | 'build' | 'hard' | 'ba';
+export type TopicId =
+  | 'select'
+  | 'groupby'
+  | 'having'
+  | 'joins'
+  | 'fanout'
+  | 'nulls'
+  | 'case'
+  | 'dates'
+  | 'subqueries'
+  | 'ranking'
+  | 'windows'
+  | 'selfjoin'
+  | 'cleaning'
+  | 'cohorts'
+  | 'metricdrop';
+
+export type DatasetId = 'retail' | 'web' | 'company';
+/** Where a query runs: a dataset, a writable copy of the company tables, or the visitor's own files. */
+export type DatabaseId = DatasetId | 'lab' | 'mine';
+
+export type TableInfo = { name: string; cols: [name: string, meaning: string][] };
+
+export type Dataset = {
+  name: string;
+  real: boolean;
+  size: string;
+  span: string;
+  about: string;
+  tables: Record<string, { file: string; cols: [string, string][] }>;
+  start: string;
+  changes?: string;
+  credit?: string;
+  link?: string;
+  brief?: { title: string; goal: string; steps: string[] };
+};
+
+export type Trap = { sql: string; why: string; when?: string };
+export type FollowUp = { q: string; options: string[]; a: number; why: string };
+
+/** What the SQL workspace needs to run and check an answer. */
+export type Exercise = {
+  id: string;
+  title: string;
+  db: DatabaseId;
+  sql: string;
+  hint: string;
+  ordered?: boolean;
+  traps: Trap[];
+  why?: string;
+};
+export type Question = Exercise & {
+  level: Level;
+  topic: TopicId;
+  db: DatasetId;
+  role: Role[];
+  ask: string;
+  why: string;
+  so: FollowUp;
+};
+
+export type SpokenQuestion = {
+  id: string;
+  role: Role[];
+  kind: string;
+  q: string;
+  points: string[];
+  sample: string;
+  miss: string;
+};
+
+/** Other ways to write the same example, by type of SQL. */
+export type Variants = Partial<Record<SqlType, string>>;
+export type QuizBlock = { type: 'quiz'; q: string; options: string[]; answer: number; why: string };
+export type RunBlock = { type: 'run' | 'fail'; db: DatabaseId; sql: string; variants?: Variants };
+export type CodeBlock = { type: 'code'; sql: string; variants?: Variants };
+export type TryBlock = { type: 'try'; db: DatabaseId; task: string; hint: string; sql: string; ordered: boolean };
+export type Block =
+  | { type: 'p' | 'h' | 'trap' | 'db' | 'say'; text: string }
+  | { type: 'list'; items: string[] }
+  | { type: 'table'; rows: string[][] }
+  | QuizBlock
+  | RunBlock
+  | CodeBlock
+  | TryBlock;
+
+export type LessonInfo = { id: string; track: 'sql' | 'ba'; stage: StageId; title: string; mins: number };
+export type Lesson = LessonInfo & {
+  goal: string;
+  body: Block[];
+  recap: string[];
+  questions: string[];
+  spoken: string[];
+};
+export type Stage = { id: StageId; title: string; text: string };
+
+/* ---------- problems on other sites ---------- */
+export type SiteId = 'lc' | 'dl' | 'hr';
+export type Site = { name: string; url: (slug: string) => string; home: string; about: string };
+export type OutsideRow = [slug: string, title: string, level: Level, topic: TopicId, company?: string];
+
+/** One row of the problem table, ours or another site's. */
+export type Problem = {
+  id: string;
+  site: SiteId | 'us';
+  title: string;
+  level: Level;
+  topic: TopicId;
+  company?: string;
+  href: string;
+  words: string;
+};
+
+/* ---------- running SQL ---------- */
+export type Cell = string | number | null;
+export type Result = { cols: string[]; rows: Cell[][]; more?: boolean; ms?: number };
+export type Verdict = { ok: true; res: Result } | { ok: false; res: Result; ref: Result; why: string; trap: boolean };

@@ -18,7 +18,7 @@ Sqlprep is a practice tool, so it should look like one: problems first, plain ty
 - **Other colours carry meaning.** Easy is LeetCode's green, `#00b8a3`, with a deeper `#00806f` on white so it can be read. Medium is muted amber, hard is soft red, a saved star is soft gold. They colour words, icons and the light tint behind a level label, nothing larger.
 - **What people work on comes forward.** The problem table, course stages, exercises and the solving window sit on `--card` with a `--rim` border. In light mode the section behind is `--sheet` and the card has the soft `--lift` shadow. In dark mode the card is a lighter black. Table rows alternate with `--zebra`. Everything else stays flat on `--bg`, with no gradients.
 - **Say what an icon means.** The tick means done and the star means saved for later. The table has headings for both, and a short legend shows them on phones.
-- **Both themes always.** Use the variables at the top of `style.css`, never a fixed colour. Text needs a contrast of 4.5 to 1 or more.
+- **Both themes always.** Use the variables at the top of `app/globals.css`, never a fixed colour. Text needs a contrast of 4.5 to 1 or more.
 - **Dots are for one picture per page.** Use the crocodile, the hourglass, small plan icons or the progress grid, in the four blues `--d1` to `--d4`.
 - **Dot pictures may move, slowly.** The hourglass runs sand and turns over, and in a mock round it runs out with the real time. The crocodile bites now and then, and walks in to eat a table when an answer is right (never during a mock round). Dots stay on their grid, and it stands still for people who ask for less motion.
 

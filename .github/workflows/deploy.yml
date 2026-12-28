@@ -1,0 +1,48 @@
+# Builds the site and puts it on GitHub Pages after each push to main.
+# Needs Settings, Pages, Source: "GitHub Actions". Not needed if the site is on Vercel: delete this file then.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - uses: actions/configure-pages@v6
+        id: pages
+      - run: npm run build
+        env:
+          STATIC_EXPORT: 1
+          NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          NEXT_PUBLIC_SITE_URL: ${{ steps.pages.outputs.base_url }}
+          # Settings, Secrets and variables, Actions, Variables. Login stays off while they are empty.
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+          NEXT_PUBLIC_LOGIN_METHODS: ${{ vars.NEXT_PUBLIC_LOGIN_METHODS }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: out
+      - uses: actions/deploy-pages@v5
+        id: deployment

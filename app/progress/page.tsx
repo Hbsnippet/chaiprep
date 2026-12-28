@@ -1,0 +1,46 @@
+import { Account } from '@/components/account';
+import { NextStep, ProgressFigures, TopicBars } from '@/components/progress-view';
+import { INTERVIEW } from '@/content/interview';
+import { QUESTIONS } from '@/content/questions';
+import { TOPICS } from '@/content/topics';
+import { getLessons } from '@/lib/course';
+import { PROBLEMS } from '@/lib/problems';
+import { pageMeta } from '@/lib/seo';
+import { paths } from '@/lib/site';
+import type { TopicId } from '@/lib/types';
+
+export const metadata = {
+  ...pageMeta({ title: 'Your progress', description: 'What you have solved and read so far.', path: paths.progress }),
+  robots: { index: false }, // different for each person
+};
+
+export default function ProgressPage() {
+  const topics = (Object.entries(TOPICS) as [TopicId, string][]).map(([id, name]) => ({
+    id,
+    name,
+    questions: QUESTIONS.filter((q) => q.topic === id).map((q) => q.id),
+  }));
+  return (
+    <>
+      <section className="band top">
+        <h1>Your progress</h1>
+        <ProgressFigures
+          lessons={getLessons().map(({ id }) => ({ id }))}
+          outside={PROBLEMS.filter((p) => p.site !== 'us').map(({ id, site }) => ({ id, site }))}
+          questionCount={QUESTIONS.length}
+          spokenCount={INTERVIEW.length}
+        />
+      </section>
+      <section className="band">
+        <NextStep topics={topics} />
+        <div className="two">
+          <div>
+            <h2>By topic</h2>
+            <TopicBars topics={topics} />
+          </div>
+          <Account />
+        </div>
+      </section>
+    </>
+  );
+}

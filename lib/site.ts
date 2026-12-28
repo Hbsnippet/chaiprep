@@ -1,0 +1,27 @@
+/* Addresses in one place. If a page moves, change it here. */
+export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || '';
+
+const onVercel = process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+/** The public address, used in canonical links, the sitemap and share previews. */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || onVercel || 'http://localhost:3000').replace(/\/$/, '');
+
+export const paths = {
+  home: '/',
+  lessons: '/lessons/',
+  lesson: (id: string) => `/lessons/${id}/`,
+  baPath: '/business-analyst/',
+  sqlTypes: '/sql-types/',
+  stageTest: (id: string) => `/test/${id}/`,
+  problems: '/problems/',
+  problem: (id: string) => `/problems/${id}/`,
+  datasets: '/datasets/',
+  dataset: (id: string) => `/datasets/${id}/`,
+  ownCsv: '/datasets/your-csv/',
+  interview: '/interview/',
+  spoken: (id: string) => `/interview/${id}/`,
+  mock: '/mock/',
+  progress: '/progress/',
+};
+
+/** Files in public/ that code loads by itself. Next.js adds the base path to links, but not to these. */
+export const asset = (file: string) => `${BASE_PATH}/${file}`;

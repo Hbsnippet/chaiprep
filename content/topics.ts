@@ -1,0 +1,38 @@
+import type { Level, Role, SqlType, Stage, TopicId } from '@/lib/types';
+
+/* The course stages, in order. Each one is a file in content/course. */
+export const STAGES: (Stage & { file: string })[] = [
+  { file: '1-start', id: 'start', title: 'Start here', text: 'No experience needed. Read tables, pick columns and filter rows.' },
+  { file: '2-easy', id: 'easy', title: 'Easy', text: 'Totals, groups, joins and dates. This covers most daily analyst work.' },
+  { file: '3-medium', id: 'medium', title: 'Medium', text: 'Subqueries, CTEs and the mistakes interviewers look for.' },
+  { file: '4-build', id: 'build', title: 'Build and change data', text: 'Create tables, add and change rows, and keep data safe.' },
+  { file: '5-hard', id: 'hard', title: 'Hard', text: 'Window functions, retention, slow queries and warehouse design.' },
+  { file: '6-ba', id: 'ba', title: 'Business analyst skills', text: 'Requirements, user stories, metrics and priorities. No coding needed.' },
+];
+
+/* Each topic has the same id as the lesson that teaches it. */
+export const TOPICS: Record<TopicId, string> = {
+  select: 'Select and filter',
+  groupby: 'Group by',
+  having: 'Having',
+  joins: 'Joins',
+  fanout: 'Join traps',
+  nulls: 'NULLs',
+  case: 'Case',
+  dates: 'Dates',
+  subqueries: 'Subqueries and CTEs',
+  ranking: 'Ranking',
+  windows: 'Windows',
+  selfjoin: 'Self joins',
+  cleaning: 'Data checks',
+  cohorts: 'Cohorts',
+  metricdrop: 'Metric drops',
+};
+
+export const LEVELS: Record<Level, string> = { 1: 'Easy', 2: 'Medium', 3: 'Hard' };
+export const ROLES: Record<Role, string> = { da: 'Data analyst', ba: 'Business analyst' };
+export const SQL_TYPE_NAMES: Record<SqlType, string> = { sqlite: 'SQLite', my: 'MySQL', pg: 'PostgreSQL', ms: 'SQL Server' };
+export const SQL_TYPE_IDS = Object.keys(SQL_TYPE_NAMES) as SqlType[];
+
+/* SQL lessons that also belong to the business analyst path. */
+export const BA_EXTRA_LESSONS = ['first', 'where', 'select', 'groupby', 'joins', 'case', 'metricdrop'];
