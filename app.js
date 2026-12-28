@@ -40,6 +40,56 @@ function scene(cv) {
   repaint = () => cv.isConnected && draw();
   cv.onclick = () => { draw(true); setTimeout(() => cv.isConnected && draw(), 420); };
 }
+/* the hourglass on the mock page: sand runs dot by dot on the same grid, then the glass turns over. Tap to turn it early */
+function hourglass(cv) {
+  const G = ART.glass, H = G.length, W = Math.max(...G.map(r => r.length)), R = 66, cx = 18.5, RUN = 16000, TURN = 1300, NECK = 27;
+  const frame = [], room = [];
+  G.forEach((r, y) => {
+    const cap = y < 5 || y >= H - 5;
+    if (cap) { [...r].forEach((c, x) => c !== '.' && frame.push([x, y, c])); return; }
+    const l = r.search(/[^.]/); let a = l; while (r[a] === 'p') a++;
+    let z = r.length; const wall = y === NECK ? 3 : y > H - 10 ? 2 : r.slice(0, z).match(/k+$/)[0].length; z -= Math.min(wall, 3);
+    for (let x = l; x < a; x++) frame.push([x, y, 'p']); for (let x = z; x < r.length; x++) frame.push([x, y, 'k']);
+    for (let x = a; x < z; x++) room.push([x, y]);
+  });
+  const by = f => (a, b) => f(a) - f(b), off = c => Math.abs(c[0] - cx);
+  const upper = room.filter(c => c[1] < NECK), lower = room.filter(c => c[1] > NECK), n = Math.min(330, upper.length);
+  const top = upper.sort(by(c => -c[1] - off(c) * .001)).slice(0, n).sort(by(c => c[1] + off(c) * .3)); // the middle sinks first
+  const low = lower.sort(by(c => H - c[1] + off(c) * .75)).slice(0, n); // a cone, built from the bottom
+  const flat = a => [...a].sort((p, q) => p[1] - q[1] || p[0] - q[0]), from = flat(low.map(c => [W + 1 - c[0], H - 1 - c[1]])), to = flat(top);
+  const still = matchMedia('(prefers-reduced-motion: reduce)'); let time = RUN * .3, was = 0, rate = 1, seen = true, prev = '';
+  const draw = now => {
+    const w = cv.clientWidth; if (!w) return;
+    time += Math.min(now - was, 100) * rate; was = now;
+    if (time >= RUN) rate = 1; if (time >= RUN + TURN) time = 0;
+    const t = still.matches ? RUN * .5 : time;
+    const u = Math.max(0, (t - RUN) / TURN), k = Math.min(n, Math.floor(t / RUN * n)), step = Math.floor(t / 33), key = u || step + '/' + w + isDark();
+    if (key === prev) return; prev = key;
+    const d = Math.min(devicePixelRatio || 1, 2), cell = w / R, css = getComputedStyle(cv), C = i => css.getPropertyValue('--d' + i), ink = { p: C(1), k: C(3) }, sand = C(4), g = cv.getContext('2d');
+    if (cv.width !== Math.round(w * d)) { cv.width = cv.height = Math.round(w * d); }
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.scale(d * cell, d * cell); g.translate(R / 2, R / 2);
+    const dot = (x, y, c) => { g.fillStyle = c; g.beginPath(); g.arc(x - cx, y - (H - 1) / 2, .42, 0, 7); g.fill(); };
+    const ease = v => v < .5 ? 4 * v * v * v : 1 - (2 - 2 * v) ** 3 / 2;
+    if (!u) {
+      frame.forEach(([x, y, c]) => dot(x, y, ink[c]));
+      for (let i = k; i < n; i++) dot(...top[i], sand);
+      for (let i = 0; i < k; i++) dot(...low[i], sand);
+      if (k < n) { const mid = low.slice(0, k).reduce((m, c) => off(c) < 1 ? Math.min(m, c[1]) : m, H - 5); for (let y = NECK - 1; y < mid; y++) if ((y - step + 3e6) % 3) dot(18 + (y + step >> 1) % 2, y, sand); }
+      return;
+    }
+    // turning over: the frame fades into its own upright picture, so light still falls from the same side
+    const a = ease(Math.min(1, u / .8)) * Math.PI, fall = ease(Math.max(0, (u - .45) / .55));
+    [[a, 1 - a / Math.PI], [a - Math.PI, a / Math.PI]].forEach(([r, o]) => { g.save(); g.rotate(r); g.globalAlpha = o; frame.forEach(([x, y, c]) => dot(x, y, ink[c])); g.restore(); });
+    g.save(); g.rotate(a - Math.PI); from.forEach((c, i) => dot(c[0] + (to[i][0] - c[0]) * fall, c[1] + (to[i][1] - c[1]) * fall, sand)); g.restore();
+  };
+  const loop = now => { if (!cv.isConnected) return io.disconnect(); if (seen) draw(now); if (!still.matches) requestAnimationFrame(loop); };
+  const io = new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; }); io.observe(cv);
+  const again = () => { prev = ''; draw(performance.now()); }, ro = new ResizeObserver(() => cv.isConnected ? again() : ro.disconnect()); ro.observe(cv);
+  still.onchange = () => requestAnimationFrame(loop);
+  repaint = () => cv.isConnected && again();
+  cv.onclick = () => { if (time < RUN) rate = 14; };
+  requestAnimationFrame(loop);
+}
 let repaint = () => { };
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 
@@ -407,7 +457,8 @@ const keep = () => { try { mock ? localStorage.setItem('sqlprep:mock', JSON.stri
 function mockView() {
   clearInterval(clock);
   if (!mock) {
-    main.innerHTML = `<section class="band hero"><div class="ask2"><div><h1>Mock round</h1><p class="lead">Three SQL questions and two spoken ones, in 40 minutes. No hints until the end. Questions you have not solved come first.</p><p class="acts"><button class="btn" data-r="da">Start as data analyst</button><button class="btn line" data-r="ba">Start as business analyst</button></p></div><span class="mockart">${dots(ART.glass)}</span></div></section>`;
+    main.innerHTML = `<section class="band hero"><div class="ask2"><div><h1>Mock round</h1><p class="lead">Three SQL questions and two spoken ones, in 40 minutes. No hints until the end. Questions you have not solved come first.</p><p class="acts"><button class="btn" data-r="da">Start as data analyst</button><button class="btn line" data-r="ba">Start as business analyst</button></p></div><canvas class="mockart" id="glass" role="img" aria-label="An hourglass made of dots, with sand running through it"></canvas></div></section>`;
+    hourglass($('#glass'));
     main.querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
       const r = b.dataset.r, mix = a => a.map(x => [Math.random() + (S().solved[x.id] || S().said[x.id] ? 1 : 0), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]), pool = mix(Q.filter(q => q.role.includes(r)));
       const pick = l => pool.find(q => q.level === l), sq = r === 'ba' ? [pick(1), pool.filter(q => q.level === 2)[0], pool.filter(q => q.level === 2)[1]] : [1, 2, 3].map(pick), says = mix(I.filter(q => q.role.includes(r)));
