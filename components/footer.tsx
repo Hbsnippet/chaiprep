@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Container } from '@/components/layout';
 import { Logo } from '@/components/logo';
-import { paths } from '@/lib/site';
+import { paths, REPO_URL } from '@/lib/site';
 
 const LINKS: Record<string, [text: string, href: string][]> = {
   Learn: [
@@ -20,7 +20,7 @@ const LINKS: Record<string, [text: string, href: string][]> = {
   More: [
     ['Your progress', paths.progress],
     ['Use your own CSV', paths.ownCsv],
-    ['Source code', 'https://github.com/Hbsnippet/sqlprep'],
+    ['Source code', REPO_URL],
   ],
 };
 
