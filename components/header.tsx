@@ -11,6 +11,7 @@ import { Search } from '@/components/search';
 import { AccountButton } from '@/components/sign-in';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { loginOn, startLogin } from '@/lib/account';
 import { theme, useMedia } from '@/lib/browser';
 import { countDone, useProgress, useSaveStatus } from '@/lib/progress';
@@ -123,18 +124,22 @@ function useStars() {
 /** Opens the repository, where people can star it. On phones it is in the menu instead. */
 function StarLink({ stars }: { stars: string }) {
   return (
-    <Button asChild variant="ghost" className="max-sm:hidden">
-      <a
-        href={REPO_URL}
-        target="_blank"
-        rel="noopener"
-        aria-label={stars ? `Star Sqlprep on GitHub, stars: ${stars}` : 'Star Sqlprep on GitHub'}
-        title="Star us on GitHub"
-      >
-        <FaGithub className="size-5" aria-hidden="true" />
-        {stars && <span className="tabular-nums">{stars}</span>}
-      </a>
-    </Button>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button asChild variant="ghost" className="rounded-full max-sm:hidden dark:hover:bg-accent">
+          <a
+            href={REPO_URL}
+            target="_blank"
+            rel="noopener"
+            aria-label={stars ? `Star Sqlprep on GitHub, stars: ${stars}` : 'Star Sqlprep on GitHub'}
+          >
+            <FaGithub className="size-5" aria-hidden="true" />
+            {stars && <span className="tabular-nums">{stars}</span>}
+          </a>
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>Star on GitHub</TooltipContent>
+    </Tooltip>
   );
 }
 
