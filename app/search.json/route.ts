@@ -1,8 +1,9 @@
 import { DATASETS } from '@/content/datasets';
+import { FIXES } from '@/content/fixes';
 import { INTERVIEW } from '@/content/interview';
 import { STAGES, TOPICS } from '@/content/topics';
 import { getLessons } from '@/lib/course';
-import { PROBLEMS } from '@/lib/problems';
+import { COMPANIES, PROBLEMS } from '@/lib/problems';
 import { paths } from '@/lib/site';
 import type { SearchGroup } from '@/lib/types';
 
@@ -23,6 +24,14 @@ export function GET() {
         href: p.href,
         note: TOPICS[p.topic],
       })),
+    },
+    {
+      name: 'Fix the query',
+      items: FIXES.map((f) => ({ text: f.title, href: paths.fix(f.id), note: '' })),
+    },
+    {
+      name: 'Companies',
+      items: COMPANIES.map((c) => ({ text: `${c.name} questions`, href: paths.company(c.id), note: '' })),
     },
     {
       name: 'Interview questions',

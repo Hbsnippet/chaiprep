@@ -13,6 +13,8 @@ function parts(row: Row, s: Progress): { href: string; mark: MarkKind; note?: st
       return { href: paths.lesson(row.id), mark: lessonDone(s, row.id) ? 'done' : 'open', note: `${row.mins} min` };
     case 'problem':
       return { href: paths.problem(row.id), mark: s.solved[row.id] ? 'done' : s.tries[row.id] ? 'tried' : 'open' };
+    case 'fix':
+      return { href: paths.fix(row.id), mark: s.ex['fix-' + row.id] ? 'done' : 'open' };
     case 'spoken':
       return { href: paths.spoken(row.id), mark: s.said[row.id] ? 'done' : 'open', note: row.kind };
   }
@@ -31,7 +33,7 @@ export function Rows({ rows, ordered, className }: { rows: Row[]; ordered?: bool
             <Link href={href} className="flex min-h-13 items-center gap-3 px-4 py-2.5 hover:bg-muted">
               <Mark kind={mark} />
               <span className="min-w-0 flex-1 font-medium">{row.title}</span>
-              {row.type === 'problem' && <LevelBadge level={row.level} />}
+              {(row.type === 'problem' || row.type === 'fix') && <LevelBadge level={row.level} />}
               {note && (
                 <span
                   className={cn('shrink-0 text-sm text-muted-foreground', row.type === 'spoken' && 'max-sm:hidden')}

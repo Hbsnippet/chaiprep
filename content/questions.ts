@@ -387,7 +387,8 @@ SELECT country, ROUND(h1_2010) AS h1_2010, ROUND(h1_2011) AS h1_2011,
 FROM r
 ORDER BY h1_2011 - h1_2010
 LIMIT 3;`,ordered:true,
- traps:[],
+ traps:[{sql:"WITH r AS (SELECT c.country k,SUM(CASE WHEN o.order_date>='2010-01-01' AND o.order_date<'2010-07-01' THEN i.quantity*i.unit_price ELSE 0 END) a,SUM(CASE WHEN o.order_date>='2011-01-01' AND o.order_date<'2011-07-01' THEN i.quantity*i.unit_price ELSE 0 END) b FROM orders o JOIN order_items i ON i.invoice=o.invoice JOIN customers c ON c.customer_id=o.customer_id WHERE o.is_cancelled=0 GROUP BY 1) SELECT k,ROUND(a),ROUND(b),ROUND(b-a) FROM r ORDER BY b-a DESC LIMIT 3",why:'These are the biggest **rises**. A fall is a negative change, so sort from low to high.'},
+ {sql:"WITH r AS (SELECT c.country k,SUM(CASE WHEN o.order_date>='2010-01-01' AND o.order_date<'2010-07-01' THEN i.quantity*i.unit_price ELSE 0 END) a,SUM(CASE WHEN o.order_date>='2011-01-01' AND o.order_date<'2011-07-01' THEN i.quantity*i.unit_price ELSE 0 END) b FROM orders o JOIN order_items i ON i.invoice=o.invoice JOIN customers c ON c.customer_id=o.customer_id WHERE o.is_cancelled=0 GROUP BY 1) SELECT k,ROUND(a),ROUND(b),ROUND(b-a) FROM r WHERE a>0 ORDER BY (b-a)/a LIMIT 3",why:'You ranked by percentage, which pushes small countries to the top. Rank by the change in pounds.'}],
  why:'To explain a drop, split it by one dimension and rank by **absolute** change. Percentages push tiny segments to the top.',
  so:{q:'Norway fell from about 13,900 to 4,000. What is the next step?',options:['Tell the country manager they failed','Split Norway by customer to see if one account stopped buying','Stop selling in Norway'],a:1,why:'Try it: one customer, 15760, made up all 13,916 of the loss, through two identical "Manual" charges of 6,958.17. That is a bookkeeping entry to query, not lost demand.'}},
 {id:'price-check',title:'Suspicious zero prices',level:1,topic:'cleaning',db:'retail',role:['da','ba'],
@@ -513,5 +514,205 @@ GROUP BY quartile
 ORDER BY quartile;`,ordered:true,
  traps:[{sql:'WITH q AS (SELECT product_seconds s,purchased p,NTILE(4) OVER (ORDER BY product_seconds DESC,session_id) n FROM sessions) SELECT n,MAX(s),ROUND(100.0*AVG(p),1) FROM q GROUP BY n ORDER BY n',why:'Your group 1 is the longest sessions. The question asked for shortest first.'}],
  why:'Equal-sized groups are safer than fixed cut-offs when a few sessions are extremely long.',
- so:{q:'How would you describe the top group\'s conversion to a manager?',options:['"Quartile 4 has a mean purchased of 0.25"','"The longest quarter of visits end in a sale about 1 time in 4"','"Sessions are skewed right"'],a:1,why:'Say it in words they can repeat to someone else.'}}
+ so:{q:'How would you describe the top group\'s conversion to a manager?',options:['"Quartile 4 has a mean purchased of 0.25"','"The longest quarter of visits end in a sale about 1 time in 4"','"Sessions are skewed right"'],a:1,why:'Say it in words they can repeat to someone else.'}},
+
+/* ---------- patterns that interviews ask for often ---------- */
+{id:'work-emails',title:'Build a work email from a name',level:1,topic:'text',db:'company',role:['da','ba'],
+ ask:'IT needs an email for everyone. Return `name` and `email`, where Asha Rao becomes `asha.rao@example.com`: lower case, with a dot instead of the space.',
+ hint:'`REPLACE` swaps the space, `LOWER` fixes the case, and `||` joins text.',
+ sql:`SELECT name,
+       LOWER(REPLACE(name, ' ', '.')) || '@example.com' AS email
+FROM employees;`,
+ traps:[{sql:"SELECT name, REPLACE(name,' ','.')||'@example.com' FROM employees",why:'The capitals are still there. Wrap the name in `LOWER( )`.'},
+ {sql:"SELECT name, LOWER(name)||'@example.com' FROM employees",why:'There is still a space in the address. Swap it with `REPLACE(name, \' \', \'.\')`.'}],
+ why:'Text functions nest from the inside out: replace first, then lower the result, then join.',
+ so:{q:'What could go wrong when the company grows?',options:['LOWER gets slow','Two people with the same name get the same email','The dot stops working'],a:1,why:'Names are not unique. Check with `GROUP BY email HAVING COUNT(*) > 1`, and agree on a rule for repeats.'}},
+{id:'mug-sales',title:'How much do mugs bring in?',level:2,topic:'text',db:'retail',role:['da','ba'],
+ ask:'Put each product in the group `mugs` if its description contains the word MUG anywhere, or `other` if not. Return the group and its completed revenue as a whole number.',
+ hint:'`LIKE \'%MUG%\'` finds the text anywhere. Use it inside `CASE`.',
+ sql:`SELECT CASE WHEN p.description LIKE '%MUG%' THEN 'mugs' ELSE 'other' END AS product_group,
+       ROUND(SUM(i.quantity * i.unit_price)) AS revenue
+FROM order_items i
+JOIN orders o   ON o.invoice = i.invoice
+JOIN products p ON p.stock_code = i.stock_code
+WHERE o.is_cancelled = 0
+GROUP BY product_group;`,
+ traps:[{sql:"SELECT CASE WHEN p.description LIKE '%MUG' THEN 'mugs' ELSE 'other' END g,ROUND(SUM(i.quantity*i.unit_price)) FROM order_items i JOIN orders o ON o.invoice=i.invoice JOIN products p ON p.stock_code=i.stock_code WHERE o.is_cancelled=0 GROUP BY 1",why:'`%MUG` only finds names that **end** in MUG, so "COFFEE MUG PEARS DESIGN" was missed. Put `%` on both sides.'},
+ {sql:"SELECT CASE WHEN p.description LIKE '%MUG%' THEN 'mugs' ELSE 'other' END g,ROUND(SUM(i.quantity*i.unit_price)) FROM order_items i JOIN products p ON p.stock_code=i.stock_code GROUP BY 1",why:'Cancelled lines are still in there. Join `orders` and keep `is_cancelled = 0`.'}],
+ why:'When there is no category column, `CASE` with `LIKE` makes one. Read some of the matches before you trust it.',
+ so:{q:'You look at the matches and see "OFFICE MUG WARMER PINK". What do you do?',options:['Ignore it','Ask if accessories count as mugs, then write the rule down','Delete the product'],a:1,why:'A text match finds words, not meaning. Agree the rule with whoever uses the number.'}},
+{id:'headcount-total',title:'Headcount with a total row',level:2,topic:'setops',db:'company',role:['da','ba'],
+ ask:'Return `department_name` and headcount for every department, Legal included, plus one more row called `All staff` that counts **everyone** in the company.',
+ hint:'Write two queries with the same columns and put `UNION ALL` between them.',
+ sql:`SELECT d.department_name, COUNT(e.employee_id) AS headcount
+FROM departments d
+LEFT JOIN employees e ON e.department_id = d.department_id
+GROUP BY d.department_id, d.department_name
+UNION ALL
+SELECT 'All staff', COUNT(*)
+FROM employees;`,
+ traps:[{sql:"SELECT d.department_name,COUNT(e.employee_id) FROM departments d LEFT JOIN employees e ON e.department_id=d.department_id GROUP BY 1 UNION ALL SELECT 'All staff',COUNT(*) FROM employees WHERE department_id IS NOT NULL",why:'Your total is 16, but 18 people work here. Two have no department. Count the whole `employees` table.'},
+ {sql:"SELECT d.department_name,COUNT(*) FROM departments d JOIN employees e ON e.department_id=d.department_id GROUP BY 1 UNION ALL SELECT 'All staff',COUNT(*) FROM employees",why:'Legal is missing, because an inner `JOIN` drops departments with nobody in them. Use `LEFT JOIN`.'}],
+ why:'`UNION ALL` stacks results and keeps every row. Plain `UNION` also removes repeats, which costs time and can hide rows.',
+ so:{q:'The departments add up to 16 and the total says 18. How do you hand this over?',options:['Change the total to 16','Add a row or a note for the two people with no department','Say nothing unless asked'],a:1,why:'Readers add up columns. Explain the gap before they find it.'}},
+{id:'lost-customers',title:'Bought in 2010, gone in 2011',level:2,topic:'setops',db:'retail',role:['da','ba'],
+ ask:'Return the `customer_id` of each known customer with a completed order in 2010 and **no** completed order in 2011.',
+ hint:'`EXCEPT` keeps rows from the first query that are not in the second.',
+ sql:`SELECT customer_id
+FROM orders
+WHERE is_cancelled = 0 AND customer_id IS NOT NULL
+  AND order_date >= '2010-01-01' AND order_date < '2011-01-01'
+EXCEPT
+SELECT customer_id
+FROM orders
+WHERE is_cancelled = 0
+  AND order_date >= '2011-01-01' AND order_date < '2012-01-01';`,
+ traps:[{sql:"SELECT customer_id FROM orders WHERE is_cancelled=0 AND customer_id IS NOT NULL AND order_date>='2011-01-01' EXCEPT SELECT customer_id FROM orders WHERE is_cancelled=0 AND order_date>='2010-01-01' AND order_date<'2011-01-01'",why:'The two halves are the wrong way round. You found people who bought in 2011 and not in 2010.'},
+ {sql:"SELECT DISTINCT customer_id FROM orders WHERE is_cancelled=0 AND customer_id IS NOT NULL AND order_date>='2010-01-01' AND order_date<'2011-01-01'",why:'These are all the 2010 customers. Take away those who also bought in 2011.'}],
+ why:'`EXCEPT` compares whole rows and removes repeats. `NOT EXISTS` does the same job when you need more columns.',
+ so:{q:'84 of the 215 customers from 2010 did not come back. What do you look at next?',options:['How much those 84 spent in 2010','Their customer IDs in order','The number of products on sale'],a:0,why:'Losing 84 tiny buyers and losing 84 big ones are different problems. Size it first.'}},
+{id:'quiet-months',title:'Show the months with no sales',level:2,topic:'nulls',db:'retail',role:['da','ba'],
+ ask:'Return every month of 2010 (`YYYY-MM`) with completed revenue from the **Netherlands** as a whole number, in month order. Months with no sales must show `0`.',
+ hint:'Get all 12 months from `orders` first. `LEFT JOIN` the Dutch revenue to them and turn NULL into 0 with `COALESCE`.',
+ sql:`WITH months AS (
+  SELECT DISTINCT strftime('%Y-%m', order_date) AS month
+  FROM orders
+  WHERE order_date >= '2010-01-01' AND order_date < '2011-01-01'
+),
+dutch AS (
+  SELECT strftime('%Y-%m', o.order_date) AS month,
+         SUM(i.quantity * i.unit_price) AS revenue
+  FROM orders o
+  JOIN order_items i ON i.invoice = o.invoice
+  JOIN customers c   ON c.customer_id = o.customer_id
+  WHERE o.is_cancelled = 0 AND c.country = 'Netherlands'
+  GROUP BY 1
+)
+SELECT m.month, COALESCE(ROUND(d.revenue), 0) AS revenue
+FROM months m
+LEFT JOIN dutch d ON d.month = m.month
+ORDER BY m.month;`,ordered:true,
+ traps:[{sql:"SELECT strftime('%Y-%m',o.order_date) m,ROUND(SUM(i.quantity*i.unit_price)) FROM orders o JOIN order_items i ON i.invoice=o.invoice JOIN customers c ON c.customer_id=o.customer_id WHERE o.is_cancelled=0 AND c.country='Netherlands' AND o.order_date>='2010-01-01' AND o.order_date<'2011-01-01' GROUP BY 1 ORDER BY 1",why:'The quiet months are missing. `GROUP BY` can only show months that have rows. Start from a list of all 12 months.'},
+ {sql:"WITH m AS (SELECT DISTINCT strftime('%Y-%m',order_date) m FROM orders WHERE order_date>='2010-01-01' AND order_date<'2011-01-01'),d AS (SELECT strftime('%Y-%m',o.order_date) m,SUM(i.quantity*i.unit_price) r FROM orders o JOIN order_items i ON i.invoice=o.invoice JOIN customers c ON c.customer_id=o.customer_id WHERE o.is_cancelled=0 AND c.country='Netherlands' GROUP BY 1) SELECT m.m,ROUND(r) FROM m LEFT JOIN d ON d.m=m.m ORDER BY 1",why:'The quiet months show NULL. Wrap the revenue in `COALESCE(..., 0)`.'}],
+ why:'A chart built without the empty months joins the dots across them and hides the gap.',
+ so:{q:'You need the average monthly revenue for 2010. What do the zeros change?',options:['Nothing, AVG ignores zeros','The average gets lower, because AVG skips NULL but counts 0','The query fails'],a:1,why:'Without the zeros you get the average of the months that had sales, which sounds much better than the year was.'}},
+{id:'visitor-pivot',title:'New and returning visitors side by side',level:2,topic:'case',db:'web',role:['da','ba'],
+ ask:'Return one row per `month` with two counts: sessions by `New_Visitor` and sessions by `Returning_Visitor`, in that order.',
+ hint:'`SUM(CASE WHEN ... THEN 1 ELSE 0 END)`, once for each column.',
+ sql:`SELECT month,
+       SUM(CASE WHEN visitor_type = 'New_Visitor' THEN 1 ELSE 0 END) AS new_visitors,
+       SUM(CASE WHEN visitor_type = 'Returning_Visitor' THEN 1 ELSE 0 END) AS returning_visitors
+FROM sessions
+GROUP BY month;`,
+ traps:[{sql:"SELECT month,COUNT(CASE WHEN visitor_type='New_Visitor' THEN 1 ELSE 0 END),COUNT(CASE WHEN visitor_type='Returning_Visitor' THEN 1 ELSE 0 END) FROM sessions GROUP BY 1",why:'Both columns show all sessions. `COUNT` counts every value that is not NULL, and 0 is a value. Use `SUM`, or leave out `ELSE 0`.'},
+ {sql:"SELECT month,visitor_type,COUNT(*) FROM sessions GROUP BY 1,2",why:'The counts are right but stacked in rows. The question wants one row per month, with a column for each type.'}],
+ why:'This is a pivot. It works in every type of SQL, and each new column is one more line.',
+ so:{q:'The two columns do not add up to all sessions in some months. Why?',options:['The query is wrong','Some sessions have the type "Other"','SUM rounds down'],a:1,why:'There are 85 sessions marked `Other`. Add a third column or a note, so the total can be checked.'}},
+{id:'order-gap',title:'Days between orders',level:2,topic:'windows',db:'retail',role:['da'],
+ ask:'On average, how many days pass between a known customer\'s completed order and their **next** one? Compare dates without the time. One number, 1 decimal.',
+ hint:'`LEAD(order_date)` looks at the next row of the same customer. `julianday(date(x))` turns a date into a number of days.',
+ sql:`WITH pairs AS (
+  SELECT date(order_date) AS day,
+         date(LEAD(order_date) OVER (PARTITION BY customer_id
+                                     ORDER BY order_date)) AS next_day
+  FROM orders
+  WHERE is_cancelled = 0 AND customer_id IS NOT NULL
+)
+SELECT ROUND(AVG(julianday(next_day) - julianday(day)), 1) AS avg_days
+FROM pairs;`,
+ traps:[{sql:'WITH p AS (SELECT julianday(date(order_date)) d,julianday(date(LEAD(order_date) OVER (PARTITION BY customer_id ORDER BY order_date))) n FROM orders WHERE is_cancelled=0) SELECT ROUND(AVG(n-d),1) FROM p',why:'All guest orders share a NULL ID, so they were treated as one very busy customer. Add `customer_id IS NOT NULL`.'},
+ {sql:'WITH p AS (SELECT julianday(date(order_date)) d,julianday(date(LEAD(order_date) OVER (PARTITION BY customer_id ORDER BY order_date))) n FROM orders WHERE customer_id IS NOT NULL) SELECT ROUND(AVG(n-d),1) FROM p',why:'Cancellations were counted as orders. Filter `is_cancelled = 0` first.'},
+ {sql:'WITH p AS (SELECT julianday(date(order_date)) d,julianday(date(LEAD(order_date) OVER (ORDER BY order_date))) n FROM orders WHERE is_cancelled=0 AND customer_id IS NOT NULL) SELECT ROUND(AVG(n-d),1) FROM p',why:'You compared each order with the next order in the shop, whoever placed it. Add `PARTITION BY customer_id`.'}],
+ why:'`LEAD` looks forward and `LAG` looks back. The last order of each customer has no next one, so it gives NULL and `AVG` skips it.',
+ so:{q:'The average is 58.5 days, and the longest gap is 628. When should a "we miss you" email go out?',options:['Exactly at day 58.5','Look at the median and the spread before choosing a day','After 628 days'],a:1,why:'A few very long gaps pull the average up. The spread shows when silence becomes unusual.'}},
+{id:'moving-average',title:'Seven-day moving average',level:2,topic:'windows',db:'retail',role:['da'],
+ ask:'For each day of November 2011 that had completed orders, return the day (`YYYY-MM-DD`), its revenue, and the average revenue of that day and up to **6 trading days before it** in the same month. Whole numbers, in day order.',
+ hint:'Total each day first. Then use `AVG(...) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)`.',
+ sql:`WITH daily AS (
+  SELECT date(o.order_date) AS day,
+         SUM(i.quantity * i.unit_price) AS revenue
+  FROM orders o
+  JOIN order_items i ON i.invoice = o.invoice
+  WHERE o.is_cancelled = 0
+    AND o.order_date >= '2011-11-01' AND o.order_date < '2011-12-01'
+  GROUP BY day
+)
+SELECT day, ROUND(revenue) AS revenue,
+       ROUND(AVG(revenue) OVER (ORDER BY day
+                                ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)) AS avg_7
+FROM daily
+ORDER BY day;`,ordered:true,
+ traps:[{sql:"WITH d AS (SELECT date(o.order_date) d,SUM(i.quantity*i.unit_price) r FROM orders o JOIN order_items i ON i.invoice=o.invoice WHERE is_cancelled=0 AND order_date>='2011-11-01' AND order_date<'2011-12-01' GROUP BY 1) SELECT d,ROUND(r),ROUND(AVG(r) OVER (ORDER BY d)) FROM d ORDER BY d",why:'With only `ORDER BY`, the window starts on the 1st and keeps growing. Limit it with `ROWS BETWEEN 6 PRECEDING AND CURRENT ROW`.'},
+ {sql:"WITH d AS (SELECT date(o.order_date) d,SUM(i.quantity*i.unit_price) r FROM orders o JOIN order_items i ON i.invoice=o.invoice WHERE is_cancelled=0 AND order_date>='2011-11-01' AND order_date<'2011-12-01' GROUP BY 1) SELECT d,ROUND(r),ROUND(AVG(r) OVER (ORDER BY d ROWS BETWEEN 7 PRECEDING AND CURRENT ROW)) FROM d ORDER BY d",why:'That window holds 8 days: 7 before and today. For 7 in all, use `6 PRECEDING`.'}],
+ why:'`ROWS` counts rows, not calendar days. This shop has no completed orders on some days, so 7 rows can cover more than a week.',
+ so:{q:'Why show the moving average beside the daily figure?',options:['It is more exact','It smooths out busy and quiet days, so the direction is easier to see','It predicts next week'],a:1,why:'It looks back only. It shows the trend up to today and forecasts nothing.'}},
+{id:'median-order',title:'Median order value',level:3,topic:'windows',db:'retail',role:['da'],
+ ask:'Return the **median** value of a completed order, to 2 decimals. If the number of orders is even, take the average of the two in the middle.',
+ hint:'Total each order, number the totals from low to high, and count them all. Then keep the middle one or two.',
+ sql:`WITH totals AS (
+  SELECT o.invoice, SUM(i.quantity * i.unit_price) AS total
+  FROM orders o
+  JOIN order_items i ON i.invoice = o.invoice
+  WHERE o.is_cancelled = 0
+  GROUP BY o.invoice
+),
+numbered AS (
+  SELECT total,
+         ROW_NUMBER() OVER (ORDER BY total) AS rn,
+         COUNT(*) OVER () AS n
+  FROM totals
+)
+SELECT ROUND(AVG(total), 2) AS median_value
+FROM numbered
+WHERE rn IN ((n + 1) / 2, (n + 2) / 2);`,
+ traps:[{sql:'SELECT ROUND(AVG(t),2) FROM (SELECT SUM(quantity*unit_price) t FROM order_items i JOIN orders o ON o.invoice=i.invoice WHERE is_cancelled=0 GROUP BY o.invoice)',why:'That is the average, which a few big orders pull up. The median is the value in the middle of the sorted list.'},
+ {sql:'WITH n AS (SELECT quantity*unit_price t,ROW_NUMBER() OVER (ORDER BY quantity*unit_price) r,COUNT(*) OVER () c FROM order_items i JOIN orders o ON o.invoice=i.invoice WHERE is_cancelled=0) SELECT ROUND(AVG(t),2) FROM n WHERE r IN ((c+1)/2,(c+2)/2)',why:'That is the median item **line**. Add up each order first, then find the middle.'}],
+ why:'`(n + 1) / 2` and `(n + 2) / 2` are the same row when `n` is odd, and the two middle rows when it is even. PostgreSQL can do this with `PERCENTILE_CONT(0.5)`.',
+ so:{q:'The median is about 304 and the average about 447. What does that tell you?',options:['One of them is wrong','Most orders are smaller than the average, and a few are very large','Prices went up'],a:1,why:'When the average sits well above the median, a few large values are pulling it up.'}},
+{id:'buying-streak',title:'Six months in a row',level:3,topic:'windows',db:'retail',role:['da'],
+ ask:'Find known customers with completed orders in at least **6 months in a row**. Return `customer_id` and the length of their longest run of months.',
+ hint:'Give each month a running number, such as year × 12 + month. Subtract `ROW_NUMBER()`: months in a row give the same result.',
+ sql:`WITH months AS (
+  SELECT DISTINCT customer_id,
+         strftime('%Y', order_date) * 12 + strftime('%m', order_date) AS m
+  FROM orders
+  WHERE is_cancelled = 0 AND customer_id IS NOT NULL
+),
+runs AS (
+  SELECT customer_id,
+         m - ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY m) AS run
+  FROM months
+),
+lengths AS (
+  SELECT customer_id, run, COUNT(*) AS months_in_row
+  FROM runs
+  GROUP BY customer_id, run
+)
+SELECT customer_id, MAX(months_in_row) AS longest_run
+FROM lengths
+GROUP BY customer_id
+HAVING MAX(months_in_row) >= 6;`,
+ traps:[{sql:"SELECT customer_id,COUNT(DISTINCT strftime('%Y-%m',order_date)) FROM orders WHERE is_cancelled=0 AND customer_id IS NOT NULL GROUP BY 1 HAVING COUNT(DISTINCT strftime('%Y-%m',order_date))>=6",why:'You counted all months with an order, with gaps between them. The question wants months **in a row**.'},
+ {sql:"WITH m AS (SELECT DISTINCT customer_id c,strftime('%Y',order_date)*12+strftime('%m',order_date) m FROM orders WHERE customer_id IS NOT NULL),r AS (SELECT c,m-ROW_NUMBER() OVER (PARTITION BY c ORDER BY m) g FROM m),l AS (SELECT c,g,COUNT(*) n FROM r GROUP BY 1,2) SELECT c,MAX(n) FROM l GROUP BY 1 HAVING MAX(n)>=6",why:'Months with only a cancellation were counted too. Filter `is_cancelled = 0` first.'}],
+ why:'This is "gaps and islands". The number goes up by 1 and so does the row number, so their difference stays the same until a month is skipped.',
+ so:{q:'One customer bought 25 months in a row. What should the account team do first?',options:['Nothing, they are happy','Find out what they buy and what losing them would cost','Raise their prices'],a:1,why:'A regular buyer is easy to take for granted. Know the value at risk before anything changes.'}},
+{id:'whole-team',title:'Everyone under one manager',level:3,topic:'selfjoin',db:'company',role:['da'],
+ ask:'Return the `name` of everyone who reports to **Meera Iyer**, directly or through someone else, and their `level`: 1 for direct reports, 2 for the people below them, and so on.',
+ hint:'Use `WITH RECURSIVE`. Start with her direct reports, then keep joining `employees` to the rows found so far.',
+ sql:`WITH RECURSIVE team AS (
+  SELECT e.employee_id, e.name, 1 AS level
+  FROM employees e
+  JOIN employees m ON m.employee_id = e.manager_id
+  WHERE m.name = 'Meera Iyer'
+  UNION ALL
+  SELECT e.employee_id, e.name, t.level + 1
+  FROM employees e
+  JOIN team t ON e.manager_id = t.employee_id
+)
+SELECT name, level
+FROM team;`,
+ traps:[{sql:"SELECT e.name,1 FROM employees e JOIN employees m ON m.employee_id=e.manager_id WHERE m.name='Meera Iyer'",why:'These are only her direct reports. Kavya Nair has a team too. A recursive CTE follows the chain down.'},
+ {sql:"WITH RECURSIVE t AS (SELECT employee_id,name,0 l FROM employees WHERE name='Meera Iyer' UNION ALL SELECT e.employee_id,e.name,l+1 FROM employees e JOIN t ON e.manager_id=t.employee_id) SELECT name,l FROM t",why:'Meera Iyer is in her own team at level 0. Start from her direct reports, or filter level 0 out at the end.'}],
+ why:'The first part finds level 1. The second part runs again on the newest rows until it finds nobody new.',
+ so:{q:'What happens if someone is entered as their own manager by mistake?',options:['They are left out','The query can loop until it is stopped','They become the CEO'],a:1,why:'The chain never ends. Add a limit such as `WHERE t.level < 20`, and check the data for loops.'}}
 ];

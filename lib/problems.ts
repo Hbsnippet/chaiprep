@@ -29,6 +29,16 @@ export const PROBLEMS: Problem[] = [
   ),
 ];
 
+/** Companies that DataLemur names, the ones with most problems first. "FAANG" is its label for several big ones at once. */
+export type Company = { id: string; name: string; problems: Problem[] };
+export const COMPANIES: Company[] = [...new Set(PROBLEMS.flatMap((p) => p.company ?? []))]
+  .map((name) => ({
+    id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+    name,
+    problems: PROBLEMS.filter((p) => p.company === name).sort((a, b) => a.level - b.level),
+  }))
+  .sort((a, b) => b.problems.length - a.problems.length || a.name.localeCompare(b.name));
+
 /** Our own questions from easy to hard, for "Next question" links. */
 export type QuestionLink = { id: string; title: string };
 export const QUESTION_ORDER: QuestionLink[] = [...QUESTIONS]

@@ -198,12 +198,12 @@ export async function check(q: Exercise, sql: string, tell?: Tell): Promise<Verd
   const res = await run(q.db, sql, tell);
   const ref = await run(q.db, q.sql);
   if (res.cols.length === ref.cols.length && same(res.rows, ref.rows, q.ordered)) return { ok: true, res };
-  for (const t of q.traps) {
+  for (const [slip, t] of q.traps.entries()) {
     if (t.when && !new RegExp(t.when, 'i').test(sql)) continue;
     try {
       const r = await run(q.db, t.sql);
       if (r.cols.length === res.cols.length && same(res.rows, r.rows, q.ordered))
-        return { ok: false, res, ref, why: t.why, trap: true };
+        return { ok: false, res, ref, why: t.why, trap: true, slip };
     } catch {
       // a trap that cannot run is only a missed hint
     }

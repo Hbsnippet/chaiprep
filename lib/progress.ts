@@ -20,8 +20,10 @@ export type Progress = {
   /** ticked problems on other sites */
   ext: Record<string, Flag>;
   star: Record<string, Flag>;
-  /** solved lesson exercises */
+  /** solved lesson exercises and fixed queries */
   ex: Record<string, number>;
+  /** common mistakes made, as "problem:number of the trap", and how often */
+  slips: Record<string, At & { n: number }>;
   /** when the person last cleared everything */
   reset: number;
 };
@@ -33,7 +35,7 @@ export type SaveStatus = 'guest' | 'connecting' | 'account' | 'failed';
 const KEY = 'sqlprep:v1';
 const DRAFTS = 'sqlprep:drafts';
 
-const PARTS: Part[] = ['solved', 'so', 'seen', 'lessons', 'said', 'tries', 'ext', 'star', 'ex'];
+const PARTS: Part[] = ['solved', 'so', 'seen', 'lessons', 'said', 'tries', 'ext', 'star', 'ex', 'slips'];
 const empty = (): Progress => ({
   solved: {},
   so: {},
@@ -44,6 +46,7 @@ const empty = (): Progress => ({
   ext: {},
   star: {},
   ex: {},
+  slips: {},
   reset: 0,
 });
 

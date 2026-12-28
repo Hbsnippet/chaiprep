@@ -21,7 +21,7 @@ type Props = {
   tables: TableInfo[];
   /** Name of the saved draft. Keep existing names: people have drafts under them. */
   draftKey: string;
-  /** problem: counts as solved. lesson: a "Your turn" exercise. mock: no hints and no reasons until the round ends. */
+  /** problem: counts as solved. lesson: a "Your turn" exercise or a query to fix. mock: no hints and no reasons until the round ends. */
   mode: 'problem' | 'lesson' | 'mock';
   starter?: string;
   /** Check the starter query as soon as the page opens, without saving anything. */
@@ -118,17 +118,22 @@ export function Workspace({
       const verdict = await check(q, sql.trim(), tell);
       setResult(verdict.res);
       onCheck?.(verdict.ok);
-      if (!quiet) save(verdict.ok);
+      if (!quiet) save(verdict);
       say(<VerdictMessage verdict={verdict} exercise={q} mode={mode} followUp={followUp} order={order} />);
     });
 
-  function save(right: boolean) {
+  function save(verdict: Verdict) {
+    const right = verdict.ok;
     if (mode === 'lesson') {
       if (right) mark('ex', draftKey, Date.now());
       return;
     }
     const s = getProgress();
     mark('tries', q.id, (s.tries[q.id] || 0) + 1);
+    if (mode === 'problem' && !verdict.ok && verdict.slip !== undefined) {
+      const slip = `${q.id}:${verdict.slip}`;
+      mark('slips', slip, { at: Date.now(), n: (s.slips[slip]?.n || 0) + 1 });
+    }
     if (right && !s.solved[q.id]) mark('solved', q.id, { at: Date.now(), help: s.seen[q.id] ? 1 : 0 });
   }
 
@@ -222,7 +227,7 @@ function VerdictMessage({ verdict, exercise, mode, followUp, order }: VerdictPro
       <Message kind="good" title="Correct">
         {mode === 'mock' && <p>Your result matches. Go to the next question.</p>}
         {mode === 'lesson' && <p>Your result matches.</p>}
-        {mode === 'problem' && exercise.why && (
+        {mode !== 'mock' && exercise.why && (
           <p>
             <Md>{exercise.why}</Md>
           </p>

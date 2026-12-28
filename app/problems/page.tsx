@@ -1,6 +1,9 @@
+import { Building2, Wrench } from 'lucide-react';
+import Link from 'next/link';
 import { Container, PageHeader } from '@/components/layout';
 import { ProblemBrowser } from '@/components/problem-browser';
 import { ProblemTotals } from '@/components/problem-table';
+import { Button } from '@/components/ui/button';
 import { SITES } from '@/content/other-sites';
 import { PROBLEMS } from '@/lib/problems';
 import { pageMeta } from '@/lib/seo';
@@ -21,6 +24,20 @@ export default function ProblemsPage() {
         lead="Solve ours here. The rest open on their own site, then you tick them off. Tap a star to save one for later."
       >
         <ProblemTotals problems={counted} />
+        <div className="mt-6 flex flex-wrap gap-2">
+          <Button asChild variant="outline">
+            <Link href={paths.companies}>
+              <Building2 />
+              Questions by company
+            </Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href={paths.fixes}>
+              <Wrench />
+              Fix the query
+            </Link>
+          </Button>
+        </div>
       </PageHeader>
       <Container className="py-8">
         <ProblemBrowser problems={PROBLEMS} />

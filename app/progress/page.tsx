@@ -1,6 +1,6 @@
 import { Account } from '@/components/account';
 import { Container, PageHeader } from '@/components/layout';
-import { NextStep, ProgressFigures, TopicBars } from '@/components/progress-view';
+import { Mistakes, NextStep, ProgressFigures, TopicBars } from '@/components/progress-view';
 import { INTERVIEW } from '@/content/interview';
 import { QUESTIONS } from '@/content/questions';
 import { TOPICS } from '@/content/topics';
@@ -33,6 +33,7 @@ export default function ProgressPage() {
           questionCount={QUESTIONS.length}
           spokenCount={INTERVIEW.length}
         />
+        <Mistakes problems={QUESTIONS.map(({ id, title, traps }) => ({ id, title, traps: traps.map((t) => t.why) }))} />
         <div className="grid items-start gap-12 lg:grid-cols-2">
           <section>
             <h2 className="mb-4 text-xl">SQL problems by topic</h2>

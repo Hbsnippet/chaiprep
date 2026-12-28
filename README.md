@@ -48,7 +48,7 @@ Two things are in visitors' browsers and links already, so keep them: the storag
 
 Email links also work: add `email` to `NEXT_PUBLIC_LOGIN_METHODS`. Supabase's built-in email only delivers to your own team, so connect an email service (custom SMTP) first.
 
-`npm test` checks that progress is not lost while it is being saved to the account.
+`npm test` checks that progress is not lost while it is being saved to the account. It also runs every answer, common mistake and broken query on the real data, so run it after changing `content/questions.ts` or `content/fixes.ts`.
 
 ## Search engines
 
