@@ -9,7 +9,7 @@ Sqlprep is a practice tool, so it should look like one: problems first, plain ty
 
 ## Rules
 
-- **Problems come first.** The home page says what the site is, then shows the problem table. No slogans before that.
+- **Learn, then solve.** The home page says what the site is, then shows the five course stages, then the problem table.
 - **Mostly monochrome.** The main button is black in light mode and white in dark mode. One filled button per group.
 - **One accent, slate blue.** `#45628c` in light, `#a3b8d9` in dark. It is for links, ticks, SQL keywords and dots.
 - **The problem grid is soft green.** `--g2` for done, `--g1` for not done yet. The small bar chart icon is green too. Topic dots on the progress page stay slate blue and grey.
@@ -20,7 +20,7 @@ Sqlprep is a practice tool, so it should look like one: problems first, plain ty
 - **Say what an icon means.** The tick means done and the star means saved for later. The table has headings for both, and a short legend shows them on phones.
 - **Both themes always.** Use the variables at the top of `style.css`, never a fixed colour. Text needs a contrast of 4.5 to 1 or more.
 - **Dots are for one picture per page.** Use the crocodile, the hourglass, small plan icons or the progress grid, in the four blues `--d1` to `--d4`.
-- **Dot pictures may move, slowly.** The hourglass runs sand and turns over; the crocodile bites when tapped. Dots stay on their grid, one moving picture per page, and it stands still for people who ask for less motion.
+- **Dot pictures may move, slowly.** The hourglass runs sand and turns over, and in a mock round it runs out with the real time. The crocodile bites now and then, and walks in to eat a table when an answer is right (never during a mock round). Dots stay on their grid, and it stands still for people who ask for less motion.
 
 ## Type and size
 

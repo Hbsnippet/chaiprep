@@ -19,10 +19,15 @@ const ICON = {
   file: ['....k.....', '...kkk....', '..kkkkk...', '....k.....', '....k.....', '....k.....', '..........', 'k.......k.', 'kkkkkkkkk.'],
   time: ['kkkkkkkkk', '.k.....k.', '..kkkkk..', '...kkk...', '....k....', '...k.k...', '..k.k.k..', '.k.kkk.k.', 'kkkkkkkkk']
 };
+/* moving dot pictures: all stand still when the device asks for less motion, and redraw when the theme changes */
+const calm = matchMedia('(prefers-reduced-motion: reduce)'), paints = new Map();
+const repaint = () => paints.forEach((f, cv) => cv.isConnected ? f() : paints.delete(cv));
+const onScreen = cv => { const r = cv.getBoundingClientRect(); return cv.isConnected && !document.hidden && r.bottom > 0 && r.top < innerHeight; };
 /* the picture on the home page: a dot field with the crocodile standing on the same grid, in the theme's blues */
 function scene(cv) {
   const cols = 106, rows = 47, x0 = 1, y0 = 3, meal = [97, 17];
-  const draw = shut => {
+  let shut = false, gap = 0; // gap: how far the food still has to slide in
+  const draw = () => {
     const W = cv.clientWidth; if (!W) return;
     const cell = W / cols, d = Math.min(devicePixelRatio || 1, 2), css = getComputedStyle(cv), C = n => css.getPropertyValue('--d' + n), m = shut ? ART.crocShut : ART.croc;
     cv.width = W * d; cv.height = rows * cell * d; cv.style.height = rows * cell + 'px';
@@ -30,18 +35,53 @@ function scene(cv) {
     const ink = { k: C(3), w: C(2) }, field = C(1), food = C(4);
     const dot = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc((x + .5) * cell, (y + .5) * cell, r * cell, 0, 7); g.fill(); };
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-      const c = (m[y - y0] || '')[x - x0], e = Math.hypot(x - x0 - meal[0], y - y0 - meal[1]);
+      const c = (m[y - y0] || '')[x - x0], e = Math.hypot(x - x0 - meal[0] - gap, y - y0 - meal[1]);
       if (c && c !== '.') dot(x, y, .43, ink[c] || ink.k);
       else if (!shut && e < 2.2) { if (e < 1.5) dot(x, y, .46, food); }
       else dot(x, y, .1 + .32 * Math.min(1, y / 34), field);
     }
   };
+  let busy = false;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const bite = async () => {
+    if (busy) return; busy = true;
+    const show = async (s, g, ms) => { shut = s; gap = g; if (cv.isConnected) { draw(); await wait(ms); } };
+    await show(true, 0, 420);
+    if (!calm.matches) { await show(false, 9, 500); for (let g = 8; g > 0; g--) await show(false, g, 55); }
+    await show(false, 0, 0); busy = false;
+  };
+  const idle = async () => { await wait(2500); while (cv.isConnected) { if (!calm.matches && onScreen(cv)) await bite(); await wait(5000 + Math.random() * 3000); } };
   draw(); const ro = new ResizeObserver(() => cv.isConnected ? draw() : ro.disconnect()); ro.observe(cv);
-  repaint = () => cv.isConnected && draw();
-  cv.onclick = () => { draw(true); setTimeout(() => cv.isConnected && draw(), 420); };
+  paints.set(cv, draw); cv.onclick = bite; idle();
 }
+/* a right answer: the crocodile walks in and eats the table, one column a bite */
+function feast(cv) {
+  const cols = 160, rows = 42, C0 = 105, STEP = 13, BITES = 4, WALK = 900, BITE = 440, END = WALK + BITES * BITE;
+  let t0 = 0, last = '';
+  const draw = t => {
+    const W = cv.clientWidth; if (!W) return;
+    const n = Math.floor((t - WALK) / BITE), part = ((t - WALK) % BITE) / BITE, over = t >= END;
+    const eaten = over ? BITES : t < WALK ? 0 : n + (part > .5 ? 1 : 0), shut = over || (t >= WALK && part > .5);
+    const x0 = t < WALK ? Math.round(-88 + 102 * t / WALK) : 14 + STEP * (over ? BITES - 1 : Math.min(BITES - 1, n) - (n && part < .3 ? 1 - Math.round(part / .3 * 4) / 4 : 0) | 0);
+    const y0 = 1 + (t < WALK && Math.floor(t / 110) % 2 ? -1 : 0), key = [x0, y0, shut, eaten].join();
+    if (key === last) return; last = key;
+    const cell = W / cols, d = Math.min(devicePixelRatio || 1, 2), css = getComputedStyle(cv), C = i => css.getPropertyValue('--d' + i), ink = { k: C(3), w: C(2) }, m = shut ? ART.crocShut : ART.croc;
+    cv.width = Math.round(W * d); cv.height = Math.round(rows * cell * d); const g = cv.getContext('2d'); g.scale(d * cell, d * cell);
+    const dot = (x, y, c) => { g.fillStyle = c; g.beginPath(); g.arc(x + .5, y + .5, .43, 0, 7); g.fill(); };
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const c = (m[y - y0] || '')[x - x0]; if (c && c !== '.') { dot(x, y, ink[c] || ink.k); continue; }
+      const u = x - C0, v = y - 5; if (u < STEP * eaten || u >= STEP * BITES || u % STEP > 10 || v < 0 || v > 28 || v % 6 > 3) continue;
+      dot(x, y, v < 6 ? C(4) : (x + y) % 2 ? C(2) : C(1));
+    }
+  };
+  const loop = now => { t0 = t0 || now; if (!cv.isConnected) return; const t = Math.min(END, now - t0); draw(t); if (t < END) requestAnimationFrame(loop); };
+  const end = () => { last = ''; draw(END); };
+  paints.set(cv, () => { if (calm.matches || (t0 && performance.now() - t0 >= END)) end(); else last = ''; });
+  calm.matches ? end() : requestAnimationFrame(loop);
+}
+const FEAST = '<canvas class="feast" role="img" aria-label="The crocodile eats the table"></canvas>';
 /* the hourglass on the mock page: sand runs dot by dot on the same grid, then the glass turns over. Tap to turn it early */
-function hourglass(cv) {
+function hourglass(cv, level) { // level: how much has run, 0 to 1, for a real countdown
   const G = ART.glass, H = G.length, W = Math.max(...G.map(r => r.length)), R = 66, cx = 18.5, RUN = 16000, TURN = 1300, NECK = 27;
   const frame = [], room = [];
   G.forEach((r, y) => {
@@ -57,13 +97,13 @@ function hourglass(cv) {
   const top = upper.sort(by(c => -c[1] - off(c) * .001)).slice(0, n).sort(by(c => c[1] + off(c) * .3)); // the middle sinks first
   const low = lower.sort(by(c => H - c[1] + off(c) * .75)).slice(0, n); // a cone, built from the bottom
   const flat = a => [...a].sort((p, q) => p[1] - q[1] || p[0] - q[0]), from = flat(low.map(c => [W + 1 - c[0], H - 1 - c[1]])), to = flat(top);
-  const still = matchMedia('(prefers-reduced-motion: reduce)'); let time = RUN * .3, was = 0, rate = 1, seen = true, prev = '';
+  let time = RUN * .3, was = 0, rate = 1, seen = true, prev = '';
   const draw = now => {
     const w = cv.clientWidth; if (!w) return;
     time += Math.min(now - was, 100) * rate; was = now;
     if (time >= RUN) rate = 1; if (time >= RUN + TURN) time = 0;
-    const t = still.matches ? RUN * .5 : time;
-    const u = Math.max(0, (t - RUN) / TURN), k = Math.min(n, Math.floor(t / RUN * n)), step = Math.floor(t / 33), key = u || step + '/' + w + isDark();
+    const t = level ? Math.min(RUN - 1, level() * RUN) : calm.matches ? RUN * .5 : time;
+    const u = Math.max(0, (t - RUN) / TURN), k = Math.min(n, Math.floor(t / RUN * n)), step = calm.matches ? 0 : Math.floor((level ? now % 1e6 : t) / (level ? 60 : 33)), key = u || step + '/' + k + '/' + w;
     if (key === prev) return; prev = key;
     const d = Math.min(devicePixelRatio || 1, 2), cell = w / R, css = getComputedStyle(cv), C = i => css.getPropertyValue('--d' + i), ink = { p: C(1), k: C(3) }, sand = C(4), g = cv.getContext('2d');
     if (cv.width !== Math.round(w * d)) { cv.width = cv.height = Math.round(w * d); }
@@ -82,15 +122,13 @@ function hourglass(cv) {
     [[a, 1 - a / Math.PI], [a - Math.PI, a / Math.PI]].forEach(([r, o]) => { g.save(); g.rotate(r); g.globalAlpha = o; frame.forEach(([x, y, c]) => dot(x, y, ink[c])); g.restore(); });
     g.save(); g.rotate(a - Math.PI); from.forEach((c, i) => dot(c[0] + (to[i][0] - c[0]) * fall, c[1] + (to[i][1] - c[1]) * fall, sand)); g.restore();
   };
-  const loop = now => { if (!cv.isConnected) return io.disconnect(); if (seen) draw(now); if (!still.matches) requestAnimationFrame(loop); };
+  const loop = now => { if (!cv.isConnected) return io.disconnect(); if (seen) draw(now); calm.matches ? level && setTimeout(() => loop(performance.now()), 1000) : requestAnimationFrame(loop); };
   const io = new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; }); io.observe(cv);
   const again = () => { prev = ''; draw(performance.now()); }, ro = new ResizeObserver(() => cv.isConnected ? again() : ro.disconnect()); ro.observe(cv);
-  still.onchange = () => requestAnimationFrame(loop);
-  repaint = () => cv.isConnected && again();
-  cv.onclick = () => { if (time < RUN) rate = 14; };
+  paints.set(cv, again);
+  if (!level) cv.onclick = () => { if (time < RUN) rate = 14; };
   requestAnimationFrame(loop);
 }
-let repaint = () => { };
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 
 /* ---------- editor ---------- */
@@ -192,10 +230,10 @@ function workspace(el, q, o = {}) {
         const r = await Engine.check(q, sql, tell); clearTimeout(wait); out.innerHTML = grid(r.res);
         if (!quiet && !o.ex) Store.mark('tries', q.id, (S().tries[q.id] || 0) + 1);
         o.onCheck && o.onCheck(r.ok);
-        if (r.ok && o.ex) { Store.mark('ex', key, Date.now()); say('good', '<p><b>Correct.</b> Your result matches.</p>'); }
+        if (r.ok && o.ex) { Store.mark('ex', key, Date.now()); say('good', '<p><b>Correct.</b> Your result matches.</p>' + FEAST); feast($('.feast', note)); }
         else if (r.ok) {
           if (!quiet && !S().solved[q.id]) Store.mark('solved', q.id, { at: Date.now(), help: S().seen[q.id] ? 1 : 0 });
-          say('good', o.mock ? '<p><b>Correct.</b></p>' : `<p><b>Correct.</b> ${md(q.why)}</p>${follow(q)}`);
+          say('good', o.mock ? '<p><b>Correct.</b></p>' : `${FEAST}<p><b>Correct.</b> ${md(q.why)}</p>${follow(q)}`); if (!o.mock) feast($('.feast', note));
         } else say('bad', o.mock ? '<p><b>Not yet.</b> You will see why at the end of the round.</p>' : `<p><b>${r.trap ? 'You hit a classic trap.' : 'Not yet.'}</b> ${r.trap ? md(r.why) : esc(r.why)}</p>`);
       }
     } catch (e) { clearTimeout(wait); out.innerHTML = ''; say('bad', `<p>${esc(friendly(e))}</p>`); }
@@ -284,14 +322,16 @@ function quiz(el, b, after) {
 /* ---------- views ---------- */
 const V = {
   home() {
-    const q = byId(Q, 'dept-headcount'), out = PROBS.filter(p => p.site !== 'us').length;
+    const q = byId(Q, 'dept-headcount');
+    const n = done(daPath), nx = daPath.find(l => !Store.lessonDone(l.id)), ROAD = { start: 'SELECT, WHERE and NULL', easy: 'GROUP BY, CASE and joins', medium: 'Subqueries, CTEs and pivots', build: 'Create, insert and update', hard: 'Window functions and tuning' };
     const plan = (icon, href, h, t, tag) => `<a class="plan" href="${href}"><span class="ic">${dots(ICON[icon], icon === 'bars' ? { k: 'h' } : {})}</span><h3>${h}</h3><p>${t}</p><span class="m">${tag}</span></a>`;
     const pick = [...PROBS.filter(p => p.site === 'us').sort((a, b) => a.level - b.level).filter((p, i) => i % 6 === 0), ...['lc', 'dl', 'hr'].flatMap(k => PROBS.filter(p => p.site === k).slice(0, k === 'hr' ? 1 : 2))].slice(0, 10);
-    main.innerHTML = `<section class="band hero"><div class="ask2"><div><h1>Practice SQL for analyst interviews</h1><p class="lead">Solve ${Q.length} problems here on real store and website data. When an answer is wrong, you see which mistake you made. ${out} more from LeetCode, DataLemur and HackerRank sit in the same list.</p><p class="acts"><a class="btn" href="#problems">Start solving</a><a class="btn line" href="#learn">Learn SQL from zero</a></p><p class="foot">Free, no login needed. For data analyst and business analyst roles.</p></div>
+    main.innerHTML = `<section class="band hero"><div class="ask2"><div><h1>Learn SQL and pass the analyst interview</h1><p class="lead">Start from zero with ${daPath.length} short lessons. Then solve ${Q.length} problems on real store and website data, and see which mistake you made when an answer is wrong.</p><p class="acts"><a class="btn" href="#${nx ? 'lesson-' + nx.id : 'learn'}">${n ? 'Continue learning' : 'Start from zero'}</a><a class="btn line" href="#problems">Solve problems</a></p><p class="foot">Free, no login needed. For data analyst and business analyst roles.</p></div>
     <figure class="scene"><canvas id="croc" role="img" aria-label="A crocodile made of blue dots, about to eat a small square of dots"></canvas><figcaption>An INNER JOIN eating the department with no employees. Try it below.</figcaption></figure></div></section>
+    <section class="band course5"><div class="headline"><h2 class="big">SQL from zero to advanced</h2><p class="foot">${n} of ${plural(daPath.length, 'lesson')} done</p></div><ol class="road">${STAGES.filter(g => g.id !== 'ba').map((g, i) => { const a = L.filter(l => l.stage === g.id), d = done(a), to = a.find(l => !Store.lessonDone(l.id)) || a[0]; return `<li><a href="#lesson-${to.id}"${nx && nx.stage === g.id ? ' class="now"' : ''}><span class="sn">${i + 1}</span><b>${esc(g.title)}</b><span class="d">${esc(ROAD[g.id])}</span><span class="pips" aria-hidden="true">${a.map(l => `<i${Store.lessonDone(l.id) ? ' class="on"' : ''}></i>`).join('')}</span><span class="m">${d ? `${d} of ${a.length} done` : plural(a.length, 'lesson')}</span></a></li>`; }).join('')}</ol><p class="acts"><a class="btn line" href="#learn">See all lessons</a></p></section>
     <section class="band alt sheet"><div class="headline"><h2 class="big">Problems</h2><p class="counts" id="tot" aria-live="polite"></p></div><div class="table">${THEAD}<ul class="list probs" id="ql">${pick.map(prow).join('')}</ul></div><div class="over"><a class="btn line" href="#problems">See all ${PROBS.length} problems</a>${LEGEND}</div></section>
     <section class="band"><h2 class="big">See why an answer is wrong</h2><p class="lead">This query runs, but it loses a department. Fix it and check again.</p><div class="win"><div class="side"><h3>${esc(q.title)}</h3><p>${md(q.ask)}</p><div class="schema">${schema(q.db, innerWidth > 860)}</div></div><div id="live"></div></div></section>
-    <section class="band alt"><h2 class="big">Study plans and practice</h2><div class="three">${plan('bars', '#learn', 'SQL from zero to advanced', 'Five stages, from your first SELECT to slow queries and warehouse design.', plural(daPath.length, 'lesson'))}${plan('flow', '#path-ba', 'Business analyst path', 'Requirements, stakeholders and the SQL most courses skip.', plural(baPath.length, 'lesson'))}${plan('time', '#mock', 'Mock round', 'Five questions against the clock, no hints.', '40 minutes')}${plan('talk', '#interview', 'Spoken questions', 'Answer out loud, then tick what you covered.', plural(I.length, 'question'))}${plan('list', '#data', 'Real datasets', 'Two years of store orders and 12,330 website visits.', 'With project briefs')}${plan('file', '#data-mine', 'Your own CSV', 'Open a Kaggle file here. It never leaves your device.', 'CSV, TSV')}</div></section>
+    <section class="band alt"><h2 class="big">Study plans and practice</h2><div class="three">${plan('bars', '#types', 'Compare SQL types', 'The same job in SQLite, MySQL, PostgreSQL and SQL Server.', 'Four types')}${plan('flow', '#path-ba', 'Business analyst path', 'Requirements, stakeholders and the SQL most courses skip.', plural(baPath.length, 'lesson'))}${plan('time', '#mock', 'Mock round', 'Five questions against the clock, no hints.', '40 minutes')}${plan('talk', '#interview', 'Spoken questions', 'Answer out loud, then tick what you covered.', plural(I.length, 'question'))}${plan('list', '#data', 'Real datasets', 'Two years of store orders and 12,330 website visits.', 'With project briefs')}${plan('file', '#data-mine', 'Your own CSV', 'Open a Kaggle file here. It never leaves your device.', 'CSV, TSV')}</div></section>
     <section class="band"><h2 class="big">Questions</h2><div class="faq">${[
       ['Do I need an account?', 'No. Everything works as a guest and your progress stays in this browser. Signing in only keeps it for your other devices.'],
       ['Is the data real?', 'The store orders and website visits are real, published for research and reused under an open licence. The small company used for warm-up questions is invented, and it says so.'],
@@ -451,6 +491,7 @@ function spoken(el, q, o = {}) {
 }
 
 /* ---------- mock round ---------- */
+const ROUND = 40 * 60000;
 let mock = null, clock = null;
 try { mock = JSON.parse(localStorage.getItem('sqlprep:mock')); } catch (e) { }
 const keep = () => { try { mock ? localStorage.setItem('sqlprep:mock', JSON.stringify(mock)) : localStorage.removeItem('sqlprep:mock'); } catch (e) { } };
@@ -463,21 +504,22 @@ function mockView() {
       const r = b.dataset.r, mix = a => a.map(x => [Math.random() + (S().solved[x.id] || S().said[x.id] ? 1 : 0), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]), pool = mix(Q.filter(q => q.role.includes(r)));
       const pick = l => pool.find(q => q.level === l), sq = r === 'ba' ? [pick(1), pool.filter(q => q.level === 2)[0], pool.filter(q => q.level === 2)[1]] : [1, 2, 3].map(pick), says = mix(I.filter(q => q.role.includes(r)));
       const first = says[0], second = says.find(x => x.kind !== first.kind);
-      mock = { r, end: Date.now() + 40 * 60000, i: 0, items: [sq[0], first, sq[1], sq[2], second].map(q => ({ id: q.id, t: q.sql ? 'q' : 'say', res: null })) };
+      mock = { r, end: Date.now() + ROUND, i: 0, items: [sq[0], first, sq[1], sq[2], second].map(q => ({ id: q.id, t: q.sql ? 'q' : 'say', res: null })) };
       mock.items.forEach(x => x.t === 'q' && Store.draft('mock-' + x.id, '')); keep(); mockView();
     }); return;
   }
   if (mock.over || Date.now() > mock.end) return mockEnd();
   const it = mock.items[mock.i], q = it.t === 'q' ? byId(Q, it.id) : byId(I, it.id);
   if (!q) { mock = null; keep(); return mockView(); }
-  main.innerHTML = `<section class="band stageband"><div class="mbar"><span>Question ${mock.i + 1} of ${mock.items.length}</span><b id="left" role="timer"></b><button class="btn text" id="stop">End round</button></div>${it.t === 'q' ? `<div class="win"><div class="side"><h1 class="sm">${esc(q.title)}</h1><p class="ask">${md(q.ask)}</p><div class="schema">${schema(q.db, innerWidth > 860)}</div></div><div id="ws"></div></div>` : `<div class="win solo"><div class="read"><h1 class="sm">${esc(q.q)}</h1><div id="ws"></div></div></div>`}<p class="acts">${mock.i ? '<button class="btn line" id="pv">Back</button>' : ''}<button class="btn" id="nx">${mock.i < mock.items.length - 1 ? 'Next question' : 'Finish round'}</button></p></section>`;
+  main.innerHTML = `<section class="band stageband"><div class="mbar"><span>Question ${mock.i + 1} of ${mock.items.length}</span><span class="clock"><canvas id="sand" role="img" aria-label="Hourglass showing the time left"></canvas><b id="left" role="timer"></b></span><button class="btn text" id="stop">End round</button></div>${it.t === 'q' ? `<div class="win"><div class="side"><h1 class="sm">${esc(q.title)}</h1><p class="ask">${md(q.ask)}</p><div class="schema">${schema(q.db, innerWidth > 860)}</div></div><div id="ws"></div></div>` : `<div class="win solo"><div class="read"><h1 class="sm">${esc(q.q)}</h1><div id="ws"></div></div></div>`}<p class="acts">${mock.i ? '<button class="btn line" id="pv">Back</button>' : ''}<button class="btn" id="nx">${mock.i < mock.items.length - 1 ? 'Next question' : 'Finish round'}</button></p></section>`;
   if (it.t === 'q') workspace($('#ws'), q, { mock: true, key: 'mock-' + q.id, onCheck: ok => { it.res = it.res === true || ok; keep(); } });
   else spoken($('#ws'), q, { mock: true, onScore: (n, of) => { it.res = [n, of]; keep(); } });
+  hourglass($('#sand'), () => 1 - (mock ? mock.end - Date.now() : 0) / ROUND);
   const mv = d => { mock.i += d; keep(); mockView(); scrollTo(0, 0); };
   $('#nx').onclick = () => { if (mock.i < mock.items.length - 1) mv(1); else { mock.over = 1; keep(); mockEnd(); scrollTo(0, 0); } };
   if ($('#pv')) $('#pv').onclick = () => mv(-1);
   $('#stop').onclick = () => { mock.over = 1; keep(); mockEnd(); };
-  const tickr = () => { const s = Math.max(0, Math.round((mock.end - Date.now()) / 1000)); const el = $('#left'); if (!el) return clearInterval(clock); el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} left`; if (!s) { mock.over = 1; keep(); mockEnd(); } };
+  const tickr = () => { const s = Math.max(0, Math.round((mock.end - Date.now()) / 1000)); const el = $('#left'); if (!el) return clearInterval(clock); el.innerHTML = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}<i> left</i>`; el.classList.toggle('low', s <= 300); if (!s) { mock.over = 1; keep(); mockEnd(); } };
   tickr(); clock = setInterval(tickr, 1000);
 }
 function mockEnd() {
