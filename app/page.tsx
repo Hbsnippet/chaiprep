@@ -18,6 +18,7 @@ import { Schema } from '@/components/schema';
 import { Md } from '@/components/text';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
+import { DotPattern } from '@/components/ui/dot-pattern';
 import { Workspace } from '@/components/workspace';
 import { INTERVIEW } from '@/content/interview';
 import { QUESTIONS } from '@/content/questions';
@@ -68,8 +69,10 @@ export default function Home() {
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: oldLinksScript }} />
-      <section className="border-b bg-hero text-hero-foreground">
-        <Container className="grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-2 lg:gap-14 lg:py-20">
+      <section className="relative border-b bg-hero text-hero-foreground">
+        {/* fainter behind the words, so they stay easy to read */}
+        <DotPattern className="max-lg:opacity-60 lg:[mask-image:linear-gradient(to_left,#000_50%,rgb(0_0_0/0.45)_70%)]" />
+        <Container className="relative grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-2 lg:gap-14 lg:py-20">
           <div>
             <h1 className="text-4xl leading-[1.1] font-bold sm:text-5xl">Learn SQL and pass the analyst interview</h1>
             <p className="mt-5 max-w-xl text-lg text-muted-foreground">

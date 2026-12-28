@@ -36,7 +36,7 @@ They are at the top of `app/globals.css`. Use the names, never a fixed colour. M
 - On a tinted section, a panel uses `background`, so that it stands out in dark mode too.
 - One filled button in a group. The others are outlined or plain.
 - Text needs a contrast of 4.5 to 1 or more.
-- Borders separate things. No shadows on cards, no gradients, no decorative pictures.
+- Borders separate things. No shadows on cards, no gradients, no decorative pictures. The one exception is the quiet dot pattern (`components/ui/dot-pattern.tsx`, from Magic UI) behind the top of the home page.
 
 ## Type and space
 
