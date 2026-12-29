@@ -24,7 +24,7 @@ export default function CompaniesPage() {
         back={{ href: paths.problems, text: 'Problems' }}
       />
       <Container className="py-8">
-        <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+        <ul className="divide-y overflow-hidden panel">
           {COMPANIES.map((c) => (
             <li key={c.id}>
               <Link href={paths.company(c.id)} className="flex min-h-13 items-center gap-4 px-4 py-2.5 hover:bg-muted">

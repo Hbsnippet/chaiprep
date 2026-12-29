@@ -21,6 +21,8 @@ export const paths = {
   fix: (id: string) => `/fix/${id}/`,
   companies: '/companies/',
   company: (id: string) => `/companies/${id}/`,
+  lists: '/lists/',
+  list: (id: string) => `/lists/${id}/`,
   datasets: '/datasets/',
   dataset: (id: string) => `/datasets/${id}/`,
   ownCsv: '/datasets/your-csv/',

@@ -8,6 +8,8 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
+import { jsonLd } from '@/lib/seo';
+import { SITE_URL } from '@/lib/site';
 import { cn } from '@/lib/utils';
 
 /** The page width, with the same margins everywhere. */
@@ -28,8 +30,8 @@ export function PageHeader({
   children?: ReactNode;
 }) {
   return (
-    <div className="border-b bg-muted">
-      <Container className="py-10 sm:py-14">
+    <div>
+      <Container className="pt-8 pb-2 sm:pt-12">
         {back && <Crumbs back={back} here={title} />}
         <h1 className="max-w-3xl text-3xl sm:text-4xl">{title}</h1>
         {lead && <p className="mt-3 max-w-2xl text-lg text-muted-foreground">{lead}</p>}
@@ -42,6 +44,16 @@ export function PageHeader({
 export function Crumbs({ back, here }: { back: { href: string; text: string }; here: string }) {
   return (
     <Breadcrumb className="mb-4">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={jsonLd({
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: back.text, item: SITE_URL + back.href },
+            { '@type': 'ListItem', position: 2, name: here },
+          ],
+        })}
+      />
       <BreadcrumbList>
         <BreadcrumbItem>
           <BreadcrumbLink asChild>

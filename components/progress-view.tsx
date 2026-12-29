@@ -31,7 +31,7 @@ export function ProgressFigures({ lessons, outside, questionCount, spokenCount }
   return (
     <dl className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       {figures.map(([name, done, all, note]) => (
-        <div key={name} className="rounded-xl border bg-card p-4 sm:p-5">
+        <div key={name} className="panel p-4 sm:p-5">
           <dt className="text-muted-foreground">{name}</dt>
           <dd className="mt-1">
             <span className="text-2xl font-semibold tabular-nums">{done}</span>
@@ -60,7 +60,7 @@ export function NextStep({ topics }: Topics) {
   return (
     <Button asChild size="lg">
       <Link href={begun ? paths.lesson(weakest.id) : paths.problem('payroll-list')}>
-        {begun ? `Next, work on: ${weakest.name}` : 'Solve your first problem'}
+        {begun ? `Next, work on: ${weakest.name}` : 'Solve your first question'}
         <ArrowRight />
       </Link>
     </Button>
@@ -84,7 +84,7 @@ export function Mistakes({ problems }: { problems: { id: string; title: string; 
     <section>
       <h2 className="text-xl">Your common mistakes</h2>
       <p className="mt-1 mb-4 text-muted-foreground">Read these again before an interview.</p>
-      <ul className="divide-y rounded-xl border bg-card">
+      <ul className="divide-y panel">
         {list.map((x) => (
           <li key={x.key} className="flex gap-3 p-4">
             <Mark kind={solved[x.id] ? 'done' : 'tried'} className="mt-0.5" />
@@ -108,7 +108,7 @@ export function Mistakes({ problems }: { problems: { id: string; title: string; 
 
 export function TopicBars({ topics }: Topics) {
   return (
-    <ul className="divide-y rounded-xl border bg-card">
+    <ul className="divide-y panel">
       {useTopics(topics).map((t) => (
         <li key={t.id}>
           <Link

@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { Container } from '@/components/layout';
+import { InLists } from '@/components/in-lists';
 import { Rows } from '@/components/lists';
 import type { Row } from '@/lib/rows';
 import { Example, LessonEnd, LessonMenu, Quiz } from '@/components/lesson-parts';
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: PageProps<'/lessons/[id]'>) {
   if (!lesson) return {};
   const intro = lesson.body.find((b) => b.type === 'p');
   return pageMeta({
-    title: lesson.title,
+    title: `${lesson.title}: ${lesson.track === 'ba' ? 'business analyst' : 'SQL'} lesson`,
     description: `${lesson.goal}. ${intro && 'text' in intro ? intro.text : ''}`,
     path: paths.lesson(lesson.id),
   });
@@ -76,16 +77,17 @@ export default async function LessonPage({ params }: PageProps<'/lessons/[id]'>)
           {lesson.body.map((_, i) => (
             <LessonBlock key={i} lesson={lesson} index={i} />
           ))}
-          <section className="rounded-xl bg-muted p-5 sm:p-6">
+          <section className="panel p-5 sm:p-6">
             <h2 className="mb-3 pt-0! text-xl!">Remember</h2>
             <Bullets items={lesson.recap} />
           </section>
           {practice.length > 0 && (
             <section>
               <h2 className="mb-4">Practise it</h2>
-              <Rows rows={practice} className="overflow-hidden rounded-xl border bg-card text-base" />
+              <Rows rows={practice} className="overflow-hidden panel text-base" />
             </section>
           )}
+          <InLists item={`lesson:${lesson.id}`} />
         </div>
         <LessonEnd id={lesson.id} previous={track[at - 1] ?? null} next={track[at + 1] ?? null} />
       </article>
@@ -186,7 +188,7 @@ function YourTurn({ lesson, index, block }: { lesson: Lesson; index: number; blo
   const tables = tablesFor(block.db as DatasetId | 'lab');
   const { db, sql, hint, ordered } = block;
   return (
-    <section className="space-y-4 rounded-xl border border-input p-4 sm:p-6">
+    <section className="space-y-4 panel p-4 sm:p-6">
       <h2 className="pt-0!">Your turn</h2>
       <p>
         <Md>{block.task}</Md>

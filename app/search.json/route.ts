@@ -1,6 +1,7 @@
 import { DATASETS } from '@/content/datasets';
 import { FIXES } from '@/content/fixes';
 import { INTERVIEW } from '@/content/interview';
+import { LISTS } from '@/content/practice-lists';
 import { STAGES, TOPICS } from '@/content/topics';
 import { getLessons } from '@/lib/course';
 import { COMPANIES, PROBLEMS } from '@/lib/problems';
@@ -24,6 +25,10 @@ export function GET() {
         href: p.href,
         note: TOPICS[p.topic],
       })),
+    },
+    {
+      name: 'Practice lists',
+      items: LISTS.map((l) => ({ text: l.title, href: paths.list(l.id), note: '' })),
     },
     {
       name: 'Fix the query',

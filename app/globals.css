@@ -3,86 +3,92 @@
 
 @custom-variant dark (&:is([data-theme='dark'] *));
 
-/* The theme, with Notion's light and dark colours (from the @notionhq/custom-blocks package). Every colour on the site is one of these; design/SKILL.md says what each is for. */
+/* The theme: LeetCode's design tokens (page and card greys, orange, blue, and the easy, medium and hard colours), a little darker or lighter where text would be hard to read. Every colour on the site is one of these; design/SKILL.md says what each is for. */
 :root {
-  --background: #ffffff;
-  --foreground: #2c2c2b;
+  --background: #f7f8fa;
+  --foreground: #262626;
   --card: #ffffff;
-  --card-foreground: #2c2c2b;
+  --card-foreground: #262626;
   --popover: #ffffff;
-  --popover-foreground: #2c2c2b;
-  --primary: #2c2c2b;
-  --primary-foreground: #ffffff;
-  --secondary: #f0efed;
-  --secondary-foreground: #2c2c2b;
-  --muted: #f9f8f7;
-  --muted-foreground: #5f5e59;
-  --accent: #f0efed;
-  --accent-foreground: #2c2c2b;
-  --destructive: #924943;
-  --border: #e6e5e3;
-  --input: #d4d3cf;
-  --ring: #2783de;
+  --popover-foreground: #262626;
+  --primary: #ffa116;
+  --primary-foreground: #1a1a1a;
+  --secondary: #ececee;
+  --secondary-foreground: #262626;
+  --muted: #f2f3f4;
+  --muted-foreground: #595959;
+  --accent: #ececee;
+  --accent-foreground: #262626;
+  --destructive: #cf1f45;
+  --border: #e4e5e8;
+  --input: #cfd0d4;
+  --ring: #007aff;
 
-  --hero: #f9f8f7;
-  --hero-foreground: #2c2c2b;
-  --good: #37674c;
-  --good-soft: #e8f1ec;
-  --warn: #88522f;
-  --warn-soft: #fbebde;
-  --bad: #924943;
-  --bad-soft: #fce9e7;
-  --pick: #fae8c1;
-  --check: #2783de;
-  --star: #d8a32f;
-  --code-inline: #924943;
+  --panel-line: #ebecef;
+  --link: #0067d6;
+  --good: #1a7a38;
+  --good-soft: #e2f5e8;
+  --warn: #8c5a00;
+  --warn-soft: #fff3d6;
+  --bad: #cf1f45;
+  --bad-soft: #ffe9ee;
+  --easy: #00796b;
+  --medium: #8c5a00;
+  --hard: #cf1f45;
+  --pick: #ffdfa8;
+  --check: #2db55d;
+  --star: #ffa116;
+  --code-inline: #3d4148;
 
-  --code: #f9f8f7;
-  --code-keyword: #355f8b;
-  --code-text: #37674c;
-  --code-number: #88522f;
-  --code-comment: #5f5e59;
+  --code: #ffffff;
+  --code-keyword: #0000ff;
+  --code-text: #a31515;
+  --code-number: #097a50;
+  --code-comment: #007a00;
   color-scheme: light;
 }
 
 [data-theme='dark'] {
-  --background: #191919;
-  --foreground: #e6e5e3;
-  --card: #202020;
-  --card-foreground: #e6e5e3;
-  --popover: #262626;
-  --popover-foreground: #e6e5e3;
-  --primary: #e6e5e3;
-  --primary-foreground: #191919;
-  --secondary: #2c2c2b;
-  --secondary-foreground: #e6e5e3;
-  --muted: #202020;
-  --muted-foreground: #ada9a3;
-  --accent: #2c2c2b;
-  --accent-foreground: #f0efed;
-  --destructive: #e97366;
-  --border: #383836;
-  --input: #5f5e59;
-  --ring: #5e9fe8;
+  --background: #1a1a1a;
+  --foreground: #f5f5f5;
+  --card: #282828;
+  --card-foreground: #f5f5f5;
+  --popover: #303030;
+  --popover-foreground: #f5f5f5;
+  --primary: #ffa116;
+  --primary-foreground: #1a1a1a;
+  --secondary: #3a3a3a;
+  --secondary-foreground: #f5f5f5;
+  --muted: #303030;
+  --muted-foreground: #b3b3b3;
+  --accent: #3a3a3a;
+  --accent-foreground: #f5f5f5;
+  --destructive: #ff6b86;
+  --border: #3d3d3d;
+  --input: #6b6b6b;
+  --ring: #0a84ff;
 
-  --hero: #202020;
-  --hero-foreground: #e6e5e3;
-  --good: #72bc8f;
-  --good-soft: #24342b;
-  --warn: #de9255;
-  --warn-soft: #3d2a1d;
-  --bad: #e97366;
-  --bad-soft: #412725;
-  --pick: #655121;
-  --check: #5e9fe8;
-  --star: #e2b044;
-  --code-inline: #e97366;
+  --panel-line: #282828;
+  --link: #4ba3ff;
+  --good: #3fcf6f;
+  --good-soft: #233a2b;
+  --warn: #ffc01e;
+  --warn-soft: #3f3520;
+  --bad: #ff7b93;
+  --bad-soft: #452831;
+  --easy: #00b8a3;
+  --medium: #ffc01e;
+  --hard: #ff6a85;
+  --pick: #6b4a14;
+  --check: #2cbb5d;
+  --star: #ffa116;
+  --code-inline: #e0e0e0;
 
-  --code: #202020;
-  --code-keyword: #83abe1;
-  --code-text: #8bb79d;
-  --code-number: #de9255;
-  --code-comment: #a19e99;
+  --code: #1e1e1e;
+  --code-keyword: #569cd6;
+  --code-text: #ce9178;
+  --code-number: #b5cea8;
+  --code-comment: #7cb668;
   color-scheme: dark;
 }
 
@@ -113,14 +119,17 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-hero: var(--hero);
-  --color-hero-foreground: var(--hero-foreground);
+  --color-panel-line: var(--panel-line);
+  --color-link: var(--link);
   --color-good: var(--good);
   --color-good-soft: var(--good-soft);
   --color-warn: var(--warn);
   --color-warn-soft: var(--warn-soft);
   --color-bad: var(--bad);
   --color-bad-soft: var(--bad-soft);
+  --color-easy: var(--easy);
+  --color-medium: var(--medium);
+  --color-hard: var(--hard);
   --color-pick: var(--pick);
   --color-check: var(--check);
   --color-star: var(--star);
@@ -183,8 +192,13 @@
   }
   /* long text with links in it */
   .prose-links a:not([data-slot='button']) {
-    @apply font-medium text-accent-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground;
+    @apply font-medium text-link underline-offset-4 hover:underline;
   }
+}
+
+/* A card: a filled box, with a line only in light mode, where the fill alone is too faint */
+@utility panel {
+  @apply rounded-xl border border-panel-line bg-card;
 }
 
 /* A highlighter drawn over the picked word or row, from left to right */

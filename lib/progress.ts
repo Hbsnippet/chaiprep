@@ -101,6 +101,7 @@ export function merge(one: unknown, two: unknown): Progress {
 const NOTHING = empty(); // what the server renders: a guest who has done nothing yet
 let state: Progress | null = null;
 let drafts: Record<string, string> | null = null;
+let typed: Record<string, string> = {}; // the drafts written in this tab, which no other tab may undo
 let remote: Remote | null = null;
 let status: SaveStatus = 'guest';
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -168,12 +169,15 @@ export const saveSpoken = (id: string, n: number, of: number) => mark('said', id
 
 export const getDraft = (key: string): string | undefined => getDrafts()[key];
 export function setDraft(key: string, value: string) {
-  drafts = { ...getDrafts(), [key]: value };
+  typed[key] = value;
+  // another tab may have saved a draft since we last looked
+  drafts = { ...getDrafts(), ...read<Record<string, string>>(DRAFTS, {}), [key]: value };
   write(DRAFTS, drafts);
   tell();
 }
 
 export function clearProgress() {
+  typed = {};
   drafts = {};
   write(DRAFTS, drafts);
   change({ ...empty(), reset: Date.now() });
@@ -204,6 +208,7 @@ export function pause() {
 }
 function forget() {
   state = empty();
+  typed = {};
   drafts = {};
   pause();
 }
@@ -225,7 +230,8 @@ if (typeof window !== 'undefined') {
       state = merge(getProgress(), read(KEY, {}));
       tell();
     } else if (e.key === DRAFTS && e.newValue !== null) {
-      drafts = null; // read again when needed
+      if (e.newValue === '{}') typed = {}; // cleared in the other tab
+      drafts = { ...read<Record<string, string>>(DRAFTS, {}), ...typed };
       tell();
     }
   });
@@ -261,6 +267,18 @@ export const lessonDone = (s: Progress, id: string) => !!s.lessons[id]?.on;
 export const countLessons = (s: Progress, list: { id: string }[]) => list.filter((l) => lessonDone(s, l.id)).length;
 export const problemDone = (s: Progress, p: { id: string; site: string }) =>
   p.site === 'us' ? !!s.solved[p.id] : !!s.ext[p.id]?.on;
+export function rowDone(s: Progress, row: { type: 'lesson' | 'problem' | 'fix' | 'spoken'; id: string }) {
+  switch (row.type) {
+    case 'lesson':
+      return lessonDone(s, row.id);
+    case 'problem':
+      return !!s.solved[row.id];
+    case 'fix':
+      return !!s.ex['fix-' + row.id];
+    case 'spoken':
+      return !!s.said[row.id];
+  }
+}
 export const isStarred = (s: Progress, id: string) => !!s.star[id]?.on;
 /** Everything finished: lessons, our problems, and the ones ticked by hand. */
 export const countDone = (s: Progress) =>

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Container } from '@/components/layout';
 import { Logo } from '@/components/logo';
+import { LISTS } from '@/content/practice-lists';
 import { paths, REPO_URL } from '@/lib/site';
 
 const LINKS: Record<string, [text: string, href: string][]> = {
@@ -11,6 +12,7 @@ const LINKS: Record<string, [text: string, href: string][]> = {
   ],
   Practise: [
     ['Problems', paths.problems],
+    ...LISTS.map((l): [string, string] => [l.title, paths.list(l.id)]),
     ['Fix the query', paths.fixes],
     ['Questions by company', paths.companies],
     ['Datasets', paths.datasets],
@@ -26,7 +28,7 @@ const LINKS: Record<string, [text: string, href: string][]> = {
 
 export function Footer() {
   return (
-    <footer className="border-t bg-muted">
+    <footer className="mt-10 border-t bg-card">
       <Container className="py-12">
         <div className="grid gap-10 sm:grid-cols-3 lg:grid-cols-[2fr_1fr_1fr_1fr]">
           <div className="sm:col-span-3 lg:col-span-1">

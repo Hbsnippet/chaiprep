@@ -13,7 +13,7 @@ export function TypeTable({ rows }: { rows: string[][] }) {
   return (
     <>
       {/* wide screens: all four side by side */}
-      <div className="hidden overflow-hidden rounded-xl border bg-card md:block">
+      <div className="hidden overflow-hidden panel md:block">
         <Table className="table-fixed">
           <TableHeader className="bg-muted">
             <TableRow>
@@ -44,7 +44,7 @@ export function TypeTable({ rows }: { rows: string[][] }) {
       {/* phones: a card for each task, with the chosen type first */}
       <ul className="space-y-3 md:hidden">
         {rows.map(([task, ...ways]) => (
-          <li key={task} className="rounded-xl border bg-card p-4">
+          <li key={task} className="panel p-4">
             <h3 className="mb-3 text-base">{task}</h3>
             <dl className="flex flex-col gap-2 text-sm">
               {SQL_TYPE_IDS.map((id, i) => (

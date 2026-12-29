@@ -1,4 +1,4 @@
-# calc | Numbers: maths, rounding and types | 7 | | Avoid the division mistake and round correctly
+# calc | Numbers: maths, rounding and types | 7 | cancel-rate | Avoid the division mistake and round correctly
 SQL uses `+`, `-`, `*` and `/`. Division has a catch.
 ```run company
 SELECT 7 / 2 AS whole_numbers,
@@ -74,7 +74,7 @@ WHERE is_weekend = 1;
 + Round once, at the end.
 + Protect a division with `NULLIF(x, 0)`.
 
-# text | Working with text | 8 | | Clean, join and cut words
+# text | Working with text | 8 | work-emails,mug-sales | Clean, join and cut words
 Names, codes and emails rarely arrive tidy. These functions fix most of them.
 ```run company
 SELECT UPPER(name) AS upper_case,
@@ -187,7 +187,7 @@ FROM departments;
 + `SUBSTR` counts from 1.
 + Joining text differs: `||` or `CONCAT`.
 
-# aggregates | Totals: COUNT, SUM, AVG, MIN and MAX | 7 | | Turn many rows into one number
+# aggregates | Totals: COUNT, SUM, AVG, MIN and MAX | 7 | cancel-rate | Turn many rows into one number
 An **aggregate** takes many rows and returns one value.
 ```run company
 SELECT COUNT(*) AS people,
@@ -491,7 +491,7 @@ LEFT JOIN departments d ON d.department_id = e.department_id;
 + `LEFT JOIN` plus `IS NULL` finds what is missing.
 + Count a column from the right-hand table, not `*`.
 
-# morejoins | Three tables, RIGHT, FULL and CROSS joins | 8 | | Join more tables and know the other join types
+# morejoins | Three tables, RIGHT, FULL and CROSS joins | 8 | top-products,aov | Join more tables and know the other join types
 ## Join three tables
 Add one join at a time. Start at the table in the middle and follow the keys.
 ```run retail

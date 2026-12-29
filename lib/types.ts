@@ -69,6 +69,31 @@ export type Question = Exercise & {
 /** A broken query to repair. The right answer is that of the question with the same id. */
 export type Fix = { id: string; title: string; text: string; sql: string; hint: string; why: string };
 
+type QueryResult = { sql: string; rows?: number; value?: number };
+export type ListGroup = {
+  title: string;
+  text: string;
+  /** 'lesson:joins', 'problem:aov', 'fix:aov' or 'spoken:say-no' */
+  items: string[];
+  mistake?: { wrong: QueryResult; right: QueryResult; tip: string };
+  link?: { href: string; text: string };
+};
+/** A hand-picked order through our lessons and questions, on a page of its own. */
+export type PracticeList = {
+  id: string;
+  title: string;
+  short: string;
+  lead: string;
+  seoTitle: string;
+  seoText: string;
+  /** The words on the button before anything is done. */
+  start: string;
+  about: string[];
+  groups: ListGroup[];
+  /** What to read after it. */
+  more: string[];
+};
+
 export type SpokenQuestion = {
   id: string;
   role: Role[];

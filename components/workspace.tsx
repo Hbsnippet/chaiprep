@@ -185,7 +185,7 @@ export function Workspace({
           <Play />
           Run
         </Button>
-        <Button className="max-sm:flex-1" disabled={busy} onClick={() => void checkAnswer()}>
+        <Button className="max-sm:flex-1" variant="submit" disabled={busy} onClick={() => void checkAnswer()}>
           <Check />
           Check answer
         </Button>

@@ -28,7 +28,7 @@ export function JoinDemo() {
   }, [touched]);
   const all = join === 'LEFT JOIN';
   return (
-    <div className="overflow-hidden rounded-xl border bg-background text-foreground shadow-lg shadow-black/5">
+    <div className="overflow-hidden panel text-foreground shadow-lg shadow-black/5">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 sm:px-5">
         <p className="font-medium">People in each department</p>
         <ToggleGroup

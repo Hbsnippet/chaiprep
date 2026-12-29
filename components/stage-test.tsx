@@ -78,7 +78,7 @@ export function StageTest({ title, lessons }: { title: string; lessons: TestLess
                     : 'Read these lessons first, then try again.'}
                 </p>
               </Message>
-              {missed.length > 0 && <Rows rows={missed.map(lessonRow)} className="rounded-xl border bg-card" />}
+              {missed.length > 0 && <Rows rows={missed.map(lessonRow)} className="panel" />}
               <div className="flex flex-wrap gap-2">
                 {won ? (
                   <Button size="lg" onClick={skip}>

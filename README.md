@@ -42,6 +42,9 @@ Being told "wrong answer" teaches you nothing. **Sqlprep shows you the mistake b
 ### 🧩 Practise on data that fights back
 **46 problems of our own**, 36 of them on real store orders and website visits, complete with missing customers, cancellations and odd charges. Add hand-picked LeetCode, DataLemur and HackerRank problems and you have **219 in one list** to tick off. [Solve one →](https://hbsnippet.github.io/sqlprep/problems/)
 
+### 🗂️ Know what to practise
+**Three lists to follow from top to bottom:** [Business Analyst 25](https://hbsnippet.github.io/sqlprep/lists/business-analyst-25/), [SQL interview in 7 days](https://hbsnippet.github.io/sqlprep/lists/sql-interview-7-days/) and [common JOIN mistakes](https://hbsnippet.github.io/sqlprep/lists/join-mistakes/).
+
 ### 🐞 Catch the bug before your boss does
 **12 queries that run perfectly and give the wrong answer.** Find out why. [Fix a query →](https://hbsnippet.github.io/sqlprep/fix/)
 

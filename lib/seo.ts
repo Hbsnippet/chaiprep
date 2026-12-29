@@ -17,3 +17,8 @@ export function pageMeta({ title, description, path }: { title: string; descript
 const SHARE_IMAGE = [
   { url: SITE_URL + '/share.png', width: 1200, height: 630, alt: 'Sqlprep: learn SQL and pass the analyst interview' },
 ];
+
+/** Facts about a page for search engines (schema.org), as the inside of a script tag. */
+export const jsonLd = (data: Record<string, unknown>) => ({
+  __html: JSON.stringify({ '@context': 'https://schema.org', ...data }).replace(/</g, '\\u003c'),
+});

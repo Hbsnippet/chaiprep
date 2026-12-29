@@ -21,6 +21,7 @@ import { cn } from '@/lib/utils';
 const NAV: { href: string; text: string; also?: string[] }[] = [
   { href: paths.lessons, text: 'Learn', also: [paths.baPath, paths.sqlTypes, '/test/'] },
   { href: paths.problems, text: 'Problems', also: [paths.fixes, paths.companies] },
+  { href: paths.lists, text: 'Lists' },
   { href: paths.datasets, text: 'Datasets' },
   { href: paths.interview, text: 'Interview questions' },
   { href: paths.mock, text: 'Mock round' },
@@ -53,7 +54,7 @@ export function Header() {
     });
 
   return (
-    <header className="sticky top-0 z-30 border-b bg-background">
+    <header className="sticky top-0 z-30 border-b bg-card">
       <Container className="flex h-16 items-center gap-2">
         <Link
           href={paths.home}

@@ -1,6 +1,6 @@
 ---
 name: sqlprep-design
-description: Use when adding or changing any Sqlprep page. Notion's light and dark colours, Inter, shadcn/ui parts.
+description: Use when adding or changing any Sqlprep page. LeetCode's design tokens, our own name and logo, Inter, shadcn/ui parts.
 ---
 
 # Sqlprep design
@@ -9,9 +9,9 @@ Sqlprep is a learning site. It should look like one that people already know how
 
 ## The idea
 
-The theme is Notion's: warm greys, thin borders, flat surfaces, and small amounts of soft colour that always mean something. The values come from Notion's own published package, `@notionhq/custom-blocks` (`nds.css`). Only the theme is theirs. The name, logo, words and pictures are ours, and nothing of Notion's brand goes on the site.
+The theme uses LeetCode's design tokens, because people who prepare for interviews already know how to read them: a dark grey page, lighter filled cards without lines, one orange, blue links, and the three colours for easy, medium and hard. The values were measured in a screenshot of leetcode.com and compared with its public token names (`dark-layer-1`, `brand-orange` and so on). Where a colour is too weak for small text, ours is a little darker or lighter. Only the tokens are the same. The layout, name, logo, words and pictures are ours, and none of LeetCode's code, artwork or brand goes on the site.
 
-The logo is three rows of a table with the middle one picked in yellow. The home page opens with a real query where the changed word, and the row it brings back, are highlighted the same way.
+The logo is three rows of a table with the middle one picked in orange. The home page opens with a real query where the changed word, and the row it brings back, are highlighted the same way.
 
 ## Colours
 
@@ -19,24 +19,25 @@ They are at the top of `app/globals.css`. Use the names, never a fixed colour. M
 
 | Name | Light | Dark | For |
 |---|---|---|---|
-| `background` | `#ffffff` | `#191919` | the page |
-| `muted`, `card` | `#f9f8f7`, `#ffffff` | `#202020` | page headers and tinted sections, cards |
-| `accent`, `secondary` | `#f0efed` | `#2c2c2b` | where you are, hover, quiet buttons |
-| `border` | `#e6e5e3` | `#383836` | all lines |
-| `foreground` | `#2c2c2b` | `#e6e5e3` | text |
-| `muted-foreground` | `#5f5e59` | `#ada9a3` | second-level text |
-| `primary` | `#2c2c2b` | `#e6e5e3` | the main button |
-| `check` | `#2783de` | `#5e9fe8` | progress bars, ticked boxes and focus, nothing larger |
-| `pick` | `#fae8c1` | `#655121` | a picked word or row, with the `highlight` class |
-| `good`, `warn`, `bad` | green, orange, red | the same, lighter | right, a trap, wrong. Also easy, medium and hard |
+| `background` | `#f7f8fa` | `#1a1a1a` | the page |
+| `card` | `#ffffff` | `#282828` | cards, the header and the footer |
+| `muted` | `#f2f3f4` | `#303030` | hover, and every second row of a table |
+| `secondary`, `accent` | `#ececee` | `#3a3a3a` | quiet buttons, and where you are |
+| `border` | `#e4e5e8` | `#3d3d3d` | lines inside a card |
+| `foreground` | `#262626` | `#f5f5f5` | text |
+| `muted-foreground` | `#595959` | `#b3b3b3` | second-level text |
+| `primary` | `#ffa116` | `#ffa116` | the one main button on a page, with dark text |
+| `link` | `#0067d6` | `#4ba3ff` | links inside text |
+| `easy`, `medium`, `hard` | `#00796b`, `#8c5a00`, `#cf1f45` | `#00b8a3`, `#ffc01e`, `#ff6a85` | the level of a problem, as plain coloured text |
+| `good`, `warn`, `bad` | green, amber, red | the same, lighter | right, a trap, wrong |
+| `check` | `#2db55d` | `#2cbb5d` | progress bars and ticked boxes |
+| `pick` | `#ffdfa8` | `#6b4a14` | a picked word or row, with the `highlight` class |
 
-- Coloured boxes use the soft shade as background with the matching text shade, as Notion's callouts and tags do.
-- `code` inside a sentence is red on grey. On a coloured box it takes the text colour.
-- Links are text colour with a thin underline.
-- On a tinted section, a panel uses `background`, so that it stands out in dark mode too.
-- One filled button in a group. The others are outlined or plain.
+- A page has one orange button, and it says what happens: "Solve your first question", "Start day 1". Other buttons are grey, or plain. Check answer is green, because it can be on the page next to the orange one.
+- A card is the `panel` class: filled, with a line only in light mode.
+- Coloured boxes use the soft shade as background with the matching text shade.
 - Text needs a contrast of 4.5 to 1 or more.
-- Borders separate things. No shadows on cards, no gradients, no decorative pictures. The one exception is the quiet dot pattern (`components/ui/dot-pattern.tsx`, from Magic UI) behind the top of the home page.
+- Fill separates cards from the page, and lines separate rows inside a card. No shadows on cards, no gradients, no decorative pictures. The one exception is the quiet dot pattern (`components/ui/dot-pattern.tsx`, from Magic UI) behind the top of the home page.
 
 ## Type and space
 
@@ -49,9 +50,10 @@ They are at the top of `app/globals.css`. Use the names, never a fixed colour. M
 
 Use what is there before making something new.
 
-- `components/ui/`: buttons, inputs, dialogs, sheets, badges and so on from shadcn/ui. Add more from the same place.
+- `components/ui/`: buttons, inputs, dialogs, sheets and so on from shadcn/ui. Add more from the same place.
 - `components/layout.tsx`: `Container`, `PageHeader` and `Crumbs`. Every page starts with one of them.
-- `components/lists.tsx` and `problem-table.tsx`: lists are rows in one bordered card, never a grid of loose cards.
+- `components/lists.tsx` and `problem-table.tsx`: lists are rows in one card, never a grid of loose cards.
+- `components/practice-lists.tsx`: the practice lists as cards, and the button that goes to the next thing in a list.
 - `components/message.tsx`: every answer from Run and Check answer. The title says what happened, and the text says what to do next.
 - `components/marks.tsx`: a green check for done, an amber half circle for tried, a red cross for wrong, an empty ring for not done.
 - `components/search.tsx`: search across lessons, problems and pages, from the header or Ctrl K. New pages go in `app/search.json/route.ts`.

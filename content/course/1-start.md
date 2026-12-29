@@ -71,7 +71,7 @@ Each column has a type. The common ones are whole numbers (`INTEGER`), exact dec
 + A primary key identifies a row. A foreign key points to a row in another table.
 + Types decide what you can do with a value.
 
-# first | Choose columns with SELECT | 7 | | Pick, rename and calculate columns
+# first | Choose columns with SELECT | 7 | payroll-list | Pick, rename and calculate columns
 `SELECT` lists the columns you want, separated by commas, in the order you want to see them.
 ```run company
 SELECT name, hire_date, salary
@@ -217,7 +217,7 @@ WHERE hire_date < '2018-01-01';
 + Text and dates go in single quotes. Numbers do not.
 + Check the edge: should the limit itself be included?
 
-# logic | Combine tests with AND, OR and NOT | 7 | | Write filters with more than one condition
+# logic | Combine tests with AND, OR and NOT | 7 | payroll-list | Write filters with more than one condition
 `AND` needs both tests to pass. `OR` needs at least one.
 ```run company
 SELECT name, department_id, salary

@@ -82,7 +82,7 @@ export function CourseSteps({ stages, lessons }: { stages: Stage[]; lessons: Les
             href={paths.lesson((next ?? list[0]).id)}
             className={cn(
               'group relative grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 rounded-xl border border-transparent p-4 hover:bg-muted sm:grid-cols-[auto_1fr_9rem_auto] sm:gap-x-6 sm:p-5',
-              i === now && 'border-border bg-card shadow-sm',
+              i === now && 'border-panel-line bg-card',
             )}
           >
             <StageNumber n={i + 1} done={!next} now={i === now} />
@@ -90,7 +90,7 @@ export function CourseSteps({ stages, lessons }: { stages: Stage[]; lessons: Les
               <h3 className="text-lg">{stage.title}</h3>
               <p className="text-muted-foreground">{stage.text}</p>
               {i === now && next && (
-                <p className="mt-2 font-medium underline decoration-foreground/30 underline-offset-4">
+                <p className="mt-2 font-medium text-link">
                   {done ? 'Continue with' : 'Begin with'}: {next.title}
                 </p>
               )}
@@ -142,7 +142,7 @@ export function StageList({ stages, lessons }: { stages: Stage[]; lessons: Lesso
                   Know this already?{' '}
                   <Link
                     href={paths.stageTest(g.id)}
-                    className="font-medium text-accent-foreground underline underline-offset-4"
+                    className="font-medium text-link underline-offset-4 hover:underline"
                   >
                     Take an 8-question test
                   </Link>{' '}

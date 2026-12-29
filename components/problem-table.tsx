@@ -17,10 +17,10 @@ export const SITE_NAMES = { us: 'Sqlprep', lc: 'LeetCode', dl: 'DataLemur', hr: 
 export function ProblemTable({ problems, empty }: { problems: Problem[]; empty?: string }) {
   const progress = useProgress();
   return (
-    <div className="overflow-hidden rounded-xl border bg-card">
+    <div className="overflow-hidden panel">
       <div
         aria-hidden="true"
-        className="hidden grid-cols-[2.5rem_1fr_10rem_5rem_2.5rem] items-center gap-4 border-b bg-muted px-4 py-3 text-sm font-medium text-muted-foreground md:grid"
+        className="hidden grid-cols-[2.5rem_1fr_10rem_5rem_2.5rem] items-center gap-4 border-b px-4 py-3 text-sm font-medium text-muted-foreground md:grid"
       >
         <span>Done</span>
         <span>Problem</span>
@@ -28,7 +28,7 @@ export function ProblemTable({ problems, empty }: { problems: Problem[]; empty?:
         <span>Level</span>
         <span>Save</span>
       </div>
-      <ul className="divide-y" data-problems="">
+      <ul data-problems="">
         {problems.map((p) => (
           <ProblemRow key={p.id} problem={p} progress={progress} />
         ))}
@@ -50,7 +50,7 @@ function ProblemRow({ problem: p, progress }: { problem: Problem; progress: Save
   const link =
     'font-medium after:absolute after:inset-0 hover:underline hover:decoration-foreground/40 hover:underline-offset-4';
   return (
-    <li className="relative grid grid-cols-[2.5rem_1fr_auto_2.5rem] items-center gap-x-2 px-2 py-2.5 hover:bg-muted sm:px-4 md:grid-cols-[2.5rem_1fr_10rem_5rem_2.5rem] md:gap-x-4">
+    <li className="relative grid grid-cols-[2.5rem_1fr_auto_2.5rem] items-center gap-x-2 px-2 py-2.5 even:bg-muted/60 hover:bg-accent/70 sm:px-4 md:grid-cols-[2.5rem_1fr_10rem_5rem_2.5rem] md:gap-x-4">
       {p.site === 'us' ? (
         <span className="grid place-items-center">
           <Mark kind={done ? 'done' : progress.tries[p.id] ? 'tried' : 'open'} />

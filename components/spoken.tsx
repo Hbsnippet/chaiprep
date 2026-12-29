@@ -57,7 +57,7 @@ export function Spoken({
               Tick only what you actually said.
               {last && !onScore && ` Last time you covered ${last.n} of ${last.of}.`}
             </p>
-            <ul className="mt-4 divide-y rounded-xl border bg-card">
+            <ul className="mt-4 divide-y panel">
               {q.points.map((point, i) => (
                 <li key={i}>
                   <label className="flex cursor-pointer items-start gap-3 px-4 py-3 hover:bg-muted">

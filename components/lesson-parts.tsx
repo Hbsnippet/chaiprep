@@ -136,7 +136,7 @@ export function Quiz({ quiz, onAnswer }: { quiz: QuizBlock; onAnswer?: (right: b
     onAnswer?.(i === quiz.answer);
   };
   return (
-    <div data-quiz="" className="space-y-3 rounded-xl border bg-card p-4 sm:p-5" role="group" aria-label="Quick check">
+    <div data-quiz="" className="space-y-3 panel p-4 sm:p-5" role="group" aria-label="Quick check">
       <Choices question={quiz.q} options={quiz.options} answer={quiz.answer} chosen={chosen} onChoose={choose} />
       <div aria-live="polite">
         {chosen !== null && (
@@ -242,7 +242,10 @@ export function LessonEnd({ id, previous, next }: { id: string; previous: Neighb
     <div className="mt-12 border-t pt-6">
       {next && (
         <p className="mb-4 text-muted-foreground">
-          Next lesson: <span className="font-medium text-foreground">{next.title}</span>
+          Next lesson:{' '}
+          <Link href={paths.lesson(next.id)} className="font-medium text-link underline-offset-4 hover:underline">
+            {next.title}
+          </Link>
         </p>
       )}
       <div className="flex flex-wrap gap-2">

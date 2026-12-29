@@ -120,3 +120,15 @@ test('signing out in another tab clears this one', () => {
   assert.deepEqual(ids(getProgress()), []);
   assert.equal(getDraft('x'), undefined);
 });
+
+test('typing in another tab does not undo what is typed here', () => {
+  setDraft('aov', 'SELECT 1');
+  // a tab that has not seen our draft yet saves its own list
+  otherTab('sqlprep:drafts', { joins: 'SELECT 2' });
+  assert.equal(getDraft('aov'), 'SELECT 1');
+  assert.equal(getDraft('joins'), 'SELECT 2');
+  setDraft('aov', 'SELECT 3');
+  assert.deepEqual(JSON.parse(box.get('sqlprep:drafts')!), { joins: 'SELECT 2', aov: 'SELECT 3' });
+  otherTab('sqlprep:drafts', {});
+  assert.equal(getDraft('aov'), undefined);
+});

@@ -50,7 +50,11 @@ Email links also work: add `email` to `NEXT_PUBLIC_LOGIN_METHODS`. Supabase's bu
 
 ## Search engines
 
-Each page has its own title, description, canonical address and share preview, all through `pageMeta()` in `lib/seo.ts`. The sitemap is at `/sitemap.xml`. The stage tests and the progress page are marked `noindex`. The share picture is `public/share.png`.
+Each page has its own title, description, canonical address and share preview, all through `pageMeta()` in `lib/seo.ts`. The sitemap is at `/sitemap.xml`, and `/llms.txt` is a map of the site for AI assistants. Both are made from `content/` when the site is built. Search engines read `robots.txt` only at the root of a domain, so it starts to work once the site has its own. The stage tests and the progress page are marked `noindex`. The share picture is `public/share.png`.
+
+## Making a practice list
+
+Lists are in `content/practice-lists.ts`. Each one gets its own page, a card, a place in the search, the sitemap and `llms.txt`, and links from the lessons and questions in it. Give it an icon in `components/practice-lists.tsx`. `npm test` checks that every item exists and that printed results are true.
 
 ## Writing a lesson
 

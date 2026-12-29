@@ -10,9 +10,10 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { CourseSteps, StartButton } from '@/components/course';
+import { CourseSteps } from '@/components/course';
 import { JoinDemo } from '@/components/join-demo';
 import { Container } from '@/components/layout';
+import { ListCards, SolveButton } from '@/components/practice-lists';
 import { ProblemTable } from '@/components/problem-table';
 import { Schema } from '@/components/schema';
 import { Md } from '@/components/text';
@@ -25,6 +26,7 @@ import { QUESTIONS } from '@/content/questions';
 import { STAGES } from '@/content/topics';
 import { getBaPath, getSqlPath } from '@/lib/course';
 import { oldLinksScript } from '@/lib/old-links';
+import { LIST_CARDS } from '@/lib/practice-lists';
 import { PROBLEMS, QUESTION_ORDER } from '@/lib/problems';
 import { pageMeta } from '@/lib/seo';
 import { paths } from '@/lib/site';
@@ -69,7 +71,7 @@ export default function Home() {
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: oldLinksScript }} />
-      <section className="relative border-b bg-hero text-hero-foreground">
+      <section className="relative overflow-hidden">
         {/* fainter behind the words, so they stay easy to read */}
         <DotPattern className="max-lg:opacity-60 lg:[mask-image:linear-gradient(to_left,#000_50%,rgb(0_0_0/0.45)_70%)]" />
         <Container className="relative grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-2 lg:gap-14 lg:py-20">
@@ -80,9 +82,9 @@ export default function Home() {
               exactly why an answer is wrong.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <StartButton lessons={lessons} />
+              <SolveButton order={QUESTION_ORDER} />
               <Button asChild size="lg" variant="outline">
-                <Link href={paths.problems}>Solve problems</Link>
+                <Link href={paths.lessons}>Learn SQL from zero</Link>
               </Button>
             </div>
             <p className="mt-4 text-sm text-muted-foreground">
@@ -94,6 +96,14 @@ export default function Home() {
       </section>
 
       <Section
+        title="Know what to practise"
+        lead="Pick a list and follow it from top to bottom."
+        more={{ href: paths.lists, text: 'All lists' }}
+      >
+        <ListCards lists={LIST_CARDS} />
+      </Section>
+
+      <Section
         title="Zero to advanced, in five stages"
         lead="Each lesson takes 5 to 10 minutes. You read a little, run a real query, then check yourself."
         more={{ href: paths.lessons, text: 'See all lessons' }}
@@ -102,11 +112,10 @@ export default function Home() {
       </Section>
 
       <Section
-        tinted
         title="This query looks right. It returns nobody."
         lead="Press Check answer to see why, then fix it. Every problem explains its classic mistakes like this."
       >
-        <div className="grid gap-6 rounded-xl border bg-background p-4 sm:p-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-8">
+        <div className="grid gap-6 panel p-4 sm:p-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-8">
           <div className="space-y-4">
             <h3 className="text-xl">{question.title}</h3>
             <p>
@@ -136,7 +145,7 @@ export default function Home() {
         <ProblemTable problems={pickProblems()} />
       </Section>
 
-      <Section tinted title="Then get ready for the interview itself">
+      <Section title="Then get ready for the interview itself">
         <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
           <Feature icon={Timer} href={paths.mock} title="Mock round">
             Five questions in 40 minutes, with no hints until the end.
@@ -177,13 +186,12 @@ type SectionProps = {
   title: string;
   lead?: string;
   more?: { href: string; text: string };
-  tinted?: boolean;
   children: ReactNode;
 };
-function Section({ title, lead, more, tinted, children }: SectionProps) {
+function Section({ title, lead, more, children }: SectionProps) {
   return (
-    <section className={tinted ? 'border-y bg-muted' : undefined}>
-      <Container className="py-16 sm:py-20">
+    <section>
+      <Container className="py-10 sm:py-14">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
           <div className="max-w-2xl">
             <h2 className="text-2xl sm:text-3xl">{title}</h2>

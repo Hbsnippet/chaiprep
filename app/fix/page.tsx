@@ -1,5 +1,6 @@
 import { Container, PageHeader } from '@/components/layout';
 import { Rows } from '@/components/lists';
+import { ListStart } from '@/components/practice-lists';
 import { FIXES } from '@/content/fixes';
 import { QUESTIONS } from '@/content/questions';
 import { pageMeta } from '@/lib/seo';
@@ -24,9 +25,11 @@ export default function FixesPage() {
         title="Fix the query"
         lead="Each query runs without an error and still gives a wrong answer. Find the bug before it reaches a report."
         back={{ href: paths.problems, text: 'Problems' }}
-      />
+      >
+        <ListStart rows={rows} start="Fix your first query" />
+      </PageHeader>
       <Container className="py-8">
-        <Rows rows={rows} className="max-w-3xl overflow-hidden rounded-xl border bg-card" />
+        <Rows rows={rows} className="max-w-3xl overflow-hidden panel" />
       </Container>
     </>
   );

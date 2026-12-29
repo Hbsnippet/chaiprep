@@ -73,7 +73,7 @@ WHERE n = 1;
 + Rank in a CTE, filter outside it.
 + Ask about ties.
 
-# windows | Compare with the row before: LAG and LEAD | 8 | mom-growth,dept-share | Measure change from one period to the next
+# windows | Compare with the row before: LAG and LEAD | 8 | mom-growth,dept-share,order-gap | Measure change from one period to the next
 `LAG(col)` reads the row before. `LEAD(col)` reads the row after.
 ```run retail
 WITH monthly AS (
@@ -173,7 +173,7 @@ FROM employees;
 + Divide by the earlier value.
 + Watch for missing months.
 
-# frames | Running totals and moving averages | 8 | running-total,pareto | Add up as you go with window frames
+# frames | Running totals and moving averages | 8 | running-total,pareto,moving-average | Add up as you go with window frames
 Put `ORDER BY` inside `OVER` and a sum becomes a running total.
 ```run company
 WITH sales AS (
@@ -320,7 +320,7 @@ WHERE n = 1;
 + Always add a tie-break.
 + After a clean-up, add a `UNIQUE` rule.
 
-# recursive | Recursive queries: trees and date lists | 8 | | Walk an org chart and fill in missing dates
+# recursive | Recursive queries: trees and date lists | 8 | whole-team | Walk an org chart and fill in missing dates
 Who is above whom, all the way to the top? You do not know how many levels there are, so you cannot write a fixed number of joins. A **recursive CTE** repeats until nothing new turns up.
 ```run company
 WITH RECURSIVE org AS (
@@ -407,7 +407,7 @@ SELECT name FROM team;
 + A start, `UNION ALL`, and a repeating half.
 + Use it for trees, number lists and date lists.
 
-# gaps | Streaks: gaps and islands | 8 | | Find runs of days in a row
+# gaps | Streaks: gaps and islands | 8 | buying-streak | Find runs of days in a row
 "What is each user's longest streak of daily logins?" This is a favourite hard question. There is one trick to learn.
 Number the days. In a streak, the date and the number both go up by one, so **the date minus the number stays the same**.
 ```run company
@@ -498,7 +498,7 @@ For many users, add `PARTITION BY user_id` to the window and `user_id` to the `G
 + `LEAD` finds the gaps.
 + Remove repeats first.
 
-# median | Medians and percentiles | 7 | quartile,above-avg | Describe data that averages hide
+# median | Medians and percentiles | 7 | quartile,above-avg,median-order | Describe data that averages hide
 Ten people earn 50,000 and one earns 5 million. The average says 500,000. The **median**, the middle value, says 50,000. Use it for pay, prices and waiting times.
 ```run company
 WITH numbered AS (

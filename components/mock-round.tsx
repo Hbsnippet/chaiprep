@@ -291,7 +291,7 @@ function MockResult({ mock, questions, spoken }: Content & { mock: Mock }) {
               {right} of {sql.length} right
             </span>
           </div>
-          <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+          <ul className="divide-y overflow-hidden panel">
             {sql.map((x) => row(x.id, paths.problem(x.id), x.title, sqlRow(x)))}
           </ul>
         </section>
@@ -302,7 +302,7 @@ function MockResult({ mock, questions, spoken }: Content & { mock: Mock }) {
               {answered} of {says.length} answered
             </span>
           </div>
-          <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+          <ul className="divide-y overflow-hidden panel">
             {says.map((x) => row(x.id, paths.spoken(x.id), x.title, sayRow(x)))}
           </ul>
           <p className="mt-3 text-sm text-muted-foreground">

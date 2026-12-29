@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { DATASETS } from '@/content/datasets';
 import { FIXES } from '@/content/fixes';
 import { INTERVIEW } from '@/content/interview';
+import { LISTS } from '@/content/practice-lists';
 import { QUESTIONS } from '@/content/questions';
 import { getLessons } from '@/lib/course';
 import { COMPANIES } from '@/lib/problems';
@@ -16,6 +17,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     paths.baPath,
     paths.sqlTypes,
     paths.problems,
+    paths.lists,
+    ...LISTS.map((l) => paths.list(l.id)),
     paths.fixes,
     paths.companies,
     paths.interview,

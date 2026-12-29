@@ -58,12 +58,12 @@ export function Search() {
       <Button
         variant="outline"
         aria-label="Search"
-        className="text-muted-foreground max-sm:border-transparent! max-sm:bg-transparent! max-sm:px-2.5 max-sm:text-foreground xl:w-44 xl:justify-start"
+        className="rounded-full text-muted-foreground max-sm:bg-transparent! max-sm:px-2.5 max-sm:text-foreground xl:w-44 xl:justify-start"
         onClick={() => setOpen(true)}
       >
         <SearchIcon />
         <span className="max-xl:hidden">Search</span>
-        <kbd className="ml-auto rounded-sm border bg-muted px-1.5 font-mono text-xs max-xl:hidden">Ctrl K</kbd>
+        <kbd className="ml-auto rounded-sm bg-card px-1.5 font-mono text-xs max-xl:hidden">Ctrl K</kbd>
       </Button>
       <CommandDialog
         open={open}

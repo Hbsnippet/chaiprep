@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { InLists } from '@/components/in-lists';
 import { Container, Crumbs } from '@/components/layout';
 import { Spoken } from '@/components/spoken';
 import { Button } from '@/components/ui/button';
@@ -35,6 +36,9 @@ export default async function SpokenPage({ params }: PageProps<'/interview/[id]'
       <h1 className="text-3xl">{q.q}</h1>
       <p className="mt-3 mb-8 text-muted-foreground">{q.role.map((r) => ROLES[r]).join(', ')}</p>
       <Spoken question={q} />
+      <div className="mt-6">
+        <InLists item={`spoken:${id}`} />
+      </div>
       <div className="mt-10 border-t pt-6">
         <Button asChild variant="outline" size="lg">
           <Link href={paths.spoken(next.id)}>

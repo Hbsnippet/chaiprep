@@ -29,13 +29,13 @@ export default function BusinessAnalystPage() {
       <Container className="grid items-start gap-10 py-10 lg:grid-cols-2">
         <section>
           <h2 className="mb-4 text-2xl">Lessons</h2>
-          <Rows ordered rows={lessons.map(lessonRow)} className="overflow-hidden rounded-xl border bg-card" />
+          <Rows ordered rows={lessons.map(lessonRow)} className="overflow-hidden panel" />
         </section>
         <section>
           <h2 className="mb-4 text-2xl">Spoken questions for this role</h2>
           <Rows
             rows={spoken.map((q) => ({ type: 'spoken', id: q.id, title: q.q }))}
-            className="overflow-hidden rounded-xl border bg-card"
+            className="overflow-hidden panel"
           />
         </section>
       </Container>

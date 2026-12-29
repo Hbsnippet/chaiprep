@@ -2,15 +2,19 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Container, Crumbs } from '@/components/layout';
 import { LevelBadge } from '@/components/marks';
+import { InLists } from '@/components/in-lists';
+import { Rows } from '@/components/lists';
 import { ProblemTable } from '@/components/problem-table';
 import { Schema } from '@/components/schema';
 import { Md } from '@/components/text';
 import { Workspace } from '@/components/workspace';
 import { DATASETS } from '@/content/datasets';
+import { FIXES } from '@/content/fixes';
 import { QUESTIONS } from '@/content/questions';
 import { LEVELS, ROLES, TOPICS } from '@/content/topics';
-import { getLesson } from '@/lib/course';
+import { getLesson, getLessons } from '@/lib/course';
 import { PROBLEMS, QUESTION_ORDER } from '@/lib/problems';
+import { toRow } from '@/lib/practice-lists';
 import { pageMeta } from '@/lib/seo';
 import { paths } from '@/lib/site';
 import { tablesFor } from '@/lib/tables';
@@ -23,7 +27,7 @@ export async function generateMetadata({ params }: PageProps<'/problems/[id]'>) 
   const q = QUESTIONS.find((x) => x.id === id);
   if (!q) return {};
   return pageMeta({
-    title: `${q.title} (SQL problem)`,
+    title: `${q.title}: SQL interview question`,
     description: `${LEVELS[q.level]} SQL interview problem. ${q.ask}`,
     path: paths.problem(id),
   });
@@ -38,6 +42,17 @@ export default async function ProblemPage({ params }: PageProps<'/problems/[id]'
   if (!question) notFound();
   const { so, role, ask, topic, level, ...exercise } = question;
   const tables = tablesFor(question.db);
+  // the lesson, the broken version of this query if there is one, and our problems from the same lessons
+  const near = getLessons().filter((l) => l.id === topic || l.questions.includes(id));
+  const ids = new Set([
+    ...QUESTIONS.filter((q) => q.topic === topic).map((q) => q.id),
+    ...near.flatMap((l) => l.questions),
+  ]);
+  const sameSkill = [
+    ...near.slice(0, 2).map((l) => toRow('lesson:' + l.id)),
+    ...FIXES.filter((f) => f.id === id).map((f) => toRow('fix:' + f.id)),
+    ...[...ids].filter((x) => x !== id).slice(0, 4).map((x) => toRow('problem:' + x)), // prettier-ignore
+  ];
   const similar = PROBLEMS.filter((p) => p.site !== 'us' && p.topic === topic)
     .sort((a, b) => Math.abs(a.level - level) - Math.abs(b.level - level))
     .slice(0, 4);
@@ -61,6 +76,7 @@ export default async function ProblemPage({ params }: PageProps<'/problems/[id]'
             Stuck? Read <Link href={paths.lesson(topic)}>{getLesson(topic)!.title}</Link>. The data is{' '}
             <Link href={paths.dataset(question.db)}>{DATASETS[question.db].name}</Link>.
           </p>
+          <InLists item={`problem:${id}`} />
         </div>
         <div className="min-w-0">
           <Workspace
@@ -73,6 +89,12 @@ export default async function ProblemPage({ params }: PageProps<'/problems/[id]'
           />
         </div>
       </div>
+      {sameSkill.length > 0 && (
+        <section className="mt-16">
+          <h2 className="mb-4 text-xl">Practise the same skill</h2>
+          <Rows rows={sameSkill} className="overflow-hidden panel" />
+        </section>
+      )}
       {similar.length > 0 && (
         <section className="mt-16">
           <h2 className="mb-4 text-xl">More on {inSentence(TOPICS[topic])}, on other sites</h2>

@@ -1,4 +1,4 @@
-# nulls | NULL, and the queries it breaks | 8 | not-managers,never-bought,guest-revenue | Spot the NULL traps interviewers like
+# nulls | NULL, and the queries it breaks | 8 | not-managers,never-bought,guest-revenue,quiet-months | Spot the NULL traps interviewers like
 You know that NULL means unknown. Now see how it quietly changes answers.
 ## Three answers, not two
 A test in SQL can be true, false or **unknown**. `WHERE` keeps only true.
@@ -178,7 +178,7 @@ GROUP BY m.name;
 + Give each copy of the table its own short name.
 + Use `>` between ids to get each pair once.
 
-# setops | Stack results: UNION, INTERSECT, EXCEPT | 7 | | Combine or compare two lists
+# setops | Stack results: UNION, INTERSECT, EXCEPT | 7 | headcount-total,lost-customers | Combine or compare two lists
 A join adds columns side by side. `UNION` stacks rows on top of each other. Both queries need the same number of columns, with matching types.
 ```run company
 SELECT name AS label, 'person' AS kind
@@ -438,7 +438,7 @@ WHERE rate > 15;
 + Say what one row means at each step.
 + Run each step alone before you add the next.
 
-# pivot | Turn rows into columns | 7 | cancel-rate,weekend | Build a report table with one column per category
+# pivot | Turn rows into columns | 7 | cancel-rate,weekend,visitor-pivot | Build a report table with one column per category
 Reports often want months down the side and categories across the top. This is a **pivot**. The method that works in every database is one `SUM(CASE ...)` per column.
 ```run web
 SELECT month,
@@ -526,7 +526,7 @@ GROUP BY visitor_type;
 + One `SUM(CASE ...)` for each output column.
 + For rates, put the condition on both sides of the division.
 
-# cleaning | Check data before you trust it | 8 | dup-lines,price-check | Find duplicates, odd values and gaps
+# cleaning | Check data before you trust it | 8 | dup-lines,price-check,guest-revenue | Find duplicates, odd values and gaps
 Good analysts look for problems first. Four checks catch most of them.
 ## 1. Size and range
 ```run retail

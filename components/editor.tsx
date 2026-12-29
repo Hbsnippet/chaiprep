@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Copy, RotateCcw } from 'lucide-react';
+import { Check, Copy, RotateCcw, X } from 'lucide-react';
 import type { EditorView } from '@codemirror/view';
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
 import { Sql } from '@/components/text';
@@ -10,11 +10,13 @@ import { cn } from '@/lib/utils';
 
 function Frame({
   title,
+  mark,
   actions,
   children,
   miss,
 }: {
   title: string;
+  mark?: 'right' | 'wrong';
   actions: ReactNode;
   children: ReactNode;
   miss?: boolean;
@@ -27,7 +29,17 @@ function Frame({
       )}
     >
       <div className="flex min-h-11 items-center justify-between gap-2 border-b bg-card pr-1.5 pl-4 text-sm">
-        <span className="truncate font-medium text-muted-foreground">{title}</span>
+        <span
+          className={cn(
+            'flex min-w-0 items-center gap-2 text-muted-foreground',
+            mark === 'right' && 'text-good',
+            mark === 'wrong' && 'text-bad',
+          )}
+        >
+          {mark === 'right' && <Check className="size-4 shrink-0" aria-hidden="true" />}
+          {mark === 'wrong' && <X className="size-4 shrink-0" aria-hidden="true" />}
+          {title}
+        </span>
         <span className="flex shrink-0">{actions}</span>
       </div>
       {children}
@@ -185,9 +197,10 @@ export function Editor({ id, label, value, onChange, onRun, reset, tables = NO_T
 }
 
 /** SQL that is only for reading, such as the MySQL version of an example. */
-export function ReadOnlySql({ title, children }: { title: string; children: string }) {
+type ReadOnlyProps = { title: string; mark?: 'right' | 'wrong'; children: string };
+export function ReadOnlySql({ title, mark, children }: ReadOnlyProps) {
   return (
-    <Frame title={title} actions={<CopyButton text={children} />}>
+    <Frame title={title} mark={mark} actions={<CopyButton text={children} />}>
       <SqlBlock className="px-4 py-3">{children}</SqlBlock>
     </Frame>
   );

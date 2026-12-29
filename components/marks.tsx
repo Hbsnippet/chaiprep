@@ -1,5 +1,4 @@
 import { Circle, CircleCheck, CircleDot, CircleMinus, CircleX } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import { LEVELS } from '@/content/topics';
 import type { Level } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -27,10 +26,10 @@ export function Mark({ kind, label, decorative, className }: MarkProps) {
 }
 
 const LEVEL_STYLE: Record<Level, string> = {
-  1: 'bg-good-soft text-good',
-  2: 'bg-warn-soft text-warn',
-  3: 'bg-bad-soft text-bad',
+  1: 'text-easy',
+  2: 'text-medium',
+  3: 'text-hard',
 };
 export function LevelBadge({ level }: { level: Level }) {
-  return <Badge className={LEVEL_STYLE[level]}>{LEVELS[level]}</Badge>;
+  return <span className={cn('text-sm font-medium', LEVEL_STYLE[level])}>{LEVELS[level]}</span>;
 }

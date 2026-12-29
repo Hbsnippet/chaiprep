@@ -33,7 +33,7 @@ export default async function DatasetPage({ params }: PageProps<'/datasets/[id]'
       </PageHeader>
       <Playground db={id} tables={tablesFor(id)} start={d.start} runNow />
       {d.brief && (
-        <div className="border-t bg-muted">
+        <div className="border-t">
           <Container className="grid gap-10 py-12 lg:grid-cols-[3fr_2fr]">
             <section>
               <h2 className="text-2xl">{d.brief.title}</h2>
