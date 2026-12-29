@@ -145,8 +145,9 @@ export type Problem = {
   companies: string[];
   /** Needs LeetCode Premium. Then href is the free question to open instead, when there is one. */
   premium?: boolean;
-  /** The free question that trains the same skill, and a close match in English. */
-  similar?: { title: string; href: string };
+  /** For a question on a Chinese site: what it asks, in English. */
+  hint?: string;
+  /** A close match in English, where href is a Chinese one. */
   english?: string;
   href: string;
   words: string;

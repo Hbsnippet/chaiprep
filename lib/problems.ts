@@ -9,9 +9,12 @@ import { companiesOf, companyId } from '@/lib/companies';
 import { paths } from '@/lib/site';
 import type { Level, Problem, SiteId } from '@/lib/types';
 
-const FREE = new Map(
-  [...NOWCODER, ...NOWCODER_BASICS].map(([key, id, title]) => [key, { title, href: nowcoderUrl(id) }]),
-);
+const NC = [
+  ...NOWCODER.map(([key, id, , , , , hint]) => ({ key, id, hint })),
+  ...NOWCODER_BASICS.map(([key, id, , hint]) => ({ key, id, hint })),
+];
+const SIMILAR = new Map(NC.map(({ key, id, hint }) => [key, { hint, href: nowcoderUrl(id) }]));
+const HINTS = new Map(NC.map(({ id, hint }) => [id, hint]));
 
 /* One list of problems: ours and the ones we link to on other sites. LeetCode's Premium ones come last. */
 export const PROBLEMS: Problem[] = [
@@ -33,12 +36,13 @@ export const PROBLEMS: Problem[] = [
       level,
       topic,
       companies: site === 'lc' ? (LEETCODE_COMPANIES[slug] ?? []) : companiesOf(company),
+      hint: HINTS.get(slug),
       href: SITES[site].url(slug),
       words: '',
     })),
   ),
   ...LEETCODE_PREMIUM.map(([slug, title, level, topic, nowcoder, datalemur]): Problem => {
-    const similar = FREE.get(nowcoder);
+    const similar = SIMILAR.get(nowcoder);
     const english = datalemur && SITES.dl.url(datalemur);
     return {
       id: `lc:${slug}`,
@@ -48,10 +52,10 @@ export const PROBLEMS: Problem[] = [
       topic,
       companies: LEETCODE_COMPANIES[slug] ?? [],
       premium: true,
-      similar,
       english,
       href: similar?.href ?? english ?? SITES.lc.url(slug),
-      words: similar?.title ?? '',
+      hint: similar?.hint,
+      words: '',
     };
   }),
 ];

@@ -175,7 +175,7 @@ dl: [
 ["senior-managers-reportees", "Senior Managers", 3, "selfjoin", "Google"],
 ["total-utilization-time", "Server Utilization Time", 3, "windows", "Amazon"]
 ],
-nc: NOWCODER.map(([, ...row]) => row),
+nc: NOWCODER.map(([, id, title, level, topic, company]) => [id, title, level, topic, company]),
 hr: [
 ["revising-the-select-query", "Revising the Select Query I", 1, "select"],
 ["revising-the-select-query-2", "Revising the Select Query II", 1, "select"],

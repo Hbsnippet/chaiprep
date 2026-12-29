@@ -1,6 +1,6 @@
 'use client';
 
-import { ExternalLink, Star } from 'lucide-react';
+import { ExternalLink, Languages, Star } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { LevelBadge, Mark } from '@/components/marks';
@@ -18,6 +18,15 @@ export function ProblemTable({ problems, empty }: { problems: Problem[]; empty?:
   const progress = useProgress();
   return (
     <div className="overflow-hidden panel">
+      {problems.some((p) => p.hint) && (
+        <p className="flex gap-2 border-b px-4 py-3 text-sm text-muted-foreground">
+          <Languages className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <span>
+            To read a Chinese site in Chrome, open its three dots menu and choose Translate. The line under each problem
+            says what it asks.
+          </span>
+        </p>
+      )}
       <div
         aria-hidden="true"
         className="hidden grid-cols-[2.5rem_1fr_10rem_5rem_2.5rem] items-center gap-4 border-b px-4 py-3 text-sm font-medium text-muted-foreground md:grid"
@@ -92,7 +101,12 @@ function ProblemRow({ problem: p, progress }: { problem: Problem; progress: Save
           <PremiumNote problem={p} />
         ) : (
           <p className="text-sm text-muted-foreground">
-            {[SITE_NAMES[p.site], companyText(p.companies)].filter(Boolean).join(' · ')}
+            {[SITE_NAMES[p.site], companyText(p.companies), p.hint && 'Chinese site'].filter(Boolean).join(' · ')}
+            {p.hint && (
+              <>
+                <span className="mt-1 block text-foreground/85">{p.hint}</span>
+              </>
+            )}
           </p>
         )}
       </div>
@@ -116,19 +130,24 @@ function ProblemRow({ problem: p, progress }: { problem: Problem; progress: Save
   );
 }
 
-/** Under a LeetCode Premium problem: which question on another site opens instead. */
-function PremiumNote({ problem: { similar, english, companies } }: { problem: Problem }) {
+/** Under a LeetCode Premium problem: which question on another site opens instead, and what it asks. */
+function PremiumNote({ problem: { hint, english, companies } }: { problem: Problem }) {
   let text = 'Locked on LeetCode';
-  if (similar) text = `Similar on NowCoder: ${similar.title}`;
+  if (hint) text = 'Similar on NowCoder · Chinese site';
   else if (english) text = 'Opens a close match on DataLemur';
   return (
     <p className="text-sm text-muted-foreground">
       {['LeetCode Premium', companyText(companies)].filter(Boolean).join(' · ')}
       <br />
       {text}
-      {similar && english && (
+      {hint && (
         <>
-          {'. '}
+          <span className="mt-1 block text-foreground/85">{hint}</span>
+        </>
+      )}
+      {hint && english && (
+        <>
+          <br />
           <a
             href={english}
             target="_blank"
