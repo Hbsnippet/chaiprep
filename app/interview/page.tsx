@@ -5,7 +5,7 @@ import { INTERVIEW } from '@/content/interview';
 import type { Row } from '@/lib/rows';
 import { pageMeta } from '@/lib/seo';
 import { paths } from '@/lib/site';
-import type { SpokenQuestion } from '@/lib/types';
+import type { Role, SpokenQuestion } from '@/lib/types';
 
 export const metadata = pageMeta({
   title: 'Data analyst and business analyst interview questions',
@@ -14,10 +14,13 @@ export const metadata = pageMeta({
   path: paths.interview,
 });
 
+const theory = (q: SpokenQuestion) => q.kind === 'SQL';
+const only = (q: SpokenQuestion, role: Role) => !theory(q) && q.role.length === 1 && q.role[0] === role;
 const ROLE_LISTS = [
-  ['Both roles', (q: SpokenQuestion) => q.role.length === 2],
-  ['Data analyst', (q: SpokenQuestion) => q.role.length === 1 && q.role[0] === 'da'],
-  ['Business analyst', (q: SpokenQuestion) => q.role.length === 1 && q.role[0] === 'ba'],
+  ['SQL theory', theory],
+  ['Both roles', (q: SpokenQuestion) => !theory(q) && q.role.length === 2],
+  ['Data analyst', (q: SpokenQuestion) => only(q, 'da')],
+  ['Business analyst', (q: SpokenQuestion) => only(q, 'ba')],
 ] as const;
 
 const ROWS = INTERVIEW.map((q): Row => ({ type: 'spoken', id: q.id, title: q.q }));

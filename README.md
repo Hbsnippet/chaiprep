@@ -52,7 +52,7 @@ Being told "wrong answer" teaches you nothing. **Sqlprep shows you the mistake b
 **Five questions, 40 minutes, no hints.** Three in SQL, two spoken. [Start a mock round →](https://hbsnippet.github.io/sqlprep/mock/)
 
 ### 💬 Know what to say, not just what to type
-**18 spoken questions**, each with a strong answer and what weak ones get wrong. [Practise out loud →](https://hbsnippet.github.io/sqlprep/interview/)
+**33 spoken questions**, each with a strong answer and what weak ones get wrong. [Practise out loud →](https://hbsnippet.github.io/sqlprep/interview/)
 
 ### 💼 Going for business analyst?
 **A 12-lesson path** on requirements, stakeholders and the SQL you need. [Take the path →](https://hbsnippet.github.io/sqlprep/business-analyst/)
