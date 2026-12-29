@@ -31,6 +31,27 @@ export const TOPICS: Record<TopicId, string> = {
   metricdrop: 'Metric drops',
 };
 
+/* The longer name, for the page of a topic and for search engines. */
+export const TOPIC_NAMES: Record<TopicId, string> = {
+  select: 'SQL SELECT and WHERE',
+  groupby: 'SQL GROUP BY',
+  having: 'SQL HAVING',
+  joins: 'SQL JOIN',
+  fanout: 'SQL join and double counting',
+  nulls: 'SQL NULL',
+  case: 'SQL CASE WHEN',
+  text: 'SQL text function',
+  dates: 'SQL date',
+  setops: 'SQL UNION and EXCEPT',
+  subqueries: 'SQL subquery and CTE',
+  ranking: 'SQL ranking',
+  windows: 'SQL window function',
+  selfjoin: 'SQL self join',
+  cleaning: 'SQL data cleaning',
+  cohorts: 'SQL cohort and retention',
+  metricdrop: 'SQL metric drop',
+};
+
 export const LEVELS: Record<Level, string> = { 1: 'Easy', 2: 'Medium', 3: 'Hard' };
 export const ROLES: Record<Role, string> = { da: 'Data analyst', ba: 'Business analyst' };
 export const SQL_TYPE_NAMES: Record<SqlType, string> = { sqlite: 'SQLite', my: 'MySQL', pg: 'PostgreSQL', ms: 'SQL Server' };

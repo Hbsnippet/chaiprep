@@ -24,6 +24,12 @@ export type Progress = {
   ex: Record<string, number>;
   /** common mistakes made, as "problem:number of the trap", and how often */
   slips: Record<string, At & { n: number }>;
+  /** checked answers, as "problem:time", newest hundred */
+  runs: Record<string, At & { ok: 0 | 1; sql: string }>;
+  /** the person's own notes on a problem */
+  notes: Record<string, At & { text: string }>;
+  /** how many things were finished on a day, as "2026-12-29" */
+  days: Record<string, number>;
   /** when the person last cleared everything */
   reset: number;
 };
@@ -35,7 +41,23 @@ export type SaveStatus = 'guest' | 'connecting' | 'account' | 'failed';
 const KEY = 'sqlprep:v1';
 const DRAFTS = 'sqlprep:drafts';
 
-const PARTS: Part[] = ['solved', 'so', 'seen', 'lessons', 'said', 'tries', 'ext', 'star', 'ex', 'slips'];
+const PARTS: Part[] = [
+  'solved',
+  'so',
+  'seen',
+  'lessons',
+  'said',
+  'tries',
+  'ext',
+  'star',
+  'ex',
+  'slips',
+  'runs',
+  'notes',
+  'days',
+];
+const MAX_RUNS = 100;
+const MAX_SQL = 800; // the account keeps 200 kB for each person
 const empty = (): Progress => ({
   solved: {},
   so: {},
@@ -47,6 +69,9 @@ const empty = (): Progress => ({
   star: {},
   ex: {},
   slips: {},
+  runs: {},
+  notes: {},
+  days: {},
   reset: 0,
 });
 
@@ -90,10 +115,12 @@ export function merge(one: unknown, two: unknown): Progress {
       const q = y[id];
       if (p === undefined || q === undefined) to[id] = p ?? q;
       else if (typeof p === 'number' || typeof q === 'number')
-        to[id] = part === 'tries' ? Math.max(+p, +q) : Math.min(+p, +q);
+        to[id] = part === 'tries' || part === 'days' ? Math.max(+p, +q) : Math.min(+p, +q);
       else to[id] = p.at >= q.at ? p : q;
     }
   }
+  const runs = Object.entries(out.runs);
+  if (runs.length > MAX_RUNS) out.runs = Object.fromEntries(runs.sort((x, y) => y[1].at - x[1].at).slice(0, MAX_RUNS));
   return out;
 }
 
@@ -161,7 +188,23 @@ function change(next: Progress) {
 /* ---------- changing it ---------- */
 export function mark<P extends Part>(part: P, id: string, value: Progress[P][string]) {
   const s = getProgress();
-  change({ ...s, [part]: { ...s[part], [id]: value } });
+  const next = { ...s, [part]: { ...s[part], [id]: value } };
+  const today = dayOf(Date.now());
+  if (finishes(part, value) && !(part === 'said' && s.said[id] && dayOf(s.said[id].at) === today)) {
+    // ticking a second point of the same spoken answer is not a second thing
+    next.days = { ...s.days, [today]: (activity(s)[today] ?? 0) + 1 };
+  }
+  change(next);
+}
+/** True for something finished, which counts for the streak. A right answer counts through `runs`, also the second time. */
+function finishes(part: Part, value: unknown) {
+  if (part === 'said' || part === 'ex') return true;
+  if (part === 'runs') return !!(value as { ok: 0 | 1 }).ok;
+  return (part === 'lessons' || part === 'ext') && !!(value as Flag).on;
+}
+export function saveRun(id: string, sql: string, ok: boolean) {
+  const at = Date.now();
+  mark('runs', `${id}:${at}`, { at, ok: ok ? 1 : 0, sql: sql.slice(0, MAX_SQL) });
 }
 export const flag = (part: 'lessons' | 'ext' | 'star', id: string, on: boolean) =>
   mark(part, id, { at: Date.now(), on: on ? 1 : 0 });
@@ -283,3 +326,50 @@ export const isStarred = (s: Progress, id: string) => !!s.star[id]?.on;
 /** Everything finished: lessons, our problems, and the ones ticked by hand. */
 export const countDone = (s: Progress) =>
   Object.keys(s.solved).length + [...Object.values(s.lessons), ...Object.values(s.ext)].filter((x) => x.on).length;
+
+export type Run = { at: number; ok: 0 | 1; sql: string };
+/** The checked answers of one problem, newest first. */
+export const runsOf = (s: Progress, id: string): Run[] =>
+  Object.entries(s.runs)
+    .filter(([key]) => key.startsWith(id + ':'))
+    .map(([, run]) => run)
+    .sort((a, b) => b.at - a.at);
+
+/* ---------- days and streaks ---------- */
+/** The day of a moment where the person is, as "2026-12-29". */
+export function dayOf(at: number) {
+  const d = new Date(at);
+  return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+}
+export const dayBefore = (day: string, n = 1) => {
+  const [y, m, d] = day.split('-').map(Number);
+  return dayOf(new Date(y, m - 1, d - n, 12).getTime()); // noon, so that a clock change cannot skip a day
+};
+
+/** Things finished on each day. Days from before this was counted are worked out from what is saved. */
+export function activity(s: Progress): Record<string, number> {
+  const found: Record<string, number> = {};
+  const times = [
+    ...Object.values(s.solved).map((x) => x.at),
+    ...[...Object.values(s.lessons), ...Object.values(s.ext)].filter((x) => x.on).map((x) => x.at),
+    ...Object.values(s.said).map((x) => x.at),
+    ...Object.values(s.ex),
+  ];
+  for (const at of times) found[dayOf(at)] = (found[dayOf(at)] ?? 0) + 1;
+  for (const [day, n] of Object.entries(s.days)) found[day] = Math.max(found[day] ?? 0, n);
+  return found;
+}
+
+/** Days in a row up to today. A day that has only just begun does not break it. */
+export function streaks(active: Record<string, number>, today: string) {
+  let now = 0;
+  for (let d = active[today] ? today : dayBefore(today); active[d]; d = dayBefore(d)) now++;
+  let best = 0;
+  for (const day of Object.keys(active)) {
+    if (active[dayBefore(day)]) continue; // not the first day of a run
+    let n = 0;
+    for (let d = day; active[d]; d = dayBefore(d, -1)) n++;
+    best = Math.max(best, n);
+  }
+  return { now, best };
+}

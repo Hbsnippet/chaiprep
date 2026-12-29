@@ -4,6 +4,7 @@ import { FIXES } from '@/content/fixes';
 import { INTERVIEW } from '@/content/interview';
 import { LISTS } from '@/content/practice-lists';
 import { QUESTIONS } from '@/content/questions';
+import { TOPICS } from '@/content/topics';
 import { getLessons } from '@/lib/course';
 import { COMPANIES } from '@/lib/problems';
 import { paths, SITE_URL } from '@/lib/site';
@@ -18,6 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     paths.sqlTypes,
     paths.problems,
     paths.lists,
+    ...Object.keys(TOPICS).map(paths.topic),
     ...LISTS.map((l) => paths.list(l.id)),
     paths.fixes,
     paths.companies,

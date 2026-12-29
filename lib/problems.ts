@@ -1,8 +1,9 @@
 import 'server-only';
 import { ELSEWHERE, SITES } from '@/content/other-sites';
 import { QUESTIONS } from '@/content/questions';
+import { TOPICS } from '@/content/topics';
 import { paths } from '@/lib/site';
-import type { Problem, SiteId } from '@/lib/types';
+import type { Level, Problem, SiteId } from '@/lib/types';
 
 /* One list of problems: ours and the ones we link to on other sites. */
 export const PROBLEMS: Problem[] = [
@@ -38,6 +39,15 @@ export const COMPANIES: Company[] = [...new Set(PROBLEMS.flatMap((p) => p.compan
     problems: PROBLEMS.filter((p) => p.company === name).sort((a, b) => a.level - b.level),
   }))
   .sort((a, b) => b.problems.length - a.problems.length || a.name.localeCompare(b.name));
+
+/** Our own questions for the question of the day. */
+export type ProblemInfo = QuestionLink & { level: Level; topic: string };
+export const PROBLEM_INFO: ProblemInfo[] = QUESTIONS.map(({ id, title, level, topic }) => ({
+  id,
+  title,
+  level,
+  topic: TOPICS[topic],
+}));
 
 /** Our own questions from easy to hard, for "Next question" links. */
 export type QuestionLink = { id: string; title: string };

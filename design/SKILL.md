@@ -15,7 +15,7 @@ The logo is three rows of a table with the middle one picked in orange. The home
 
 ## Colours
 
-They are at the top of `app/globals.css`. Use the names, never a fixed colour. Most people use dark mode, so look at it first.
+They are at the top of `app/globals.css`. Use the names, never a fixed colour. The site opens in dark mode for everyone, and stays light only for people who switch it. So look at dark first.
 
 | Name | Light | Dark | For |
 |---|---|---|---|
@@ -53,6 +53,8 @@ Use what is there before making something new.
 - `components/ui/`: buttons, inputs, dialogs, sheets and so on from shadcn/ui. Add more from the same place.
 - `components/layout.tsx`: `Container`, `PageHeader` and `Crumbs`. Every page starts with one of them.
 - `components/lists.tsx` and `problem-table.tsx`: lists are rows in one card, never a grid of loose cards.
+- `components/problem-tools.tsx`: the bar above a problem (previous, next, random, stopwatch, save, share) and its tabs: Description, Solution, Submissions, Notes.
+- `components/daily.tsx` and `activity.tsx`: the question of the day, the streak, the year of activity and the badges.
 - `components/practice-lists.tsx`: the practice lists as cards, and the button that goes to the next thing in a list.
 - `components/message.tsx`: every answer from Run and Check answer. The title says what happened, and the text says what to do next.
 - `components/marks.tsx`: a green check for done, an amber half circle for tried, a red cross for wrong, an empty ring for not done.

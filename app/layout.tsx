@@ -26,22 +26,19 @@ export const metadata: Metadata = {
   },
 };
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#282828' },
-  ],
+  themeColor: '#282828',
 };
 
-// Sets light or dark before anything is painted: the saved choice, or else what the device uses.
+// Dark is the default. This sets light before anything is painted, for people who chose it.
 const themeScript = `(function(){var t;try{t=localStorage.getItem('sqlprep:theme')}catch(e){}
-document.documentElement.dataset.theme=t==='light'||t==='dark'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'})()`;
+document.documentElement.dataset.theme=t==='light'?t:'dark'})()`;
 
 /** Visitor counts from Cloudflare Web Analytics, without cookies. Only the live site sets the token. */
 const analyticsToken = process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en" data-theme="dark" className={`${inter.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

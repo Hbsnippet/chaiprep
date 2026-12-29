@@ -9,7 +9,7 @@ import { ResultGrid } from '@/components/result-grid';
 import { Md } from '@/components/text';
 import { Button } from '@/components/ui/button';
 import { check, run } from '@/lib/engine';
-import { getProgress, mark, setDraft, useDraft, useProgress } from '@/lib/progress';
+import { getProgress, mark, saveRun, setDraft, useDraft, useProgress } from '@/lib/progress';
 import type { QuestionLink } from '@/lib/problems';
 import { paths } from '@/lib/site';
 import { isBlank } from '@/lib/text';
@@ -129,6 +129,7 @@ export function Workspace({
       return;
     }
     const s = getProgress();
+    saveRun(q.id, sql.trim(), right);
     mark('tries', q.id, (s.tries[q.id] || 0) + 1);
     if (mode === 'problem' && !verdict.ok && verdict.slip !== undefined) {
       const slip = `${q.id}:${verdict.slip}`;

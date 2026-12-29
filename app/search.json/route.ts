@@ -2,11 +2,11 @@ import { DATASETS } from '@/content/datasets';
 import { FIXES } from '@/content/fixes';
 import { INTERVIEW } from '@/content/interview';
 import { LISTS } from '@/content/practice-lists';
-import { STAGES, TOPICS } from '@/content/topics';
+import { STAGES, TOPIC_NAMES, TOPICS } from '@/content/topics';
 import { getLessons } from '@/lib/course';
 import { COMPANIES, PROBLEMS } from '@/lib/problems';
 import { paths } from '@/lib/site';
-import type { SearchGroup } from '@/lib/types';
+import type { SearchGroup, TopicId } from '@/lib/types';
 
 /** Everything the search box can find. It is fetched when someone first opens the search. */
 export const dynamic = 'force-static';
@@ -24,6 +24,14 @@ export function GET() {
         text: p.title,
         href: p.href,
         note: TOPICS[p.topic],
+      })),
+    },
+    {
+      name: 'Topics',
+      items: (Object.keys(TOPICS) as TopicId[]).map((id) => ({
+        text: `${TOPIC_NAMES[id]} questions`,
+        href: paths.topic(id),
+        note: 'Topic',
       })),
     },
     {

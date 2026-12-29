@@ -2,8 +2,10 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Container, Crumbs } from '@/components/layout';
 import { LevelBadge } from '@/components/marks';
+import { SqlBlock } from '@/components/editor';
 import { InLists } from '@/components/in-lists';
 import { Rows } from '@/components/lists';
+import { ProblemBar, ProblemTabs } from '@/components/problem-tools';
 import { ProblemTable } from '@/components/problem-table';
 import { Schema } from '@/components/schema';
 import { Md } from '@/components/text';
@@ -57,27 +59,58 @@ export default async function ProblemPage({ params }: PageProps<'/problems/[id]'
     .sort((a, b) => Math.abs(a.level - level) - Math.abs(b.level - level))
     .slice(0, 4);
   return (
-    <Container className="py-6 lg:py-8">
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <div className="space-y-5">
-          <div>
-            <Crumbs back={{ href: paths.problems, text: 'Problems' }} here={TOPICS[topic]} />
-            <h1 className="text-2xl">{question.title}</h1>
-            <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-              <LevelBadge level={level} />
-              {role.map((r) => ROLES[r]).join(', ')}
-            </p>
-          </div>
-          <p className="text-lg">
-            <Md>{ask}</Md>
-          </p>
-          <Schema tables={tables} />
-          <p className="prose-links text-sm text-muted-foreground">
-            Stuck? Read <Link href={paths.lesson(topic)}>{getLesson(topic)!.title}</Link>. The data is{' '}
-            <Link href={paths.dataset(question.db)}>{DATASETS[question.db].name}</Link>.
-          </p>
-          <InLists item={`problem:${id}`} />
-        </div>
+    <Container className="py-4 lg:py-6">
+      <ProblemBar id={id} order={QUESTION_ORDER} />
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <ProblemTabs
+          key={id}
+          id={id}
+          title={question.title}
+          description={
+            <>
+              <div>
+                <Crumbs back={{ href: paths.topic(topic), text: TOPICS[topic] }} here={question.title} />
+                <h1 className="text-2xl">{question.title}</h1>
+                <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                  <LevelBadge level={level} />
+                  {role.map((r) => ROLES[r]).join(', ')}
+                </p>
+              </div>
+              <p className="text-lg">
+                <Md>{ask}</Md>
+              </p>
+              <Schema tables={tables} />
+              <p className="prose-links text-sm text-muted-foreground">
+                Stuck? Read <Link href={paths.lesson(topic)}>{getLesson(topic)!.title}</Link>. The data is{' '}
+                <Link href={paths.dataset(question.db)}>{DATASETS[question.db].name}</Link>.
+              </p>
+              <InLists item={`problem:${id}`} />
+            </>
+          }
+          solution={
+            <>
+              <div>
+                <h2 className="mb-3 text-lg">One right answer</h2>
+                <SqlBlock className="rounded-lg border bg-code px-4 py-3">{question.sql}</SqlBlock>
+                <p className="mt-3">
+                  <Md>{question.why}</Md>
+                </p>
+              </div>
+              {question.traps.length > 0 && (
+                <div>
+                  <h2 className="mb-3 text-lg">Common mistakes</h2>
+                  <ul className="list-disc space-y-2 pl-5 marker:text-muted-foreground">
+                    {question.traps.map((trap) => (
+                      <li key={trap.sql}>
+                        <Md>{trap.why}</Md>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </>
+          }
+        />
         <div className="min-w-0">
           <Workspace
             exercise={exercise}

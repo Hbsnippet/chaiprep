@@ -45,6 +45,9 @@ Being told "wrong answer" teaches you nothing. **Sqlprep shows you the mistake b
 ### 🗂️ Know what to practise
 **Three lists to follow from top to bottom:** [Business Analyst 25](https://hbsnippet.github.io/sqlprep/lists/business-analyst-25/), [SQL interview in 7 days](https://hbsnippet.github.io/sqlprep/lists/sql-interview-7-days/) and [common JOIN mistakes](https://hbsnippet.github.io/sqlprep/lists/join-mistakes/).
 
+### 🔥 Come back every day
+**A question of the day, a streak and badges.** Every answer you check is kept, next to your own notes.
+
 ### 🐞 Catch the bug before your boss does
 **12 queries that run perfectly and give the wrong answer.** Find out why. [Fix a query →](https://hbsnippet.github.io/sqlprep/fix/)
 

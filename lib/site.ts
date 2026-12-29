@@ -17,6 +17,7 @@ export const paths = {
   stageTest: (id: string) => `/test/${id}/`,
   problems: '/problems/',
   problem: (id: string) => `/problems/${id}/`,
+  topic: (id: string) => `/topics/${id}/`,
   fixes: '/fix/',
   fix: (id: string) => `/fix/${id}/`,
   companies: '/companies/',

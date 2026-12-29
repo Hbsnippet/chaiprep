@@ -1,10 +1,12 @@
 import { Account } from '@/components/account';
+import { Activity, Badges } from '@/components/activity';
 import { Container, PageHeader } from '@/components/layout';
 import { Mistakes, NextStep, ProgressFigures, TopicBars } from '@/components/progress-view';
 import { INTERVIEW } from '@/content/interview';
 import { QUESTIONS } from '@/content/questions';
 import { TOPICS } from '@/content/topics';
 import { getLessons } from '@/lib/course';
+import { LIST_CARDS } from '@/lib/practice-lists';
 import { PROBLEMS } from '@/lib/problems';
 import { pageMeta } from '@/lib/seo';
 import { paths } from '@/lib/site';
@@ -32,6 +34,14 @@ export default function ProgressPage() {
           outside={PROBLEMS.filter((p) => p.site !== 'us').map(({ id, site }) => ({ id, site }))}
           questionCount={QUESTIONS.length}
           spokenCount={INTERVIEW.length}
+        />
+        <Activity />
+        <Badges
+          hard={QUESTIONS.filter((q) => q.level === 3).map((q) => q.id)}
+          lists={LIST_CARDS}
+          stage={getLessons()
+            .filter((l) => l.stage === 'start')
+            .map((l) => l.id)}
         />
         <Mistakes problems={QUESTIONS.map(({ id, title, traps }) => ({ id, title, traps: traps.map((t) => t.why) }))} />
         <div className="grid items-start gap-12 lg:grid-cols-2">

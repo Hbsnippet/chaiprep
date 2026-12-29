@@ -23,7 +23,9 @@ function otherTab(key: string, value: unknown) {
   page.dispatchEvent(Object.assign(new Event('storage'), { key, newValue: value === null ? null : box.get(key) }));
 }
 
-const { connect, disconnect, flush, getProgress, getDraft, mark, setDraft } = await import('../lib/progress.ts');
+import { daily } from '../lib/daily.ts';
+const { activity, connect, dayOf, disconnect, flush, getProgress, getDraft, mark, runsOf, saveRun, setDraft, streaks } =
+  await import('../lib/progress.ts');
 const solve = (id: string) => mark('solved', id, { at: Date.now(), help: 0 });
 const ids = (p: unknown) => Object.keys((p as Progress | undefined)?.solved ?? {}).sort();
 const solved = (...list: string[]) => ({ solved: Object.fromEntries(list.map((id) => [id, { at: 1, help: 0 }])) });
@@ -131,4 +133,27 @@ test('typing in another tab does not undo what is typed here', () => {
   assert.deepEqual(JSON.parse(box.get('sqlprep:drafts')!), { joins: 'SELECT 2', aov: 'SELECT 3' });
   otherTab('sqlprep:drafts', {});
   assert.equal(getDraft('aov'), undefined);
+});
+
+test('days, streaks and checked answers', () => {
+  otherTab(KEY, null); // start from nothing
+  const active = { '2026-02-27': 1, '2026-02-28': 2, '2026-03-01': 1, '2026-03-05': 1, '2026-03-06': 1 };
+  assert.deepEqual(streaks(active, '2026-03-06'), { now: 2, best: 3 });
+  assert.deepEqual(streaks(active, '2026-03-07'), { now: 2, best: 3 }, 'today has only just begun');
+  assert.deepEqual(streaks(active, '2026-03-08'), { now: 0, best: 3 });
+  const today = dayOf(Date.now());
+  saveRun('aov', 'SELECT 1', false);
+  assert.equal(activity(getProgress())[today], undefined, 'a wrong answer does not count');
+  for (let i = 0; i < 120; i++) mark('runs', `old:${i}`, { at: i, ok: 0, sql: '' });
+  assert.equal(Object.keys(getProgress().runs).length, 100);
+  assert.equal(runsOf(getProgress(), 'aov').length, 1, 'the newest are kept');
+  mark('said', 'say-no', { at: Date.now(), n: 0, of: 4 });
+  mark('said', 'say-no', { at: Date.now(), n: 1, of: 4 });
+  assert.equal(activity(getProgress())[today], 1);
+});
+
+test('the question of the day changes every day and comes round to all', () => {
+  const all = ['a', 'b', 'c', 'd'].map((id) => ({ id }));
+  const days = ['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02'];
+  assert.equal(new Set(days.map((d) => daily(all, d).id)).size, 4);
 });

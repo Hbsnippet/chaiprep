@@ -2,9 +2,10 @@ import { DATASETS } from '@/content/datasets';
 import { INTERVIEW } from '@/content/interview';
 import { LISTS } from '@/content/practice-lists';
 import { QUESTIONS } from '@/content/questions';
-import { LEVELS, STAGES } from '@/content/topics';
+import { LEVELS, STAGES, TOPIC_NAMES, TOPICS } from '@/content/topics';
 import { getLessons } from '@/lib/course';
 import { paths, SITE_URL } from '@/lib/site';
+import type { TopicId } from '@/lib/types';
 
 /** A plain map of the site for AI assistants, in the format of llmstxt.org. */
 export const dynamic = 'force-static';
@@ -25,6 +26,8 @@ export function GET() {
     link('Questions by company', paths.companies),
     link('Mock round', paths.mock, 'five questions in 40 minutes'),
     link('Compare SQL types', paths.sqlTypes, 'the same job in SQLite, MySQL, PostgreSQL and SQL Server'),
+    '## Questions by topic',
+    ...(Object.keys(TOPICS) as TopicId[]).map((id) => link(`${TOPIC_NAMES[id]} questions`, paths.topic(id))),
     ...STAGES.flatMap((s) => [
       `## Lessons: ${s.title}`,
       ...lessons.filter((l) => l.stage === s.id).map((l) => link(l.title, paths.lesson(l.id), l.goal)),

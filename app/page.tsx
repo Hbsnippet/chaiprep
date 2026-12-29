@@ -11,6 +11,7 @@ import {
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { CourseSteps } from '@/components/course';
+import { DailyCard } from '@/components/daily';
 import { JoinDemo } from '@/components/join-demo';
 import { Container } from '@/components/layout';
 import { ListCards, SolveButton } from '@/components/practice-lists';
@@ -27,7 +28,7 @@ import { STAGES } from '@/content/topics';
 import { getBaPath, getSqlPath } from '@/lib/course';
 import { oldLinksScript } from '@/lib/old-links';
 import { LIST_CARDS } from '@/lib/practice-lists';
-import { PROBLEMS, QUESTION_ORDER } from '@/lib/problems';
+import { PROBLEM_INFO, PROBLEMS, QUESTION_ORDER } from '@/lib/problems';
 import { pageMeta } from '@/lib/seo';
 import { paths } from '@/lib/site';
 import { tablesFor } from '@/lib/tables';
@@ -94,6 +95,10 @@ export default function Home() {
           <JoinDemo />
         </Container>
       </section>
+
+      <Container className="pt-10">
+        <DailyCard questions={PROBLEM_INFO} />
+      </Container>
 
       <Section
         title="Know what to practise"

@@ -2,12 +2,15 @@ import { Building2, Wrench } from 'lucide-react';
 import Link from 'next/link';
 import { Container, PageHeader } from '@/components/layout';
 import { ListCards, SolveButton } from '@/components/practice-lists';
+import { DailyCard } from '@/components/daily';
+import { RandomButton } from '@/components/problem-tools';
+import { TopicChips } from '@/components/topic-chips';
 import { ProblemBrowser } from '@/components/problem-browser';
 import { ProblemTotals } from '@/components/problem-table';
 import { Button } from '@/components/ui/button';
 import { SITES } from '@/content/other-sites';
 import { LIST_CARDS } from '@/lib/practice-lists';
-import { PROBLEMS, QUESTION_ORDER } from '@/lib/problems';
+import { PROBLEM_INFO, PROBLEMS, QUESTION_ORDER } from '@/lib/problems';
 import { pageMeta } from '@/lib/seo';
 import { paths } from '@/lib/site';
 
@@ -28,6 +31,7 @@ export default function ProblemsPage() {
         <ProblemTotals problems={counted} />
         <div className="mt-6 flex flex-wrap items-center gap-2">
           <SolveButton order={QUESTION_ORDER} />
+          <RandomButton order={QUESTION_ORDER} />
           <Button asChild size="lg" variant="ghost">
             <Link href={paths.companies}>
               <Building2 />
@@ -43,9 +47,14 @@ export default function ProblemsPage() {
         </div>
       </PageHeader>
       <Container className="py-8">
+        <DailyCard quiet questions={PROBLEM_INFO} className="mb-10" />
         <section className="mb-10">
           <h2 className="mb-4 text-xl">Practice lists</h2>
           <ListCards lists={LIST_CARDS} />
+        </section>
+        <section className="mb-10">
+          <h2 className="mb-4 text-xl">Topics</h2>
+          <TopicChips />
         </section>
         <h2 className="mb-4 text-xl">All problems</h2>
         <ProblemBrowser problems={PROBLEMS} />

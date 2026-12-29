@@ -4,18 +4,6 @@ import { SQL_TYPE_NAMES } from '@/content/topics';
 
 /* Small settings that live in the browser, as React hooks. The second value of each is what the server renders. */
 
-export function useMedia(query: string, onServer = false) {
-  return useSyncExternalStore(
-    (f) => {
-      const m = matchMedia(query);
-      m.addEventListener('change', f);
-      return () => m.removeEventListener('change', f);
-    },
-    () => matchMedia(query).matches,
-    () => onServer,
-  );
-}
-
 function setting<T extends string>(key: string, valid: (v: string) => v is T, fallback: T) {
   let value: T | null = null;
   const listeners = new Set<() => void>();
@@ -53,6 +41,6 @@ function setting<T extends string>(key: string, valid: (v: string) => v is T, fa
 /** The type of SQL that lessons show first. */
 export const sqlType = setting<SqlType>('sqlprep:sql', (v): v is SqlType => v in SQL_TYPE_NAMES, 'sqlite');
 
-/** Light, dark, or auto to follow the device. The script in app/layout.tsx applies it before the first paint. */
-export type Theme = 'auto' | 'light' | 'dark';
-export const theme = setting<Theme>('sqlprep:theme', (v): v is Theme => v === 'light' || v === 'dark', 'auto');
+/** Dark, unless the person chose light. The script in app/layout.tsx applies it before the first paint. */
+export type Theme = 'light' | 'dark';
+export const theme = setting<Theme>('sqlprep:theme', (v): v is Theme => v === 'light' || v === 'dark', 'dark');

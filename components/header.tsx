@@ -13,14 +13,14 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { loginOn, startLogin } from '@/lib/account';
-import { theme, useMedia } from '@/lib/browser';
+import { theme } from '@/lib/browser';
 import { countDone, useProgress, useSaveStatus } from '@/lib/progress';
 import { paths, REPO_URL } from '@/lib/site';
 import { cn } from '@/lib/utils';
 
 const NAV: { href: string; text: string; also?: string[] }[] = [
   { href: paths.lessons, text: 'Learn', also: [paths.baPath, paths.sqlTypes, '/test/'] },
-  { href: paths.problems, text: 'Problems', also: [paths.fixes, paths.companies] },
+  { href: paths.problems, text: 'Problems', also: [paths.fixes, paths.companies, '/topics/'] },
   { href: paths.lists, text: 'Lists' },
   { href: paths.datasets, text: 'Datasets' },
   { href: paths.interview, text: 'Interview questions' },
@@ -164,19 +164,13 @@ function ProgressLink() {
 
 function ThemeButton() {
   const chosen = theme.use();
-  const deviceDark = useMedia('(prefers-color-scheme: dark)');
-  const dark = chosen === 'auto' ? deviceDark : chosen === 'dark';
+  const dark = chosen === 'dark';
   useEffect(() => {
     // Reads the choice itself: while the page starts up, `chosen` is still what the server rendered.
-    // Until someone presses the button, follow the device, also when it changes at sunset.
-    const device = matchMedia('(prefers-color-scheme: dark)');
-    const apply = () => {
-      const now = theme.get();
-      document.documentElement.dataset.theme = now === 'auto' ? (device.matches ? 'dark' : 'light') : now;
-    };
-    apply();
-    device.addEventListener('change', apply);
-    return () => device.removeEventListener('change', apply);
+    const now = theme.get();
+    document.documentElement.dataset.theme = now;
+    // the bar around the page on phones
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', now === 'dark' ? '#282828' : '#ffffff');
   }, [chosen]);
   const change = () => theme.set(dark ? 'light' : 'dark');
   return (
