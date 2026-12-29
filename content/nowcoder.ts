@@ -72,5 +72,4 @@ export const NOWCODER_BASICS: [key: string, id: string, title: string][] = [
 ["median", "165d88474d434597bcd2af8bf72b24f1", "Find the median from grouped counts"],
 ["gap", "9dcc0eebb8394e79ada1d4d4e979d73c", "Longest gap between two attempts"],
 ["split", "98aad5807cf34a3b960cc8a70ce03f53", "Count items stored in one text column"],
-["half", "3e598a2dcd854db8b1a3c48e5904fe1c", "Users in the top 50% by rate"],
 ];
