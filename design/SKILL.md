@@ -11,7 +11,7 @@ CodeUnlocked is a practice site with a SQL course. It should look like one that 
 
 The theme uses LeetCode's design tokens, because people who prepare for interviews already know how to read them: a dark grey page, lighter filled cards without lines, one orange, blue links, and the three colours for easy, medium and hard. The values were measured in a screenshot of leetcode.com and compared with its public token names (`dark-layer-1`, `brand-orange` and so on). Where a colour is too weak for small text, ours is a little darker or lighter. Only the tokens are the same. The layout, name, logo, words and pictures are ours, and none of LeetCode's code, artwork or brand goes on the site.
 
-The logo is three rows of a table with the middle one picked in orange. The home page opens with two cards, DSA first and SQL second. Only the DSA button is orange.
+The logo is an open lock with a code prompt (`>`) on it, and only the shackle is orange. It is drawn in `components/logo.tsx` and `public/icon.svg`; change `favicon.ico`, `apple-icon.png` and `share.png` with them. The home page opens with two cards, DSA first and SQL second. Only the DSA button is orange.
 
 ## Colours
 

@@ -21,7 +21,7 @@ import { cn } from '@/lib/utils';
 const NAV: { href: string; text: string; also?: string[] }[] = [
   { href: paths.dsa, text: 'DSA' },
   { href: paths.problems, text: 'SQL', also: [paths.fixes, paths.companies, '/topics/'] },
-  { href: paths.lessons, text: 'Learn SQL', also: [paths.baPath, paths.sqlTypes, '/test/'] },
+  { href: paths.lessons, text: 'Learn', also: [paths.baPath, paths.sqlTypes, '/test/'] },
   { href: paths.lists, text: 'Lists' },
   { href: paths.datasets, text: 'Datasets' },
   { href: paths.interview, text: 'Interview' },

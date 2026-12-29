@@ -38,7 +38,7 @@ export function Footer() {
               {SITE_NAME}
             </Link>
             <p className="mt-3 max-w-xs text-muted-foreground">
-              LeetCode DSA and SQL questions by company, with free matches for Premium ones. No account needed.
+              LeetCode DSA and SQL questions by company, with free matches for most Premium ones. No account needed.
             </p>
           </div>
           {Object.entries(LINKS).map(([title, links]) => (
