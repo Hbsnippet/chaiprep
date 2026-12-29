@@ -3,7 +3,7 @@ import { Inter, JetBrains_Mono } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { Footer } from '@/components/footer';
 import { Header } from '@/components/header';
-import { asset, SITE_URL } from '@/lib/site';
+import { asset, SITE_URL, SITE_NAME } from '@/lib/site';
 import './globals.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
@@ -11,11 +11,11 @@ const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains' }
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: 'Sqlprep', template: '%s | Sqlprep' },
-  applicationName: 'Sqlprep',
-  authors: [{ name: 'Sqlprep', url: SITE_URL }],
-  creator: 'Sqlprep',
-  publisher: 'Sqlprep',
+  title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
+  applicationName: SITE_NAME,
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
   robots: { index: true, follow: true }, // pages that should stay out of search results say so themselves
   icons: {
     icon: [

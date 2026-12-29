@@ -2,18 +2,18 @@
 
 <img src="public/icon.svg" width="72" alt="">
 
-# Sqlprep
+# CodeUnlocked
 
-### Learn SQL and pass the analyst interview
+### Every LeetCode question, with free matches for most Premium ones
 
-Go from your first `SELECT` to interview-ready, on real data, right in your browser.<br>
+4,156 LeetCode questions in DSA and SQL. Pick your company, solve, tick it off.<br>
 Free. No login. Nothing to set up.
 
-## [Start learning →](https://hbsnippet.github.io/sqlprep/)
+## [Start solving →](https://hbsnippet.github.io/sqlprep/)
 
-[Lessons](https://hbsnippet.github.io/sqlprep/lessons/) · [Problems](https://hbsnippet.github.io/sqlprep/problems/) · [Mock interview](https://hbsnippet.github.io/sqlprep/mock/) · [Companies](https://hbsnippet.github.io/sqlprep/companies/)
+[DSA questions](https://hbsnippet.github.io/sqlprep/dsa/) · [SQL questions](https://hbsnippet.github.io/sqlprep/problems/) · [SQL lessons](https://hbsnippet.github.io/sqlprep/lessons/) · [Mock interview](https://hbsnippet.github.io/sqlprep/mock/) · [Companies](https://hbsnippet.github.io/sqlprep/companies/)
 
-<a href="https://hbsnippet.github.io/sqlprep/"><img src="public/share.png" alt="Sqlprep showing a JOIN that leaves out a department, and explaining why"></a>
+<a href="https://hbsnippet.github.io/sqlprep/"><img src="public/share.png" alt="CodeUnlocked: every LeetCode question, with free matches for most Premium ones"></a>
 
 </div>
 
@@ -30,20 +30,20 @@ WHERE employee_id NOT IN (
 
 No error, no warning, just an empty result. One `NULL` in `manager_id` is enough to break it, and this is the kind of trap interviewers love.
 
-Being told "wrong answer" teaches you nothing. **Sqlprep shows you the mistake behind it**, so you don't make it in the interview.
+Being told "wrong answer" teaches you nothing. **CodeUnlocked shows you the mistake behind it**, so you don't make it in the interview.
 
 **[Try to fix it →](https://hbsnippet.github.io/sqlprep/problems/not-managers/)**
 
 ## Everything you need to get ready
 
-### 📘 Learn it from zero
+### 🧠 Get through the coding round
+**Every LeetCode question that is not SQL**, 3,833 of them, by company, topic and level. For 488 of the 578 Premium ones you get a free question to open instead: the same one, or a similar one, and the list says which. [See the DSA list →](https://hbsnippet.github.io/sqlprep/dsa/)
+
+### 📘 Learn SQL from zero
 **51 short lessons** in five stages, 5 to 10 minutes each. Read a little, run a real query, check yourself. Pick SQLite, MySQL, PostgreSQL or SQL Server and the lessons show the commands for it. [See the lessons →](https://hbsnippet.github.io/sqlprep/lessons/)
 
 ### 🧩 Practise on data that fights back
 **46 problems of our own**, 36 of them on real store orders and website visits, complete with missing customers, cancellations and odd charges. Add every LeetCode SQL problem and picks from DataLemur, NowCoder and HackerRank and you have **476 in one list** to tick off, with a company search. [Solve one →](https://hbsnippet.github.io/sqlprep/problems/)
-
-### 🧠 Coding round too?
-**Every LeetCode DSA question**, 3,747 of them, by company, topic and level. For 488 of the 548 Premium ones you get a free question to open instead. [See the DSA list →](https://hbsnippet.github.io/sqlprep/dsa/)
 
 ### 🗂️ Know what to practise
 **Three lists to follow from top to bottom:** [Business Analyst 25](https://hbsnippet.github.io/sqlprep/lists/business-analyst-25/), [SQL interview in 7 days](https://hbsnippet.github.io/sqlprep/lists/sql-interview-7-days/) and [common JOIN mistakes](https://hbsnippet.github.io/sqlprep/lists/join-mistakes/).
@@ -75,4 +75,4 @@ Your first lesson takes less than 10 minutes.
 ---
 
 <sub>[Report a problem or share an idea](https://github.com/Hbsnippet/sqlprep/issues) · [For developers](docs/DEVELOPMENT.md) · [Credits](docs/CREDITS.md)<br>
-Real data: Online Retail II and Online Shoppers Purchasing Intention, UCI Machine Learning Repository, CC BY 4.0, changed for practice. Sqlprep is not connected to the companies or practice sites it mentions.</sub>
+Real data: Online Retail II and Online Shoppers Purchasing Intention, UCI Machine Learning Repository, CC BY 4.0, changed for practice. CodeUnlocked is not connected to the companies or practice sites it mentions.</sub>

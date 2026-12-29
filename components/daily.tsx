@@ -47,7 +47,7 @@ export function DailyCard({ questions, className }: DailyProps) {
           {q?.topic}
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 md:mt-auto">
-          <Button asChild size="lg" variant={done ? 'outline' : 'default'}>
+          <Button asChild size="lg" variant={done ? 'outline' : 'secondary'}>
             <Link href={q ? paths.problem(q.id) : paths.problems}>
               {done ? (
                 <>

@@ -1,4 +1,4 @@
-# How Sqlprep works
+# How CodeUnlocked works
 
 Every page is built ahead of time. There is no backend of our own: SQL runs in the visitor's browser.
 

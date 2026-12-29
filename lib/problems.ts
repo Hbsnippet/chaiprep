@@ -66,6 +66,14 @@ export const PROBLEMS: Problem[] = [
   }),
 ];
 
+/** The order of the SQL list: LeetCode's, linked to most companies first, then ours and the other sites from easy to hard. */
+export const LEETCODE_FIRST = [...PROBLEMS].sort(
+  (a, b) =>
+    +(b.site === 'lc') - +(a.site === 'lc') ||
+    (a.site === 'lc' ? b.companies.length - a.companies.length : 0) ||
+    a.level - b.level,
+);
+
 /** Every company in the list, the ones with most problems first. */
 export type Company = { id: string; name: string; problems: Problem[] };
 export const COMPANIES: Company[] = [...new Set(PROBLEMS.flatMap((p) => p.companies))]

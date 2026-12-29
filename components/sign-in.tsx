@@ -25,7 +25,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { emailLink, loginMethods, loginOn, profile, signInWith, signOut, useAccount } from '@/lib/account';
-import { paths } from '@/lib/site';
+import { paths, SITE_NAME } from '@/lib/site';
 
 const errorText = (e: unknown, fallback: string) => (e instanceof Error && e.message) || fallback;
 
@@ -134,7 +134,7 @@ function SignInDialog() {
       </DialogTrigger>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
-          <DialogTitle>Sign in to Sqlprep</DialogTitle>
+          <DialogTitle>Sign in to {SITE_NAME}</DialogTitle>
           <DialogDescription>
             Keep your progress on every device. What you did as a guest comes with you.
           </DialogDescription>

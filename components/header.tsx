@@ -15,16 +15,16 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { loginOn, startLogin } from '@/lib/account';
 import { theme } from '@/lib/browser';
 import { countDone, useProgress, useSaveStatus } from '@/lib/progress';
-import { paths, REPO_URL } from '@/lib/site';
+import { paths, REPO_URL, SITE_NAME } from '@/lib/site';
 import { cn } from '@/lib/utils';
 
 const NAV: { href: string; text: string; also?: string[] }[] = [
-  { href: paths.lessons, text: 'Learn', also: [paths.baPath, paths.sqlTypes, '/test/'] },
-  { href: paths.problems, text: 'SQL', also: [paths.fixes, paths.companies, '/topics/'] },
   { href: paths.dsa, text: 'DSA' },
+  { href: paths.problems, text: 'SQL', also: [paths.fixes, paths.companies, '/topics/'] },
+  { href: paths.lessons, text: 'Learn SQL', also: [paths.baPath, paths.sqlTypes, '/test/'] },
   { href: paths.lists, text: 'Lists' },
   { href: paths.datasets, text: 'Datasets' },
-  { href: paths.interview, text: 'Interview questions' },
+  { href: paths.interview, text: 'Interview' },
   { href: paths.mock, text: 'Mock round' },
 ];
 
@@ -62,7 +62,7 @@ export function Header() {
           className="flex items-center gap-2.5 text-lg font-semibold tracking-tight sm:mr-2 xl:mr-4"
         >
           <Logo />
-          Sqlprep
+          {SITE_NAME}
         </Link>
         <nav aria-label="Main" className="hidden gap-1 text-[0.95rem] lg:flex">
           {links('px-2 py-2')}
@@ -133,7 +133,7 @@ function StarLink({ stars }: { stars: string }) {
             href={REPO_URL}
             target="_blank"
             rel="noopener"
-            aria-label={stars ? `Star Sqlprep on GitHub, stars: ${stars}` : 'Star Sqlprep on GitHub'}
+            aria-label={stars ? `Star ${SITE_NAME} on GitHub, stars: ${stars}` : `Star ${SITE_NAME} on GitHub`}
           >
             <FaGithub className="size-5" aria-hidden="true" />
             {stars && <span className="tabular-nums">{stars}</span>}

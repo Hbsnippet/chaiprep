@@ -4,11 +4,12 @@ import { ArrowRight, Check } from 'lucide-react';
 import { LevelBadge } from '@/components/marks';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
+import { groupsOf } from '@/content/topics';
 import { flag, problemDone, useProgress } from '@/lib/progress';
-import type { DsaProblem } from '@/lib/types';
+import type { ListedProblem } from '@/lib/types';
 
-/** The next DSA question to do, already chosen. questions: in the order to do them. */
-export function DsaNext({ questions }: { questions: DsaProblem[] }) {
+/** The next LeetCode question to do, already chosen. questions: free ones, in the order to do them. */
+export function NextQuestion({ questions }: { questions: ListedProblem[] }) {
   const progress = useProgress();
   const done = questions.filter((q) => problemDone(progress, q)).length;
   const q = questions.find((q) => !problemDone(progress, q)) ?? questions[0];
@@ -19,7 +20,7 @@ export function DsaNext({ questions }: { questions: DsaProblem[] }) {
         <h2 className="mt-1 text-2xl leading-tight">{q.title}</h2>
         <p className="mt-2 flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
           <LevelBadge level={q.level} />
-          {q.groups[0]}
+          {groupsOf(q)[0]}
         </p>
         <div className="mt-4 max-w-xs">
           {done > 0 && <Progress className="mb-1.5" value={(done / questions.length) * 100} aria-hidden="true" />}

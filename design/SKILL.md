@@ -1,17 +1,17 @@
 ---
 name: sqlprep-design
-description: Use when adding or changing any Sqlprep page. LeetCode's design tokens, our own name and logo, Inter, shadcn/ui parts.
+description: Use when adding or changing any CodeUnlocked page. LeetCode's design tokens, our own name and logo, Inter, shadcn/ui parts.
 ---
 
-# Sqlprep design
+# CodeUnlocked design
 
-Sqlprep is a learning site. It should look like one that people already know how to use: clear type, plain cards, quiet colour, and nothing that competes with the lesson or the query.
+CodeUnlocked is a practice site with a SQL course. It should look like one that people already know how to use: clear type, plain cards, quiet colour, and nothing that competes with the lesson or the query.
 
 ## The idea
 
 The theme uses LeetCode's design tokens, because people who prepare for interviews already know how to read them: a dark grey page, lighter filled cards without lines, one orange, blue links, and the three colours for easy, medium and hard. The values were measured in a screenshot of leetcode.com and compared with its public token names (`dark-layer-1`, `brand-orange` and so on). Where a colour is too weak for small text, ours is a little darker or lighter. Only the tokens are the same. The layout, name, logo, words and pictures are ours, and none of LeetCode's code, artwork or brand goes on the site.
 
-The logo is three rows of a table with the middle one picked in orange. The home page opens with a real query where the changed word, and the row it brings back, are highlighted the same way.
+The logo is three rows of a table with the middle one picked in orange. The home page opens with two cards, DSA first and SQL second. Only the DSA button is orange.
 
 ## Colours
 
@@ -56,9 +56,9 @@ Use what is there before making something new.
 - `components/problem-tools.tsx`: the bar above a problem (previous, next, random, stopwatch, save, share) and its tabs: Description, Solution, Submissions, Notes.
 - `components/daily.tsx` and `activity.tsx`: the question of the day, the streak, the year of activity and the badges.
 - `components/company-picker.tsx`: the company filter, a dropdown you type into.
-- `components/next-up.tsx`: the one call to action on the problem list: a question already chosen, and "Solve it now".
+- `components/next-question.tsx`: the one call to action on both problem lists: a LeetCode question already chosen, and "Solve it now".
 - `components/problem-browser.tsx`: company, All/Free/Premium, level, topic group and status. Keep it at five. The DSA list adds one box, to find a problem by name or number.
-- `components/dsa-next.tsx`: the same call to action for DSA. `components/list-switch.tsx`: SQL or DSA, above the title of both lists.
+- `components/list-switch.tsx`: DSA or SQL, above the title of both lists.
 - `components/practice-lists.tsx`: the practice lists as cards, and the button that goes to the next thing in a list.
 - `components/message.tsx`: every answer from Run and Check answer. The title says what happened, and the text says what to do next.
 - `components/marks.tsx`: a green check for done, an amber half circle for tried, a red cross for wrong, an empty ring for not done.
@@ -69,7 +69,7 @@ Use what is there before making something new.
 
 ## Motion
 
-Motion shows what just changed: `highlight` draws over a picked word, `pop` bounces a tick or star that was just tapped, `grow` fills a bar by the problem just solved. The home page query switches to LEFT JOIN once by itself. Nothing loops, and all of it is off for people who ask for less motion.
+Motion shows what just changed: `highlight` draws over a picked word, `pop` bounces a tick or star that was just tapped, `grow` fills a bar by the problem just solved. Nothing loops, and all of it is off for people who ask for less motion.
 
 ## Words
 

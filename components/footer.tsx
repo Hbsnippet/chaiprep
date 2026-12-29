@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Container } from '@/components/layout';
 import { Logo } from '@/components/logo';
 import { LISTS } from '@/content/practice-lists';
-import { paths, REPO_URL } from '@/lib/site';
+import { paths, REPO_URL, SITE_NAME } from '@/lib/site';
 
 const LINKS: Record<string, [text: string, href: string][]> = {
   Learn: [
@@ -11,8 +11,8 @@ const LINKS: Record<string, [text: string, href: string][]> = {
     ['Compare SQL types', paths.sqlTypes],
   ],
   Practise: [
-    ['SQL problems', paths.problems],
     ['DSA problems', paths.dsa],
+    ['SQL problems', paths.problems],
     ...LISTS.map((l): [string, string] => [l.title, paths.list(l.id)]),
     ['Fix the query', paths.fixes],
     ['Questions by company', paths.companies],
@@ -35,10 +35,10 @@ export function Footer() {
           <div className="sm:col-span-3 lg:col-span-1">
             <Link href={paths.home} className="flex w-fit items-center gap-2.5 text-lg font-semibold tracking-tight">
               <Logo />
-              Sqlprep
+              {SITE_NAME}
             </Link>
             <p className="mt-3 max-w-xs text-muted-foreground">
-              Learn SQL, solve real problems and practise the interview. Free, with no account needed.
+              LeetCode DSA and SQL questions by company, with free matches for Premium ones. No account needed.
             </p>
           </div>
           {Object.entries(LINKS).map(([title, links]) => (

@@ -155,7 +155,7 @@ export type Problem = {
   words: string;
 };
 
-/** A LeetCode algorithm problem, in the DSA list. */
+/** A LeetCode problem that is not SQL, in the DSA list. */
 export type DsaProblem = Pick<Problem, 'id' | 'title' | 'level' | 'companies' | 'premium' | 'href'> & {
   site: 'lc';
   /** From the most particular topic to the most general one. */

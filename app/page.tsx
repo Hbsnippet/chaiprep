@@ -1,5 +1,6 @@
 import {
   ArrowRight,
+  Binary,
   BriefcaseBusiness,
   Database,
   FileUp,
@@ -12,9 +13,8 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { CourseSteps } from '@/components/course';
 import { DailyCard } from '@/components/daily';
-import { JoinDemo } from '@/components/join-demo';
 import { Container } from '@/components/layout';
-import { ListCards, SolveButton } from '@/components/practice-lists';
+import { ListCards } from '@/components/practice-lists';
 import { ProblemTable } from '@/components/problem-table';
 import { Schema } from '@/components/schema';
 import { Md } from '@/components/text';
@@ -25,40 +25,41 @@ import { Workspace } from '@/components/workspace';
 import { INTERVIEW } from '@/content/interview';
 import { QUESTIONS } from '@/content/questions';
 import { STAGES } from '@/content/topics';
-import { DSA_COMPANIES, DSA_COUNTS } from '@/lib/dsa';
+import { DSA, DSA_COMPANIES, DSA_COUNTS } from '@/lib/dsa';
 import { getBaPath, getSqlPath } from '@/lib/course';
 import { oldLinksScript } from '@/lib/old-links';
 import { LIST_CARDS } from '@/lib/practice-lists';
-import { PROBLEM_INFO, PROBLEMS, QUESTION_ORDER } from '@/lib/problems';
+import { COMPANIES, LEETCODE_FIRST, PROBLEM_INFO, PROBLEMS, QUESTION_ORDER } from '@/lib/problems';
 import { pageMeta } from '@/lib/seo';
-import { paths } from '@/lib/site';
+import { paths, SITE_NAME } from '@/lib/site';
 import { tablesFor } from '@/lib/tables';
 import { plural } from '@/lib/text';
 
+const SQL_LEETCODE = PROBLEMS.filter((p) => p.site === 'lc');
+/** Premium SQL ones that open a free question somewhere else. */
+const SQL_MATCHED = SQL_LEETCODE.filter((p) => p.premium && (p.hint || p.english)).length;
+const DSA_MATCHED = DSA_COUNTS.same + DSA_COUNTS.similar;
+const number = (n: number) => n.toLocaleString('en');
+const ALL = number(DSA_COUNTS.all + SQL_LEETCODE.length);
+const TITLE = `${SITE_NAME}: LeetCode DSA and SQL questions by company`;
+
 export const metadata = {
   ...pageMeta({
-    title: 'Sqlprep: learn SQL and pass the analyst interview',
-    description:
-      'Free SQL course from zero to advanced, and interview practice for data analysts and business analysts on real data. No login needed.',
+    title: TITLE,
+    description: `Every LeetCode question by company, ${ALL} in all, DSA and SQL. Free questions to solve instead of many Premium ones. Tick off what you solved. No login needed.`,
     path: paths.home,
   }),
-  title: { absolute: 'Sqlprep: learn SQL and pass the analyst interview' },
+  title: { absolute: TITLE },
 };
 
 const FAQ = [
   ['Do I need an account?', 'No. Everything works as a guest and your progress stays in this browser. Signing in only keeps it for your other devices.'],
   ['Is the data real?', 'The store orders and website visits are real, published for research and reused under an open licence. The small company used for warm-up questions is invented, and it says so.'],
   ['Which SQL does it use?', 'You choose: SQLite, MySQL, PostgreSQL or SQL Server. The lessons show commands in the type you pick. Queries here run on SQLite, inside your browser, and most work unchanged in the others.'],
+  ['Do you unlock LeetCode Premium?', 'No. We only link. For many Premium questions we found the same or a similar question that is free on another site, and the list says which of the two it is.'],
   ['Can you see what I solve on LeetCode?', 'No. Those problems open on their own site. Come back and tick them here to keep one list.'],
   ['Where does my own CSV go?', 'Nowhere. The file is read on your device and is gone when you close the page.'],
 ]; // prettier-ignore
-
-/** Eight problems for the home page: a spread of ours, then a few from each other site. */
-function pickProblems() {
-  const from = (site: string) => PROBLEMS.filter((p) => p.site === site);
-  const ours = from('us').sort((a, b) => a.level - b.level).filter((_, i) => i % 9 === 0); // prettier-ignore
-  return [...ours, ...from('lc').slice(0, 2), ...from('dl').slice(0, 2), ...from('hr').slice(0, 1)].slice(0, 8);
-}
 
 const STARTER = `SELECT name
 FROM employees
@@ -75,34 +76,64 @@ export default function Home() {
       <script dangerouslySetInnerHTML={{ __html: oldLinksScript }} />
       <section className="relative overflow-hidden">
         {/* fainter behind the words, so they stay easy to read */}
-        <DotPattern className="max-lg:opacity-60 lg:[mask-image:linear-gradient(to_left,#000_50%,rgb(0_0_0/0.45)_70%)]" />
-        <Container className="relative grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-2 lg:gap-14 lg:py-20">
-          <div>
-            <h1 className="text-4xl leading-[1.1] font-bold sm:text-5xl">Learn SQL and pass the analyst interview</h1>
-            <p className="mt-5 max-w-xl text-lg text-muted-foreground">
-              Start from zero with {lessons.length} short lessons. Then solve problems on real data, and find out
-              exactly why an answer is wrong.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <SolveButton order={QUESTION_ORDER} />
-              <Button asChild size="lg" variant="outline">
-                <Link href={paths.lessons}>Learn SQL from zero</Link>
-              </Button>
-            </div>
-            <p className="mt-4 text-sm text-muted-foreground">
-              Free, no login needed. For data analyst and business analyst roles.
-            </p>
+        <DotPattern className="opacity-60" />
+        <Container className="relative py-8 sm:py-16 lg:py-20">
+          <h1 className="max-w-3xl text-4xl leading-[1.1] font-bold sm:text-5xl">
+            Every LeetCode question. Free matches for most Premium ones.
+          </h1>
+          <p className="mt-5 max-w-2xl text-lg text-muted-foreground">
+            Pick your company, solve, and tick it off. Free, no login needed.
+          </p>
+          <div className="mt-6 grid gap-4 sm:mt-8 md:grid-cols-2">
+            <Choice
+              main
+              icon={Binary}
+              title="DSA"
+              href={paths.dsa}
+              button="Open DSA questions"
+              facts={[
+                `${number(DSA_COUNTS.all)} questions, ${DSA_COUNTS.companies} companies`,
+                `Free match for ${DSA_MATCHED} of ${DSA_COUNTS.premium} Premium ones`,
+              ]}
+            />
+            <Choice
+              icon={Database}
+              title="SQL"
+              href={paths.problems}
+              button="Open SQL questions"
+              facts={[
+                `${PROBLEMS.length} questions, ${SQL_LEETCODE.length} of them from LeetCode`,
+                `Free match for ${SQL_MATCHED} of ${SQL_LEETCODE.filter((p) => p.premium).length} Premium ones`,
+              ]}
+            />
           </div>
-          <JoinDemo />
         </Container>
       </section>
+
+      <Section
+        title="DSA questions companies ask"
+        lead="The ones linked to most companies come first."
+        more={{ href: paths.dsa, text: `See all ${number(DSA_COUNTS.all)}` }}
+      >
+        <CompanyLinks items={DSA_COMPANIES.map((c) => ({ ...c, href: paths.dsaCompany(c.id) }))} />
+        <ProblemTable problems={DSA.slice(0, 6)} />
+      </Section>
+
+      <Section
+        title="SQL questions companies ask"
+        lead={`Every LeetCode SQL question, then ${QUESTIONS.length} of ours that run right here on real data.`}
+        more={{ href: paths.problems, text: `See all ${PROBLEMS.length}` }}
+      >
+        <CompanyLinks items={COMPANIES.map((c) => ({ ...c, href: paths.company(c.id) }))} />
+        <ProblemTable problems={LEETCODE_FIRST.slice(0, 6)} />
+      </Section>
 
       <Container className="pt-10">
         <DailyCard questions={PROBLEM_INFO} />
       </Container>
 
       <Section
-        title="Know what to practise"
+        title="SQL lists to follow"
         lead="Pick a list and follow it from top to bottom."
         more={{ href: paths.lists, text: 'All lists' }}
       >
@@ -110,7 +141,7 @@ export default function Home() {
       </Section>
 
       <Section
-        title="Zero to advanced, in five stages"
+        title="New to SQL? Zero to advanced, in five stages"
         lead="Each lesson takes 5 to 10 minutes. You read a little, run a real query, then check yourself."
         more={{ href: paths.lessons, text: 'See all lessons' }}
       >
@@ -141,31 +172,6 @@ export default function Home() {
             />
           </div>
         </div>
-      </Section>
-
-      <Section
-        title={`${PROBLEMS.length} SQL interview problems in one list`}
-        lead={`${QUESTIONS.length} of ours on real data, plus every LeetCode SQL problem and picks from DataLemur, NowCoder and HackerRank. Tick them off in one place.`}
-        more={{ href: paths.problems, text: 'See all problems' }}
-      >
-        <ProblemTable problems={pickProblems()} />
-      </Section>
-
-      <Section
-        title="Coding round too? Every LeetCode DSA question"
-        lead={`${DSA_COUNTS.all.toLocaleString('en')} questions by company, topic and level. For ${DSA_COUNTS.same + DSA_COUNTS.similar} of the ${DSA_COUNTS.premium} Premium ones we send you to a free question instead.`}
-        more={{ href: paths.dsa, text: 'See all DSA problems' }}
-      >
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {DSA_COMPANIES.slice(0, 8).map((c) => (
-            <li key={c.id} className="relative panel p-4 hover:bg-muted">
-              <Link href={paths.dsaCompany(c.id)} className="font-medium after:absolute after:inset-0">
-                {c.name}
-              </Link>
-              <p className="text-sm text-muted-foreground tabular-nums">{plural(c.problems.length, 'question')}</p>
-            </li>
-          ))}
-        </ul>
       </Section>
 
       <Section title="Then get ready for the interview itself">
@@ -202,6 +208,50 @@ export default function Home() {
         </Accordion>
       </Section>
     </>
+  );
+}
+
+type ChoiceProps = { icon: LucideIcon; title: string; href: string; button: string; facts: string[]; main?: boolean };
+/** One of the two ways into the site. main: the one with the orange button. */
+function Choice({ icon: Icon, title, href, button, facts, main }: ChoiceProps) {
+  return (
+    <div className="relative flex flex-col gap-5 panel p-5 transition-colors hover:bg-muted sm:p-6">
+      <div className="flex items-center gap-3">
+        <span className="grid size-11 place-items-center rounded-lg bg-accent text-accent-foreground">
+          <Icon className="size-5" aria-hidden="true" />
+        </span>
+        <h2 className="text-2xl">{title}</h2>
+      </div>
+      <ul className="space-y-1 text-muted-foreground">
+        {facts.map((x) => (
+          <li key={x}>{x}</li>
+        ))}
+      </ul>
+      <Button asChild size="lg" variant={main ? 'default' : 'secondary'} className="mt-auto">
+        <Link href={href} className="after:absolute after:inset-0">
+          {button}
+          <ArrowRight />
+        </Link>
+      </Button>
+    </div>
+  );
+}
+
+function CompanyLinks({ items }: { items: { id: string; name: string; href: string; problems: unknown[] }[] }) {
+  return (
+    <ul className="mb-4 flex flex-wrap gap-2">
+      {items.slice(0, 8).map((c) => (
+        <li key={c.id}>
+          <Link
+            href={c.href}
+            className="flex min-h-10 items-center gap-2 rounded-md bg-secondary px-3 text-sm font-medium hover:bg-accent"
+          >
+            {c.name}
+            <span className="font-normal text-muted-foreground tabular-nums">{c.problems.length}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 

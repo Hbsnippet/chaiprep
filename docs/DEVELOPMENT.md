@@ -1,4 +1,6 @@
-# Developing Sqlprep
+# Developing CodeUnlocked
+
+The name of the site is `SITE_NAME` in `lib/site.ts`. It is also written in `README.md`, `docs/`, `design/SKILL.md` and `public/share.png`. The repository, the web address and the browser keys that hold progress are still called `sqlprep`, so links and progress keep working.
 
 How to find your way around the code, put the site online, turn on login and write lessons. For how the parts fit together, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
@@ -62,7 +64,7 @@ Lists are in `content/practice-lists.ts`. Each one gets its own page, a card, a 
 
 ## The DSA list
 
-`/dsa/` lists every LeetCode algorithm problem by name, with links only. `content/dsa.json` is made by `scripts/build_dsa.py`, which says how to refresh it. `content/dsa-free.json` holds the free question that opens instead of a Premium one: `["lint", number, title, 1]` for the same question on LintCode, 0 at the end for a similar one, or `["lc", slug, title, 0]` for a similar free one on LeetCode. The starter questions are in `content/dsa-start.ts`. The page holds the first 40 rows and fetches `/dsa.json` for the others, because the whole list is long.
+`/dsa/` lists every LeetCode problem that is not SQL by name, with links only. `content/dsa.json` is made by `scripts/build_dsa.py`, which says how to refresh it. `content/dsa-free.json` holds the free question that opens instead of a Premium one: `["lint", number, title, 1]` for the same question on LintCode, 0 at the end for a similar one, or `["lc", slug, title, 0]` for a similar free one on LeetCode. The starter questions are in `content/dsa-start.ts`. The page holds the first 40 rows and fetches `/dsa.json` for the others, because the whole list is long.
 
 ## Writing a lesson
 

@@ -5,6 +5,9 @@ const onVercel = process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process
 /** The public address, used in canonical links, the sitemap and share previews. */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || onVercel || 'http://localhost:3000').replace(/\/$/, '');
 
+/** The name of the site, everywhere it is shown. To rename the site, change it here, in README.md and in public/share.png. */
+export const SITE_NAME = 'CodeUnlocked';
+
 /** The source code on GitHub. */
 export const REPO_URL = 'https://github.com/Hbsnippet/sqlprep';
 

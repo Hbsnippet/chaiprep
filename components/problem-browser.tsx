@@ -26,7 +26,7 @@ type Props = {
   topics?: string[];
   /** Picked when the page opens. */
   company?: string;
-  /** Adds a box to find a problem by its name, and keeps the order the problems came in. */
+  /** Adds a box to find a problem by its name. */
   named?: boolean;
   /** Set while only the first problems are here: how many there will be. */
   loading?: { total: number; failed: boolean };
@@ -67,7 +67,6 @@ export function ProblemBrowser({
   // before the whole list is here, a filter would find too little
   const waiting = !!loading && Object.values(filters).some((x) => x && x !== opensWith);
   const found = waiting ? [] : problems.filter(matches);
-  if (!named) found.sort((a, b) => a.level - b.level);
 
   const select = (name: 'level' | 'topic' | 'state', label: string, options: [value: string, text: string][]) => (
     <NativeSelect

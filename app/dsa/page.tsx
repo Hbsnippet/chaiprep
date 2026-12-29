@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { DsaBrowser } from '@/components/dsa-browser';
-import { DsaNext } from '@/components/dsa-next';
+import { NextQuestion } from '@/components/next-question';
 import { DsaNote } from '@/components/dsa-note';
 import { Container, PageHeader } from '@/components/layout';
 import { ListSwitch } from '@/components/list-switch';
@@ -12,8 +12,8 @@ import { paths } from '@/lib/site';
 const count = DSA_COUNTS.all.toLocaleString('en');
 
 export const metadata = pageMeta({
-  title: 'DSA interview questions by company and topic',
-  description: `${count} LeetCode DSA questions in one list, with ${DSA_COUNTS.companies} companies. Filter by company, topic, level, free or Premium, and tick off what you solved.`,
+  title: 'LeetCode DSA questions by company and topic',
+  description: `${count} LeetCode questions in one list, with ${DSA_COUNTS.companies} companies. Filter by company, topic, level, free or Premium, and tick off what you solved.`,
   path: paths.dsa,
 });
 
@@ -22,7 +22,7 @@ export default function DsaPage() {
   return (
     <>
       <PageHeader title="DSA interview problems" above={<ListSwitch here="DSA" />}>
-        <DsaNext questions={start} />
+        <NextQuestion questions={start} />
       </PageHeader>
       <Container className="py-8">
         <h2 className="mb-4 text-xl">Or pick a question or a company</h2>

@@ -8,10 +8,11 @@ import { Button } from '@/components/ui/button';
 import { groupsOf } from '@/content/topics';
 import { companyText } from '@/lib/companies';
 import { flag, isStarred, problemDone, useProgress, type Progress as Saved } from '@/lib/progress';
+import { SITE_NAME } from '@/lib/site';
 import type { DsaProblem, ListedProblem, Problem } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
-export const SITE_NAMES = { us: 'Sqlprep', lc: 'LeetCode', dl: 'DataLemur', hr: 'HackerRank', nc: 'NowCoder' };
+export const SITE_NAMES = { us: SITE_NAME, lc: 'LeetCode', dl: 'DataLemur', hr: 'HackerRank', nc: 'NowCoder' };
 
 /** The table of problems. Ours are marked by solving them; the rest are ticked by hand. */
 export function ProblemTable({ problems, empty }: { problems: ListedProblem[]; empty?: string }) {

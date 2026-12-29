@@ -4,7 +4,7 @@ import free from '@/content/dsa-free.json';
 import { companyId } from '@/lib/companies';
 import { readDsa } from '@/lib/dsa-rows';
 
-/* LeetCode's algorithm problems: every one, those linked to most companies first. */
+/* LeetCode's problems that are not SQL: every one, those linked to most companies first. */
 export const DSA_DATA = { ...dsa, free };
 export const DSA = readDsa(DSA_DATA);
 /** How many rows are in the page itself. The browser fetches the others. */

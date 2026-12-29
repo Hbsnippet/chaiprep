@@ -1,4 +1,4 @@
-"""Makes content/dsa.json: LeetCode's algorithm problems by name, level, topic and company. No problem text.
+"""Makes content/dsa.json: every LeetCode problem that is not SQL, by name, level, topic and company. No problem text.
 
     git clone --depth 1 https://github.com/liquidslr/leetcode-company-wise-problems companies
     curl -LO https://raw.githubusercontent.com/doocs/leetcode/main/solution/result.json
@@ -28,6 +28,8 @@ GROUPS = {
     'Design': ['Design', 'Data Stream', 'Iterator'],
     'Bits and math': ['Bit Manipulation', 'Math', 'Number Theory', 'Combinatorics', 'Geometry', 'Game Theory'],
     'Concurrency': ['Concurrency'],
+    'JavaScript': ['JavaScript'],
+    'Shell and pandas': ['Shell', 'pandas'],
     'Hash table': ['Hash Table'],
     'Strings': ['String', 'String Matching'],
     'Arrays': ['Array', 'Matrix', 'Prefix Sum', 'Sorting'],
@@ -42,7 +44,7 @@ NAMES = {
 SKIP = {'PornHub'}
 
 result, companies = map(pathlib.Path, sys.argv[1:])
-problems = [p for p in json.loads(result.read_text('utf8')) if p['category'] in ('Algorithms', 'Concurrency')]
+problems = [p for p in json.loads(result.read_text('utf8')) if p['category'] != 'Database']
 asked = {p['question_title_slug']: set() for p in problems}
 for file in companies.glob('*/*.csv'):
     if file.parent.name in SKIP:
@@ -60,8 +62,8 @@ groups = list(GROUPS)
 rows = []
 for p in problems:
     tags = set(p['tags_en'])
-    if p['category'] == 'Concurrency':
-        tags.add('Concurrency')
+    if p['category'] != 'Algorithms':
+        tags = {p['category']}  # these are practised on their own, not as DSA
     rows.append([
         int(p['frontend_question_id']),
         p['question_title_slug'],

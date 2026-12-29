@@ -4,7 +4,7 @@ import { LISTS } from '@/content/practice-lists';
 import { QUESTIONS } from '@/content/questions';
 import { LEVELS, STAGES, TOPIC_NAMES, TOPICS } from '@/content/topics';
 import { getLessons } from '@/lib/course';
-import { paths, SITE_URL } from '@/lib/site';
+import { paths, SITE_NAME, SITE_URL } from '@/lib/site';
 import type { TopicId } from '@/lib/types';
 
 /** A plain map of the site for AI assistants, in the format of llmstxt.org. */
@@ -15,8 +15,8 @@ export function GET() {
     `- [${text}](${SITE_URL}${path})${note ? ': ' + note : ''}`;
   const lessons = getLessons();
   const text = [
-    '# Sqlprep',
-    '> A free site to learn SQL and prepare for data analyst and business analyst interviews. Queries run in the browser on real data, and a wrong answer comes with the reason. No account is needed.',
+    `# ${SITE_NAME}`,
+    '> Free interview practice. Every LeetCode question by company, DSA and SQL, with links to free questions elsewhere that match many of the Premium ones. It also teaches SQL for data analyst and business analyst interviews. Queries run in the browser on real data, and a wrong answer comes with the reason. No account is needed.',
     'Queries run on SQLite. Lessons also show MySQL, PostgreSQL and SQL Server where the SQL differs.',
     '## Practice lists',
     ...LISTS.map((l) => link(l.title, paths.list(l.id), l.short)),
@@ -26,7 +26,7 @@ export function GET() {
       paths.problems,
       'our problems, every LeetCode SQL problem, and picks from DataLemur, NowCoder and HackerRank',
     ),
-    link('DSA problems', paths.dsa, 'every LeetCode algorithm problem by company, topic and level'),
+    link('DSA problems', paths.dsa, 'every LeetCode problem that is not SQL, by company, topic and level'),
     link('Fix the query', paths.fixes, 'queries that run and still give a wrong answer'),
     link('Questions by company', paths.companies),
     link('Mock round', paths.mock, 'five questions in 40 minutes'),
