@@ -1,4 +1,4 @@
-import type { Level, Role, SqlType, Stage, TopicId } from '@/lib/types';
+import type { Level, ListedProblem, Role, SqlType, Stage, TopicId } from '@/lib/types';
 
 /* The course stages, in order. Each one is a file in content/course. */
 export const STAGES: (Stage & { file: string })[] = [
@@ -43,6 +43,7 @@ export const TOPIC_GROUPS: { name: string; topics: TopicId[] }[] = [
   { name: 'Text and data checks', topics: ['text', 'cleaning'] },
 ];
 export const topicGroup = (id: TopicId) => TOPIC_GROUPS.find((g) => g.topics.includes(id))!.name;
+export const groupsOf = (p: ListedProblem) => ('groups' in p ? p.groups : [topicGroup(p.topic)]);
 
 /* The longer name, for the page of a topic and for search engines. */
 export const TOPIC_NAMES: Record<TopicId, string> = {

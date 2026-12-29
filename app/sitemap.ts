@@ -7,6 +7,7 @@ import { QUESTIONS } from '@/content/questions';
 import { TOPICS } from '@/content/topics';
 import { getLessons } from '@/lib/course';
 import { COMPANIES } from '@/lib/problems';
+import { DSA_COMPANIES } from '@/lib/dsa';
 import { paths, SITE_URL } from '@/lib/site';
 
 export const dynamic = 'force-static';
@@ -18,6 +19,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     paths.baPath,
     paths.sqlTypes,
     paths.problems,
+    paths.dsa,
+    ...DSA_COMPANIES.map((c) => paths.dsaCompany(c.id)),
     paths.lists,
     ...Object.keys(TOPICS).map(paths.topic),
     ...LISTS.map((l) => paths.list(l.id)),

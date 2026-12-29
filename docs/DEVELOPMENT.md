@@ -60,6 +60,10 @@ Each page has its own title, description, canonical address and share preview, a
 
 Lists are in `content/practice-lists.ts`. Each one gets its own page, a card, a place in the search, the sitemap and `llms.txt`, and links from the lessons and questions in it. Give it an icon in `components/practice-lists.tsx`. `npm test` checks that every item exists and that printed results are true.
 
+## The DSA list
+
+`/dsa/` lists every LeetCode algorithm problem by name, with links only. `content/dsa.json` is made by `scripts/build_dsa.py`, which says how to refresh it. `content/dsa-free.json` holds the free question that opens instead of a Premium one: `["lint", number, title, 1]` for the same question on LintCode, 0 at the end for a similar one, or `["lc", slug, title, 0]` for a similar free one on LeetCode. The starter questions are in `content/dsa-start.ts`. The page holds the first 40 rows and fetches `/dsa.json` for the others, because the whole list is long.
+
 ## Writing a lesson
 
 Lessons are in `content/course`, one file per stage. A lesson starts with `# id | Title | minutes | practice question ids | goal`. After that:

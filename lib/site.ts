@@ -16,6 +16,8 @@ export const paths = {
   sqlTypes: '/sql-types/',
   stageTest: (id: string) => `/test/${id}/`,
   problems: '/problems/',
+  dsa: '/dsa/',
+  dsaCompany: (id: string) => `/dsa/${id}/`,
   problem: (id: string) => `/problems/${id}/`,
   topic: (id: string) => `/topics/${id}/`,
   fixes: '/fix/',

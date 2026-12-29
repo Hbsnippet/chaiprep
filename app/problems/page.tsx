@@ -1,5 +1,6 @@
 import { CompanyNote } from '@/components/company-note';
 import { Container, PageHeader } from '@/components/layout';
+import { ListSwitch } from '@/components/list-switch';
 import { NextUp } from '@/components/next-up';
 import { ProblemBrowser } from '@/components/problem-browser';
 import { COMPANIES, PROBLEM_INFO, PROBLEMS } from '@/lib/problems';
@@ -16,7 +17,7 @@ export default function ProblemsPage() {
   const inOrder = [...PROBLEM_INFO].sort((a, b) => a.level - b.level);
   return (
     <>
-      <PageHeader title="SQL interview problems">
+      <PageHeader title="SQL interview problems" above={<ListSwitch here="SQL" />}>
         <NextUp questions={inOrder} />
       </PageHeader>
       <Container className="py-8">

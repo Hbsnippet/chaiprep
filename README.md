@@ -42,6 +42,9 @@ Being told "wrong answer" teaches you nothing. **Sqlprep shows you the mistake b
 ### 🧩 Practise on data that fights back
 **46 problems of our own**, 36 of them on real store orders and website visits, complete with missing customers, cancellations and odd charges. Add every LeetCode SQL problem and picks from DataLemur, NowCoder and HackerRank and you have **476 in one list** to tick off, with a company search. [Solve one →](https://hbsnippet.github.io/sqlprep/problems/)
 
+### 🧠 Coding round too?
+**Every LeetCode DSA question**, 3,747 of them, by company, topic and level. For 488 of the 548 Premium ones you get a free question to open instead. [See the DSA list →](https://hbsnippet.github.io/sqlprep/dsa/)
+
 ### 🗂️ Know what to practise
 **Three lists to follow from top to bottom:** [Business Analyst 25](https://hbsnippet.github.io/sqlprep/lists/business-analyst-25/), [SQL interview in 7 days](https://hbsnippet.github.io/sqlprep/lists/sql-interview-7-days/) and [common JOIN mistakes](https://hbsnippet.github.io/sqlprep/lists/join-mistakes/).
 

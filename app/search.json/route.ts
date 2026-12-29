@@ -6,6 +6,7 @@ import { SITES } from '@/content/other-sites';
 import { STAGES, TOPIC_NAMES, TOPICS } from '@/content/topics';
 import { getLessons } from '@/lib/course';
 import { COMPANIES, PROBLEMS } from '@/lib/problems';
+import { DSA_COMPANIES } from '@/lib/dsa';
 import { paths } from '@/lib/site';
 import type { SearchGroup, SiteId, TopicId } from '@/lib/types';
 
@@ -53,7 +54,10 @@ export function GET() {
     },
     {
       name: 'Companies',
-      items: COMPANIES.map((c) => ({ text: `${c.name} questions`, href: paths.company(c.id), note: '' })),
+      items: [
+        ...COMPANIES.map((c) => ({ text: `${c.name} SQL questions`, href: paths.company(c.id), note: 'SQL' })),
+        ...DSA_COMPANIES.map((c) => ({ text: `${c.name} DSA questions`, href: paths.dsaCompany(c.id), note: 'DSA' })),
+      ],
     },
     {
       name: 'Interview questions',
@@ -64,6 +68,7 @@ export function GET() {
       items: [
         ...Object.entries(DATASETS).map(([id, d]) => ({ text: d.name, href: paths.dataset(id), note: 'Dataset' })),
         { text: 'Your own CSV', href: paths.ownCsv, note: 'Dataset' },
+        { text: 'DSA problems', href: paths.dsa, note: 'LeetCode list' },
         { text: 'Mock round', href: paths.mock, note: '40 minutes' },
         { text: 'Compare SQL types', href: paths.sqlTypes, note: 'Table' },
         { text: 'Business analyst path', href: paths.baPath, note: 'Lessons' },

@@ -155,6 +155,16 @@ export type Problem = {
   words: string;
 };
 
+/** A LeetCode algorithm problem, in the DSA list. */
+export type DsaProblem = Pick<Problem, 'id' | 'title' | 'level' | 'companies' | 'premium' | 'href'> & {
+  site: 'lc';
+  /** From the most particular topic to the most general one. */
+  groups: string[];
+  /** For a Premium one, the free question that href opens. same: it asks for the same thing. */
+  free?: { site: 'LintCode' | 'LeetCode'; title: string; same: boolean };
+};
+export type ListedProblem = Problem | DsaProblem;
+
 /* ---------- running SQL ---------- */
 export type Cell = string | number | null;
 export type Result = { cols: string[]; rows: Cell[][]; more?: boolean; ms?: number };

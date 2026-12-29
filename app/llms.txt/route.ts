@@ -26,6 +26,7 @@ export function GET() {
       paths.problems,
       'our problems, every LeetCode SQL problem, and picks from DataLemur, NowCoder and HackerRank',
     ),
+    link('DSA problems', paths.dsa, 'every LeetCode algorithm problem by company, topic and level'),
     link('Fix the query', paths.fixes, 'queries that run and still give a wrong answer'),
     link('Questions by company', paths.companies),
     link('Mock round', paths.mock, 'five questions in 40 minutes'),

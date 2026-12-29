@@ -52,7 +52,7 @@ export function Search() {
 
   let empty = 'Loading';
   if (failed) empty = 'Search did not load. Check your connection and open it again.';
-  else if (groups) empty = 'Nothing found. Try a topic such as joins or dates.';
+  else if (groups) empty = 'Nothing found. Try a topic such as joins, or look for DSA questions on the DSA page.';
 
   return (
     <>

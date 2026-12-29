@@ -6,6 +6,7 @@ import { INTERVIEW } from '@/content/interview';
 import { QUESTIONS } from '@/content/questions';
 import { TOPICS } from '@/content/topics';
 import { getLessons } from '@/lib/course';
+import { DSA_COUNTS } from '@/lib/dsa';
 import { LIST_CARDS } from '@/lib/practice-lists';
 import { PROBLEMS } from '@/lib/problems';
 import { pageMeta } from '@/lib/seo';
@@ -32,6 +33,7 @@ export default function ProgressPage() {
         <ProgressFigures
           lessons={getLessons().map(({ id }) => ({ id }))}
           outside={PROBLEMS.filter((p) => p.site !== 'us').map(({ id, site }) => ({ id, site }))}
+          dsaCount={DSA_COUNTS.all}
           questionCount={QUESTIONS.length}
           spokenCount={INTERVIEW.length}
         />

@@ -11,7 +11,8 @@ const LINKS: Record<string, [text: string, href: string][]> = {
     ['Compare SQL types', paths.sqlTypes],
   ],
   Practise: [
-    ['Problems', paths.problems],
+    ['SQL problems', paths.problems],
+    ['DSA problems', paths.dsa],
     ...LISTS.map((l): [string, string] => [l.title, paths.list(l.id)]),
     ['Fix the query', paths.fixes],
     ['Questions by company', paths.companies],

@@ -14,24 +14,29 @@ type Topics = { topics: { id: TopicId; name: string; questions: string[] }[] };
 type FigureProps = {
   lessons: { id: string }[];
   outside: { id: string; site: string }[];
+  dsaCount: number;
   questionCount: number;
   spokenCount: number;
 };
 
-export function ProgressFigures({ lessons, outside, questionCount, spokenCount }: FigureProps) {
+export function ProgressFigures({ lessons, outside, dsaCount, questionCount, spokenCount }: FigureProps) {
   const s = useProgress();
   const solved = Object.values(s.solved);
   const helped = solved.filter((x) => x.help).length;
+  const sql = new Set(outside.map((p) => p.id));
+  // every other LeetCode problem that is ticked is from the DSA list
+  const dsa = Object.keys(s.ext).filter((id) => id.startsWith('lc:') && !sql.has(id) && s.ext[id].on).length;
   const figures: [string, number, number, string?][] = [
     ['Lessons', countLessons(s, lessons), lessons.length],
     ['SQL problems', solved.length, questionCount, helped ? `${helped} after seeing the answer` : undefined],
     ['Spoken questions', Object.keys(s.said).length, spokenCount],
-    ['On other sites', outside.filter((p) => problemDone(s, p)).length, outside.length],
+    ['SQL on other sites', outside.filter((p) => problemDone(s, p)).length, outside.length],
+    ['DSA problems', dsa, dsaCount],
   ];
   return (
-    <dl className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+    <dl className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
       {figures.map(([name, done, all, note]) => (
-        <div key={name} className="panel p-4 sm:p-5">
+        <div key={name} className="panel p-4 last:odd:max-lg:col-span-2 sm:p-5">
           <dt className="text-muted-foreground">{name}</dt>
           <dd className="mt-1">
             <span className="text-2xl font-semibold tabular-nums">{done}</span>

@@ -25,6 +25,7 @@ import { Workspace } from '@/components/workspace';
 import { INTERVIEW } from '@/content/interview';
 import { QUESTIONS } from '@/content/questions';
 import { STAGES } from '@/content/topics';
+import { DSA_COMPANIES, DSA_COUNTS } from '@/lib/dsa';
 import { getBaPath, getSqlPath } from '@/lib/course';
 import { oldLinksScript } from '@/lib/old-links';
 import { LIST_CARDS } from '@/lib/practice-lists';
@@ -143,11 +144,28 @@ export default function Home() {
       </Section>
 
       <Section
-        title={`${PROBLEMS.length} interview problems in one list`}
+        title={`${PROBLEMS.length} SQL interview problems in one list`}
         lead={`${QUESTIONS.length} of ours on real data, plus every LeetCode SQL problem and picks from DataLemur, NowCoder and HackerRank. Tick them off in one place.`}
         more={{ href: paths.problems, text: 'See all problems' }}
       >
         <ProblemTable problems={pickProblems()} />
+      </Section>
+
+      <Section
+        title="Coding round too? Every LeetCode DSA question"
+        lead={`${DSA_COUNTS.all.toLocaleString('en')} questions by company, topic and level. For ${DSA_COUNTS.same + DSA_COUNTS.similar} of the ${DSA_COUNTS.premium} Premium ones we send you to a free question instead.`}
+        more={{ href: paths.dsa, text: 'See all DSA problems' }}
+      >
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          {DSA_COMPANIES.slice(0, 8).map((c) => (
+            <li key={c.id} className="relative panel p-4 hover:bg-muted">
+              <Link href={paths.dsaCompany(c.id)} className="font-medium after:absolute after:inset-0">
+                {c.name}
+              </Link>
+              <p className="text-sm text-muted-foreground tabular-nums">{plural(c.problems.length, 'question')}</p>
+            </li>
+          ))}
+        </ul>
       </Section>
 
       <Section title="Then get ready for the interview itself">

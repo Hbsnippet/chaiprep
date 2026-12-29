@@ -5,20 +5,20 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { LevelBadge, Mark } from '@/components/marks';
 import { Button } from '@/components/ui/button';
-import { topicGroup } from '@/content/topics';
+import { groupsOf } from '@/content/topics';
 import { companyText } from '@/lib/companies';
 import { flag, isStarred, problemDone, useProgress, type Progress as Saved } from '@/lib/progress';
-import type { Problem } from '@/lib/types';
+import type { DsaProblem, ListedProblem, Problem } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 export const SITE_NAMES = { us: 'Sqlprep', lc: 'LeetCode', dl: 'DataLemur', hr: 'HackerRank', nc: 'NowCoder' };
 
 /** The table of problems. Ours are marked by solving them; the rest are ticked by hand. */
-export function ProblemTable({ problems, empty }: { problems: Problem[]; empty?: string }) {
+export function ProblemTable({ problems, empty }: { problems: ListedProblem[]; empty?: string }) {
   const progress = useProgress();
   return (
     <div className="overflow-hidden panel">
-      {problems.some((p) => p.chinese) && (
+      {problems.some((p) => 'chinese' in p && p.chinese) && (
         <p className="flex gap-2 border-b px-4 py-3 text-sm text-muted-foreground">
           <Languages className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <span>
@@ -47,7 +47,7 @@ export function ProblemTable({ problems, empty }: { problems: Problem[]; empty?:
   );
 }
 
-function ProblemRow({ problem: p, progress }: { problem: Problem; progress: Saved }) {
+function ProblemRow({ problem: p, progress }: { problem: ListedProblem; progress: Saved }) {
   const done = problemDone(progress, p);
   const starred = isStarred(progress, p.id);
   // only something ticked just now bounces, not everything that was done before
@@ -97,20 +97,9 @@ function ProblemRow({ problem: p, progress }: { problem: Problem; progress: Save
             </span>
           </a>
         )}
-        {p.premium ? (
-          <PremiumNote problem={p} />
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            {[SITE_NAMES[p.site], companyText(p.companies), p.chinese && 'Chinese site'].filter(Boolean).join(' · ')}
-            {p.hint && (
-              <>
-                <span className="mt-1 block text-foreground/85">{p.hint}</span>
-              </>
-            )}
-          </p>
-        )}
+        <Note problem={p} />
       </div>
-      <span className="hidden text-sm text-muted-foreground md:block">{topicGroup(p.topic)}</span>
+      <span className="hidden text-sm text-muted-foreground md:block">{groupsOf(p)[0]}</span>
       <LevelBadge level={p.level} />
       <Button
         variant="ghost"
@@ -127,6 +116,38 @@ function ProblemRow({ problem: p, progress }: { problem: Problem; progress: Save
         <Star className={cn('size-4.5 text-input', starred && 'fill-star text-star', starTapped && starred && 'pop')} />
       </Button>
     </li>
+  );
+}
+
+/** The small print under a title: the site, the companies, and what opens for a locked problem. */
+function Note({ problem: p }: { problem: ListedProblem }) {
+  if ('groups' in p) {
+    if (p.premium) return <FreeNote problem={p} />;
+    return <p className="text-sm text-muted-foreground">{companyText(p.companies) || SITE_NAMES[p.site]}</p>;
+  }
+  if (p.premium) return <PremiumNote problem={p} />;
+  return (
+    <p className="text-sm text-muted-foreground">
+      {[SITE_NAMES[p.site], companyText(p.companies), p.chinese && 'Chinese site'].filter(Boolean).join(' · ')}
+      {p.hint && (
+        <>
+          <span className="mt-1 block text-foreground/85">{p.hint}</span>
+        </>
+      )}
+    </p>
+  );
+}
+
+/** Under a Premium problem in the DSA list: the free question that opens instead. */
+function FreeNote({ problem: { free, companies } }: { problem: DsaProblem }) {
+  return (
+    <p className="text-sm text-muted-foreground">
+      {['LeetCode Premium', companyText(companies)].filter(Boolean).join(' · ')}
+      <br />
+      {!free && 'Locked on LeetCode'}
+      {free?.same && <span className="text-foreground/85">Same question, free on {free.site}</span>}
+      {free && !free.same && `Similar, free on ${free.site}: ${free.title}`}
+    </p>
   );
 }
 
