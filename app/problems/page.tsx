@@ -16,7 +16,7 @@ import { paths } from '@/lib/site';
 
 export const metadata = pageMeta({
   title: 'SQL interview questions to practise online',
-  description: `${PROBLEMS.length} SQL interview problems in one list: ours on real data, and picks from LeetCode, DataLemur and HackerRank. Filter by topic and level, and track what you solved.`,
+  description: `${PROBLEMS.length} SQL interview problems in one list: ours on real data, and all of LeetCode’s, with a similar one elsewhere for many Premium ones. Filter by company, topic and level.`,
   path: paths.problems,
 });
 
@@ -26,7 +26,7 @@ export default function ProblemsPage() {
     <>
       <PageHeader
         title="SQL interview problems"
-        lead="Solve ours here. The rest open on their own site, then you tick them off. Tap a star to save one for later."
+        lead="Solve ours here. The rest open on their own site, then you tick them off. LeetCode Premium ones open a similar question on NowCoder, which is in Chinese. Tap a star to save one for later."
       >
         <ProblemTotals problems={counted} />
         <div className="mt-6 flex flex-wrap items-center gap-2">
@@ -58,7 +58,7 @@ export default function ProblemsPage() {
         </section>
         <h2 className="mb-4 text-xl">All problems</h2>
         <ProblemBrowser problems={PROBLEMS} />
-        <section className="mt-12 grid gap-8 border-t pt-8 sm:grid-cols-3">
+        <section className="mt-12 grid gap-8 border-t pt-8 sm:grid-cols-2 lg:grid-cols-4">
           {Object.values(SITES).map((site) => (
             <div key={site.name} className="prose-links">
               <h3 className="text-lg">{site.name}</h3>

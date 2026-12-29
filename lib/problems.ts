@@ -1,11 +1,18 @@
 import 'server-only';
+import { LEETCODE_PREMIUM } from '@/content/leetcode-premium';
+import { NOWCODER, NOWCODER_BASICS, nowcoderUrl } from '@/content/nowcoder';
 import { ELSEWHERE, SITES } from '@/content/other-sites';
 import { QUESTIONS } from '@/content/questions';
 import { TOPICS } from '@/content/topics';
+import { companiesOf, companyId } from '@/lib/companies';
 import { paths } from '@/lib/site';
 import type { Level, Problem, SiteId } from '@/lib/types';
 
-/* One list of problems: ours and the ones we link to on other sites. */
+const FREE = new Map(
+  [...NOWCODER, ...NOWCODER_BASICS].map(([key, id, title]) => [key, { title, href: nowcoderUrl(id) }]),
+);
+
+/* One list of problems: ours and the ones we link to on other sites. LeetCode's Premium ones come last. */
 export const PROBLEMS: Problem[] = [
   ...QUESTIONS.map((q): Problem => ({
     id: q.id,
@@ -28,15 +35,31 @@ export const PROBLEMS: Problem[] = [
       words: '',
     })),
   ),
+  ...LEETCODE_PREMIUM.map(([slug, title, level, topic, nowcoder, datalemur]): Problem => {
+    const similar = FREE.get(nowcoder);
+    const english = datalemur && SITES.dl.url(datalemur);
+    return {
+      id: `lc:${slug}`,
+      site: 'lc',
+      title,
+      level,
+      topic,
+      premium: true,
+      similar,
+      english,
+      href: similar?.href ?? english ?? SITES.lc.url(slug),
+      words: similar?.title ?? '',
+    };
+  }),
 ];
 
-/** Companies that DataLemur names, the ones with most problems first. "FAANG" is its label for several big ones at once. */
+/** Companies that DataLemur and NowCoder name, the ones with most problems first. */
 export type Company = { id: string; name: string; problems: Problem[] };
-export const COMPANIES: Company[] = [...new Set(PROBLEMS.flatMap((p) => p.company ?? []))]
+export const COMPANIES: Company[] = [...new Set(PROBLEMS.flatMap(companiesOf))]
   .map((name) => ({
-    id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+    id: companyId(name),
     name,
-    problems: PROBLEMS.filter((p) => p.company === name).sort((a, b) => a.level - b.level),
+    problems: PROBLEMS.filter((p) => companiesOf(p).includes(name)).sort((a, b) => a.level - b.level),
   }))
   .sort((a, b) => b.problems.length - a.problems.length || a.name.localeCompare(b.name));
 

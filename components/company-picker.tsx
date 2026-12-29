@@ -1,0 +1,73 @@
+'use client';
+
+import { Check, ChevronDown } from 'lucide-react';
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { companiesOf, otherNames } from '@/lib/companies';
+import type { Problem } from '@/lib/types';
+import { cn } from '@/lib/utils';
+
+type Props = { problems: Problem[]; value: string; onChange: (company: string) => void };
+
+/** Plain matching: cmdk's own also finds letters that are far apart, so "goo" would bring up JD.com. */
+const contains = (name: string, typed: string, also: string[] = []) =>
+  [name, also.join(' ')].join(' ').toLowerCase().includes(typed.trim().toLowerCase()) ? 1 : 0;
+
+/** A filter you type into: "goo" finds Google. The number is how many problems that company has here. */
+export function CompanyPicker({ problems, value, onChange }: Props) {
+  const [open, setOpen] = useState(false);
+  const counts = new Map<string, number>();
+  for (const name of problems.flatMap(companiesOf)) counts.set(name, (counts.get(name) ?? 0) + 1);
+  const companies = [...counts].sort(([a, x], [b, y]) => y - x || a.localeCompare(b));
+  const pick = (name: string) => {
+    onChange(name);
+    setOpen(false);
+  };
+  const tick = (on: boolean) => <Check className={cn(!on && 'invisible')} />;
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          variant="outline"
+          role="combobox"
+          aria-expanded={open}
+          aria-label={value ? `Company: ${value}` : 'Company'}
+          className="col-span-2 h-10 justify-between border border-input bg-card px-3 font-normal shadow-xs dark:bg-input/30"
+        >
+          {value || 'All companies'}
+          <ChevronDown className="opacity-50" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-64 p-0">
+        <Command filter={contains}>
+          <CommandInput placeholder="Type a company, like Google" aria-label="Company name" />
+          <CommandList>
+            <CommandEmpty>No questions from this company yet.</CommandEmpty>
+            {value && (
+              <CommandItem value="All companies" className="min-h-10" onSelect={() => pick('')}>
+                {tick(false)}
+                All companies
+              </CommandItem>
+            )}
+            {companies.map(([name, count]) => (
+              <CommandItem
+                key={name}
+                value={name}
+                keywords={otherNames(name).split(' ')}
+                className="min-h-10"
+                onSelect={() => pick(name)}
+              >
+                {tick(name === value)}
+                <span className="flex-1">{name}</span>
+                <span className="text-muted-foreground tabular-nums">{count}</span>
+              </CommandItem>
+            ))}
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  );
+}

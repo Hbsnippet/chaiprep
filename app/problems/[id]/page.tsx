@@ -55,7 +55,7 @@ export default async function ProblemPage({ params }: PageProps<'/problems/[id]'
     ...FIXES.filter((f) => f.id === id).map((f) => toRow('fix:' + f.id)),
     ...[...ids].filter((x) => x !== id).slice(0, 4).map((x) => toRow('problem:' + x)), // prettier-ignore
   ];
-  const similar = PROBLEMS.filter((p) => p.site !== 'us' && p.topic === topic)
+  const similar = PROBLEMS.filter((p) => p.site !== 'us' && p.site !== 'nc' && !p.premium && p.topic === topic)
     .sort((a, b) => Math.abs(a.level - level) - Math.abs(b.level - level))
     .slice(0, 4);
   return (

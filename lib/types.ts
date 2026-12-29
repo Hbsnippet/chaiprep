@@ -130,7 +130,7 @@ export type Lesson = LessonInfo & {
 export type Stage = { id: StageId; title: string; text: string };
 
 /* ---------- problems on other sites ---------- */
-export type SiteId = 'lc' | 'dl' | 'hr';
+export type SiteId = 'lc' | 'dl' | 'hr' | 'nc';
 export type Site = { name: string; url: (slug: string) => string; home: string; about: string };
 export type OutsideRow = [slug: string, title: string, level: Level, topic: TopicId, company?: string];
 
@@ -142,6 +142,11 @@ export type Problem = {
   level: Level;
   topic: TopicId;
   company?: string;
+  /** Needs LeetCode Premium. Then href is the free question to open instead, when there is one. */
+  premium?: boolean;
+  /** The free question that trains the same skill, and a close match in English. */
+  similar?: { title: string; href: string };
+  english?: string;
   href: string;
   words: string;
 };

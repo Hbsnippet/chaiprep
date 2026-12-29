@@ -11,7 +11,7 @@ import { flag, isStarred, problemDone, useProgress, type Progress as Saved } fro
 import type { Problem } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
-export const SITE_NAMES = { us: 'Sqlprep', lc: 'LeetCode', dl: 'DataLemur', hr: 'HackerRank' };
+export const SITE_NAMES = { us: 'Sqlprep', lc: 'LeetCode', dl: 'DataLemur', hr: 'HackerRank', nc: 'NowCoder' };
 
 /** The table of problems. Ours are marked by solving them; the rest are ticked by hand. */
 export function ProblemTable({ problems, empty }: { problems: Problem[]; empty?: string }) {
@@ -88,7 +88,11 @@ function ProblemRow({ problem: p, progress }: { problem: Problem; progress: Save
             </span>
           </a>
         )}
-        <p className="text-sm text-muted-foreground">{SITE_NAMES[p.site] + (p.company ? ', ' + p.company : '')}</p>
+        {p.premium ? (
+          <PremiumNote problem={p} />
+        ) : (
+          <p className="text-sm text-muted-foreground">{SITE_NAMES[p.site] + (p.company ? ', ' + p.company : '')}</p>
+        )}
       </div>
       <span className="hidden text-sm text-muted-foreground md:block">{TOPICS[p.topic]}</span>
       <LevelBadge level={p.level} />
@@ -107,6 +111,31 @@ function ProblemRow({ problem: p, progress }: { problem: Problem; progress: Save
         <Star className={cn('size-4.5 text-input', starred && 'fill-star text-star', starTapped && starred && 'pop')} />
       </Button>
     </li>
+  );
+}
+
+/** Under a LeetCode Premium problem: which question on another site opens instead. */
+function PremiumNote({ problem: { similar, english } }: { problem: Problem }) {
+  let text = 'LeetCode Premium. No match on another site yet';
+  if (similar) text = `LeetCode Premium. Similar on NowCoder: ${similar.title}`;
+  else if (english) text = 'LeetCode Premium. Opens a close match on DataLemur';
+  return (
+    <p className="text-sm text-muted-foreground">
+      {text}
+      {similar && english && (
+        <>
+          {'. '}
+          <a
+            href={english}
+            target="_blank"
+            rel="noopener"
+            className="relative z-10 text-link underline-offset-4 hover:underline"
+          >
+            Close match in English on DataLemur
+          </a>
+        </>
+      )}
+    </p>
   );
 }
 

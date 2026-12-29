@@ -1,11 +1,13 @@
 /* Problems on other sites. We only link to them: title, address, level, and for DataLemur the company it names.
-   Topics are ours. LeetCode rows are its "SQL 50" plan, then its other database problems that were free in December 2026. DataLemur rows were free to open when checked in December 2026.
+   Topics are ours. LeetCode rows are its "SQL 50" plan, then its other database problems that were free in December 2026. The Premium ones are in leetcode-premium.ts. DataLemur rows were free to open when checked in December 2026.
    Row: [slug, title, level 1-3, topic, company] */
+import { NOWCODER, nowcoderUrl } from '@/content/nowcoder';
 import type { OutsideRow, Site, SiteId } from '@/lib/types';
 
 export const SITES: Record<SiteId, Site> = {
-  lc: { name: 'LeetCode', url: s => 'https://leetcode.com/problems/' + s + '/', home: 'https://leetcode.com/studyplan/top-sql-50/', about: 'The SQL 50 study plan and every other free SQL problem.' },
+  lc: { name: 'LeetCode', url: s => 'https://leetcode.com/problems/' + s + '/', home: 'https://leetcode.com/studyplan/top-sql-50/', about: 'Every SQL problem. For the Premium ones we send you to a similar question on another site, where we found one.' },
   dl: { name: 'DataLemur', url: s => 'https://datalemur.com/questions/' + s, home: 'https://datalemur.com/questions?category=SQL', about: 'Questions labelled with the company they are linked to.' },
+  nc: { name: 'NowCoder', url: nowcoderUrl, home: 'https://www.nowcoder.com/exam/oj?tab=SQL%E7%AF%87&topicId=268', about: 'Questions from big Chinese companies. The site is in Chinese, so use your browser’s translate.' },
   hr: { name: 'HackerRank', url: s => 'https://www.hackerrank.com/challenges/' + s + '/problem', home: 'https://www.hackerrank.com/domains/sql', about: 'Short drills, good for the very first steps.' }
 };
 export const ELSEWHERE: Record<SiteId, OutsideRow[]> = {
@@ -173,6 +175,7 @@ dl: [
 ["senior-managers-reportees", "Senior Managers", 3, "selfjoin", "Google"],
 ["total-utilization-time", "Server Utilization Time", 3, "windows", "Amazon"]
 ],
+nc: NOWCODER.map(([, ...row]) => row),
 hr: [
 ["revising-the-select-query", "Revising the Select Query I", 1, "select"],
 ["revising-the-select-query-2", "Revising the Select Query II", 1, "select"],

@@ -40,7 +40,7 @@ Being told "wrong answer" teaches you nothing. **Sqlprep shows you the mistake b
 **51 short lessons** in five stages, 5 to 10 minutes each. Read a little, run a real query, check yourself. Pick SQLite, MySQL, PostgreSQL or SQL Server and the lessons show the commands for it. [See the lessons →](https://hbsnippet.github.io/sqlprep/lessons/)
 
 ### 🧩 Practise on data that fights back
-**46 problems of our own**, 36 of them on real store orders and website visits, complete with missing customers, cancellations and odd charges. Add hand-picked LeetCode, DataLemur and HackerRank problems and you have **219 in one list** to tick off. [Solve one →](https://hbsnippet.github.io/sqlprep/problems/)
+**46 problems of our own**, 36 of them on real store orders and website visits, complete with missing customers, cancellations and odd charges. Add every LeetCode SQL problem and picks from DataLemur, NowCoder and HackerRank and you have **476 in one list** to tick off, with a company search. [Solve one →](https://hbsnippet.github.io/sqlprep/problems/)
 
 ### 🗂️ Know what to practise
 **Three lists to follow from top to bottom:** [Business Analyst 25](https://hbsnippet.github.io/sqlprep/lists/business-analyst-25/), [SQL interview in 7 days](https://hbsnippet.github.io/sqlprep/lists/sql-interview-7-days/) and [common JOIN mistakes](https://hbsnippet.github.io/sqlprep/lists/join-mistakes/).

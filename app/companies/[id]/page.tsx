@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { CompanyNote } from '@/components/company-note';
 import { Container, PageHeader } from '@/components/layout';
 import { ProblemTable } from '@/components/problem-table';
+import { SITES } from '@/content/other-sites';
 import { COMPANIES, PROBLEMS } from '@/lib/problems';
 import { pageMeta } from '@/lib/seo';
 import { paths } from '@/lib/site';
@@ -25,6 +26,7 @@ export default async function CompanyPage({ params }: PageProps<'/companies/[id]
   const { id } = await params;
   const company = COMPANIES.find((c) => c.id === id);
   if (!company) notFound();
+  const sites = [...new Set(company.problems.map((p) => p.site))].flatMap((s) => (s === 'us' ? [] : SITES[s].name));
   const topics = new Set(company.problems.map((p) => p.topic));
   const ours = PROBLEMS.filter((p) => p.site === 'us' && topics.has(p.topic))
     .sort((a, b) => a.level - b.level)
@@ -33,7 +35,7 @@ export default async function CompanyPage({ params }: PageProps<'/companies/[id]
     <>
       <PageHeader
         title={`${company.name} SQL questions`}
-        lead={`${plural(company.problems.length, 'question')} on DataLemur. Solve them there, then tick them off here.`}
+        lead={`${plural(company.problems.length, 'question')} on ${sites.join(' and ')}${sites.includes('NowCoder') ? ', which is in Chinese' : ''}. Solve them there, then tick them off here.`}
         back={{ href: paths.companies, text: 'Companies' }}
       />
       <Container className="space-y-10 py-8">

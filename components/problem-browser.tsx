@@ -3,16 +3,18 @@
 import { Search } from 'lucide-react';
 import { useState } from 'react';
 import { ProblemTable, SITE_NAMES } from '@/components/problem-table';
+import { CompanyPicker } from '@/components/company-picker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { LEVELS, TOPICS } from '@/content/topics';
+import { companiesOf, otherNames } from '@/lib/companies';
 import { isStarred, problemDone, useProgress } from '@/lib/progress';
 import { plural } from '@/lib/text';
 import type { Problem } from '@/lib/types';
 
 const PAGE = 40;
-const NO_FILTERS = { text: '', site: '', topic: '', level: '', state: '' };
+const NO_FILTERS = { text: '', company: '', site: '', topic: '', level: '', state: '' };
 type Filters = typeof NO_FILTERS;
 let remembered = NO_FILTERS; // kept while moving between pages
 
@@ -27,16 +29,20 @@ export function ProblemBrowser({ problems }: { problems: Problem[] }) {
     setShow(PAGE);
   };
 
-  const { text, site, topic, level, state } = filters;
+  const { text, company, site, topic, level, state } = filters;
   const search = text.trim().toLowerCase();
   const matches = (p: Problem) => {
-    if (site && p.site !== site) return false;
+    if (company && !companiesOf(p).includes(company)) return false;
+    if (site === 'premium' ? !p.premium : site && p.site !== site) return false;
     if (topic && p.topic !== topic) return false;
     if (level && p.level !== +level) return false;
     if (state === 'star' && !isStarred(progress, p.id)) return false;
     if (state === 'done' && !problemDone(progress, p)) return false;
     if (state === 'open' && problemDone(progress, p)) return false;
-    return [p.title, TOPICS[p.topic], p.company, SITE_NAMES[p.site], p.words].join(' ').toLowerCase().includes(search);
+    return [p.title, TOPICS[p.topic], ...companiesOf(p).flatMap((c) => [c, otherNames(c)]), SITE_NAMES[p.site], p.words]
+      .join(' ')
+      .toLowerCase()
+      .includes(search);
   };
   const found = problems.filter(matches).sort((a, b) => a.level - b.level);
 
@@ -66,11 +72,12 @@ export function ProblemBrowser({ problems }: { problems: Problem[] }) {
             aria-label="Search problems"
             className="bg-card pl-9"
             value={text}
-            placeholder="Title, topic or company"
+            placeholder="Title or topic"
             onChange={(e) => set({ text: e.target.value })}
           />
         </div>
-        {select('site', 'Site', SITE_NAMES, 'All sites')}
+        <CompanyPicker problems={problems} value={company} onChange={(company) => set({ company })} />
+        {select('site', 'Site', { ...SITE_NAMES, premium: 'LeetCode Premium' }, 'All sites')}
         {select('topic', 'Topic', TOPICS, 'All topics')}
         {select('level', 'Level', LEVELS, 'All levels')}
         {select('state', 'Status', { open: 'Not done', done: 'Done', star: 'Saved for later' }, 'Any status')}

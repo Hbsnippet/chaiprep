@@ -144,7 +144,7 @@ export default function Home() {
 
       <Section
         title={`${PROBLEMS.length} interview problems in one list`}
-        lead={`${QUESTIONS.length} of ours on real data, plus picks from LeetCode, DataLemur and HackerRank. Tick them off in one place.`}
+        lead={`${QUESTIONS.length} of ours on real data, plus every LeetCode SQL problem and picks from DataLemur, NowCoder and HackerRank. Tick them off in one place.`}
         more={{ href: paths.problems, text: 'See all problems' }}
       >
         <ProblemTable problems={pickProblems()} />

@@ -21,7 +21,11 @@ export function GET() {
     '## Practice lists',
     ...LISTS.map((l) => link(l.title, paths.list(l.id), l.short)),
     '## Main pages',
-    link('Problems', paths.problems, 'our problems, and picks from LeetCode, DataLemur and HackerRank'),
+    link(
+      'Problems',
+      paths.problems,
+      'our problems, every LeetCode SQL problem, and picks from DataLemur, NowCoder and HackerRank',
+    ),
     link('Fix the query', paths.fixes, 'queries that run and still give a wrong answer'),
     link('Questions by company', paths.companies),
     link('Mock round', paths.mock, 'five questions in 40 minutes'),
