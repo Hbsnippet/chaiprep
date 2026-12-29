@@ -24,7 +24,7 @@ FROM orders;`,
 FROM customers
 GROUP BY country
 HAVING COUNT(*) > 4
-ORDER BY customers DESC;`,
+ORDER BY customers DESC, country;`,
  hint:'Read "at least" again.',
  why:'"At least 4" includes 4, so it is `>= 4`. Edge values are the first thing to test in any filter.'},
 {id:'not-managers',title:'Nobody at all?',text:'This should list employees who manage nobody. It comes back empty.',
@@ -33,7 +33,7 @@ FROM employees
 WHERE employee_id NOT IN (SELECT manager_id FROM employees);`,
  hint:'Run the inner query on its own and look at its first value.',
  why:'The CEO has no manager, so the list holds a NULL. `NOT IN` with a NULL is never true. Use `NOT EXISTS`, or filter the NULL out.'},
-{id:'aov',title:'Orders worth only a few pounds',text:'This should be the average value of an order. The shop owner says it is far too low.',
+{id:'aov',title:'Orders worth only 20 pounds',text:'This should be the average value of an order. The shop owner says it is far too low.',
  sql:`SELECT ROUND(AVG(i.quantity * i.unit_price), 2) AS avg_order_value
 FROM orders o
 JOIN order_items i ON i.invoice = o.invoice
@@ -102,7 +102,7 @@ FROM daily
 ORDER BY day;`,
  hint:'How many rows does the window hold on the last day?',
  why:'Without a frame the window runs from the first row to this one. `ROWS BETWEEN 6 PRECEDING AND CURRENT ROW` keeps it at 7 rows.'},
-{id:'mix-shift',title:'Conversion near zero',text:'Both rates are close to zero. The site team sees far higher ones.',
+{id:'mix-shift',title:'Conversion far too low',text:'Every rate here is under 8%. The site team sees up to 30%.',
  sql:`SELECT visitor_type,
        ROUND(100.0 * AVG(CASE WHEN month = 'Nov' THEN purchased ELSE 0 END), 1) AS nov_pct,
        ROUND(100.0 * AVG(CASE WHEN month = 'Dec' THEN purchased ELSE 0 END), 1) AS dec_pct

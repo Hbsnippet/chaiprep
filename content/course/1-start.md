@@ -258,13 +258,13 @@ LIMIT 5;
 ```
 "Not (A or B)" means the same as "not A **and** not B".
 ```try web
-task: Return `session_id` for visits that bought something (`purchased = 1`), happened at the weekend (`is_weekend = 1`), and were in `May` or `Jun`. Check how the months are spelled first: June is stored as `June`.
-hint: Put the two months in brackets: `(month = 'May' OR month = 'June')`.
+task: Return `session_id` for visits that bought something (`purchased = 1`), happened at the weekend (`is_weekend = 1`), and were in `May` or `Jun`. June is stored as `Jun`.
+hint: Put the two months in brackets: `(month = 'May' OR month = 'Jun')`.
 SELECT session_id
 FROM sessions
 WHERE purchased = 1
   AND is_weekend = 1
-  AND (month = 'May' OR month = 'June');
+  AND (month = 'May' OR month = 'Jun');
 ```
 ? What does `WHERE a = 1 OR b = 2 AND c = 3` mean?
 - `(a = 1 OR b = 2) AND c = 3`

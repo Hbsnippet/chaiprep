@@ -44,7 +44,7 @@ export const INTERVIEW: SpokenQuestion[] = [
  miss:'A flat no, or a silent yes.'},
 {id:'p-value',role:['da'],kind:'Statistics',q:'Explain a p-value to someone in marketing.',
  points:['Starts from "suppose there is no real difference"','Says it is how often you would see a gap at least this big by luck','Does not call it the chance that the result is true','Separates statistical from practical importance','Uses plain words'],
- sample:'"Suppose both emails work equally well. A p-value of 0.03 means luck alone would give a gap this big about 3 times in 100. So luck is an unlikely explanation. It does not say how large or valuable the gap is, so look at that as well."',
+ sample:'"Suppose both emails work equally well. A p-value of 0.03 means luck alone would give a gap at least this big about 3 times in 100. So luck is an unlikely explanation. It does not say how large or valuable the gap is, so look at that as well."',
  miss:'"There is a 97% chance our email is better." This is the classic wrong answer.'},
 {id:'ab-test',role:['da'],kind:'Statistics',q:'How would you test a new checkout page?',
  points:['Choose one main metric before starting, such as completed orders per visitor','Add a guardrail, such as refunds or page errors','Split visitors at random and keep each person in one version','Work out the sample size, and run full weeks','Do not stop early because it looks good','State what result would lead to which decision'],
