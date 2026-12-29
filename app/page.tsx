@@ -1,6 +1,5 @@
 import {
   ArrowRight,
-  Binary,
   BriefcaseBusiness,
   Database,
   FileUp,
@@ -36,9 +35,6 @@ import { tablesFor } from '@/lib/tables';
 import { plural } from '@/lib/text';
 
 const SQL_LEETCODE = PROBLEMS.filter((p) => p.site === 'lc');
-/** Premium SQL ones that open a free question somewhere else. */
-const SQL_MATCHED = SQL_LEETCODE.filter((p) => p.premium && (p.hint || p.english)).length;
-const DSA_MATCHED = DSA_COUNTS.same + DSA_COUNTS.similar;
 const number = (n: number) => n.toLocaleString('en');
 const ALL = number(DSA_COUNTS.all + SQL_LEETCODE.length);
 const TITLE = `${SITE_NAME}: LeetCode DSA and SQL questions by company`;
@@ -84,28 +80,13 @@ export default function Home() {
           <p className="mt-5 max-w-2xl text-lg text-muted-foreground">
             Pick your company, solve, and tick it off. Free, no login needed.
           </p>
-          <div className="mt-6 grid gap-4 sm:mt-8 md:grid-cols-2">
-            <Choice
-              main
-              icon={Binary}
-              title="DSA"
-              href={paths.dsa}
-              button="Open DSA questions"
-              facts={[
-                `${number(DSA_COUNTS.all)} questions, ${DSA_COUNTS.companies} companies`,
-                `Free match for ${DSA_MATCHED} of ${DSA_COUNTS.premium} Premium ones`,
-              ]}
-            />
-            <Choice
-              icon={Database}
-              title="SQL"
-              href={paths.problems}
-              button="Open SQL questions"
-              facts={[
-                `${PROBLEMS.length} questions, ${SQL_LEETCODE.length} of them from LeetCode`,
-                `Free match for ${SQL_MATCHED} of ${SQL_LEETCODE.filter((p) => p.premium).length} Premium ones`,
-              ]}
-            />
+          <div className="mt-6 flex gap-3">
+            <Button asChild size="lg">
+              <Link href={paths.dsa}>DSA</Link>
+            </Button>
+            <Button asChild size="lg" variant="secondary">
+              <Link href={paths.problems}>SQL</Link>
+            </Button>
           </div>
         </Container>
       </section>
@@ -208,32 +189,6 @@ export default function Home() {
         </Accordion>
       </Section>
     </>
-  );
-}
-
-type ChoiceProps = { icon: LucideIcon; title: string; href: string; button: string; facts: string[]; main?: boolean };
-/** One of the two ways into the site. main: the one with the orange button. */
-function Choice({ icon: Icon, title, href, button, facts, main }: ChoiceProps) {
-  return (
-    <div className="relative flex flex-col gap-5 panel p-5 transition-colors hover:bg-muted sm:p-6">
-      <div className="flex items-center gap-3">
-        <span className="grid size-11 place-items-center rounded-lg bg-accent text-accent-foreground">
-          <Icon className="size-5" aria-hidden="true" />
-        </span>
-        <h2 className="text-2xl">{title}</h2>
-      </div>
-      <ul className="space-y-1 text-muted-foreground">
-        {facts.map((x) => (
-          <li key={x}>{x}</li>
-        ))}
-      </ul>
-      <Button asChild size="lg" variant={main ? 'default' : 'secondary'} className="mt-auto">
-        <Link href={href} className="after:absolute after:inset-0">
-          {button}
-          <ArrowRight />
-        </Link>
-      </Button>
-    </div>
   );
 }
 
