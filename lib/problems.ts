@@ -1,4 +1,5 @@
 import 'server-only';
+import { LEETCODE_COMPANIES } from '@/content/leetcode-companies';
 import { LEETCODE_PREMIUM } from '@/content/leetcode-premium';
 import { NOWCODER, NOWCODER_BASICS, nowcoderUrl } from '@/content/nowcoder';
 import { ELSEWHERE, SITES } from '@/content/other-sites';
@@ -20,6 +21,7 @@ export const PROBLEMS: Problem[] = [
     title: q.title,
     level: q.level,
     topic: q.topic,
+    companies: [],
     href: paths.problem(q.id),
     words: q.ask,
   })),
@@ -30,7 +32,7 @@ export const PROBLEMS: Problem[] = [
       title,
       level,
       topic,
-      company,
+      companies: site === 'lc' ? (LEETCODE_COMPANIES[slug] ?? []) : companiesOf(company),
       href: SITES[site].url(slug),
       words: '',
     })),
@@ -44,6 +46,7 @@ export const PROBLEMS: Problem[] = [
       title,
       level,
       topic,
+      companies: LEETCODE_COMPANIES[slug] ?? [],
       premium: true,
       similar,
       english,
@@ -53,13 +56,13 @@ export const PROBLEMS: Problem[] = [
   }),
 ];
 
-/** Companies that DataLemur and NowCoder name, the ones with most problems first. */
+/** Every company in the list, the ones with most problems first. */
 export type Company = { id: string; name: string; problems: Problem[] };
-export const COMPANIES: Company[] = [...new Set(PROBLEMS.flatMap(companiesOf))]
+export const COMPANIES: Company[] = [...new Set(PROBLEMS.flatMap((p) => p.companies))]
   .map((name) => ({
     id: companyId(name),
     name,
-    problems: PROBLEMS.filter((p) => companiesOf(p).includes(name)).sort((a, b) => a.level - b.level),
+    problems: PROBLEMS.filter((p) => p.companies.includes(name)).sort((a, b) => a.level - b.level),
   }))
   .sort((a, b) => b.problems.length - a.problems.length || a.name.localeCompare(b.name));
 

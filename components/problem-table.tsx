@@ -5,8 +5,8 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { LevelBadge, Mark } from '@/components/marks';
 import { Button } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
-import { LEVELS, TOPICS } from '@/content/topics';
+import { topicGroup } from '@/content/topics';
+import { companyText } from '@/lib/companies';
 import { flag, isStarred, problemDone, useProgress, type Progress as Saved } from '@/lib/progress';
 import type { Problem } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -91,10 +91,12 @@ function ProblemRow({ problem: p, progress }: { problem: Problem; progress: Save
         {p.premium ? (
           <PremiumNote problem={p} />
         ) : (
-          <p className="text-sm text-muted-foreground">{SITE_NAMES[p.site] + (p.company ? ', ' + p.company : '')}</p>
+          <p className="text-sm text-muted-foreground">
+            {[SITE_NAMES[p.site], companyText(p.companies)].filter(Boolean).join(' · ')}
+          </p>
         )}
       </div>
-      <span className="hidden text-sm text-muted-foreground md:block">{TOPICS[p.topic]}</span>
+      <span className="hidden text-sm text-muted-foreground md:block">{topicGroup(p.topic)}</span>
       <LevelBadge level={p.level} />
       <Button
         variant="ghost"
@@ -115,12 +117,14 @@ function ProblemRow({ problem: p, progress }: { problem: Problem; progress: Save
 }
 
 /** Under a LeetCode Premium problem: which question on another site opens instead. */
-function PremiumNote({ problem: { similar, english } }: { problem: Problem }) {
-  let text = 'LeetCode Premium. No match on another site yet';
-  if (similar) text = `LeetCode Premium. Similar on NowCoder: ${similar.title}`;
-  else if (english) text = 'LeetCode Premium. Opens a close match on DataLemur';
+function PremiumNote({ problem: { similar, english, companies } }: { problem: Problem }) {
+  let text = 'Locked on LeetCode';
+  if (similar) text = `Similar on NowCoder: ${similar.title}`;
+  else if (english) text = 'Opens a close match on DataLemur';
   return (
     <p className="text-sm text-muted-foreground">
+      {['LeetCode Premium', companyText(companies)].filter(Boolean).join(' · ')}
+      <br />
       {text}
       {similar && english && (
         <>
@@ -136,30 +140,5 @@ function PremiumNote({ problem: { similar, english } }: { problem: Problem }) {
         </>
       )}
     </p>
-  );
-}
-
-type Counted = Pick<Problem, 'id' | 'site' | 'level'>;
-/** How many are done, in total and for each level. */
-export function ProblemTotals({ problems }: { problems: Counted[] }) {
-  const progress = useProgress();
-  const count = (list: Counted[]) => list.filter((p) => problemDone(progress, p)).length;
-  const done = count(problems);
-  const text = `${done} of ${problems.length} done`;
-  return (
-    <div className="max-w-md">
-      <Progress value={(done / problems.length) * 100} aria-label={text} />
-      <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground tabular-nums" aria-live="polite">
-        <span className="font-medium text-foreground">{text}</span>
-        {([1, 2, 3] as const).map((level) => {
-          const list = problems.filter((p) => p.level === level);
-          return (
-            <span key={level}>
-              {LEVELS[level]} {count(list)}/{list.length}
-            </span>
-          );
-        })}
-      </p>
-    </div>
   );
 }

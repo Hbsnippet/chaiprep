@@ -42,7 +42,8 @@ export function Search() {
 
   const go = (href: string) => {
     setOpen(false);
-    router.push(href);
+    if (href.startsWith('http')) window.open(href, '_blank', 'noopener');
+    else router.push(href);
   };
   const change = (now: boolean) => {
     setFailed(false);
@@ -79,7 +80,11 @@ export function Search() {
           {groups?.map((g) => (
             <CommandGroup key={g.name} heading={g.name}>
               {g.items.map((x) => (
-                <CommandItem key={x.href} value={`${x.text} ${x.note} ${x.href}`} onSelect={() => go(x.href)}>
+                <CommandItem
+                  key={x.text + x.note + x.href}
+                  value={`${x.text} ${x.note} ${x.href}`}
+                  onSelect={() => go(x.href)}
+                >
                   <span className="min-w-0 flex-1">{x.text}</span>
                   <span className="shrink-0 text-sm text-muted-foreground max-sm:hidden">{x.note}</span>
                 </CommandItem>

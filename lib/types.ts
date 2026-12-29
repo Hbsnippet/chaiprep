@@ -141,7 +141,8 @@ export type Problem = {
   title: string;
   level: Level;
   topic: TopicId;
-  company?: string;
+  /** Every company it is linked to. */
+  companies: string[];
   /** Needs LeetCode Premium. Then href is the free question to open instead, when there is one. */
   premium?: boolean;
   /** The free question that trains the same skill, and a close match in English. */

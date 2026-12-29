@@ -1,11 +1,11 @@
 'use client';
 
-import { Check, ChevronDown } from 'lucide-react';
+import { Check, ChevronDown, Search } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { companiesOf, otherNames } from '@/lib/companies';
+import { otherNames } from '@/lib/companies';
 import type { Problem } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
@@ -19,7 +19,7 @@ const contains = (name: string, typed: string, also: string[] = []) =>
 export function CompanyPicker({ problems, value, onChange }: Props) {
   const [open, setOpen] = useState(false);
   const counts = new Map<string, number>();
-  for (const name of problems.flatMap(companiesOf)) counts.set(name, (counts.get(name) ?? 0) + 1);
+  for (const name of problems.flatMap((p) => p.companies)) counts.set(name, (counts.get(name) ?? 0) + 1);
   const companies = [...counts].sort(([a, x], [b, y]) => y - x || a.localeCompare(b));
   const pick = (name: string) => {
     onChange(name);
@@ -35,13 +35,16 @@ export function CompanyPicker({ problems, value, onChange }: Props) {
           role="combobox"
           aria-expanded={open}
           aria-label={value ? `Company: ${value}` : 'Company'}
-          className="col-span-2 h-10 justify-between border border-input bg-card px-3 font-normal shadow-xs dark:bg-input/30"
+          className="h-10 justify-between border border-input bg-card px-3 font-normal shadow-xs dark:bg-input/30"
         >
-          {value || 'All companies'}
+          <span className="flex min-w-0 items-center gap-2">
+            <Search className="text-muted-foreground" />
+            <span className={cn('truncate', !value && 'text-muted-foreground')}>{value || 'Search companies'}</span>
+          </span>
           <ChevronDown className="opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-64 p-0">
+      <PopoverContent align="start" className="w-(--radix-popover-trigger-width) min-w-64 p-0">
         <Command filter={contains}>
           <CommandInput placeholder="Type a company, like Google" aria-label="Company name" />
           <CommandList>

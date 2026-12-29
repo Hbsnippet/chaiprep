@@ -1,24 +1,23 @@
 'use client';
 
-import { Search } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useState } from 'react';
-import { ProblemTable, SITE_NAMES } from '@/components/problem-table';
 import { CompanyPicker } from '@/components/company-picker';
+import { ProblemTable } from '@/components/problem-table';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
-import { LEVELS, TOPICS } from '@/content/topics';
-import { companiesOf, otherNames } from '@/lib/companies';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { LEVELS, TOPIC_GROUPS, topicGroup } from '@/content/topics';
 import { isStarred, problemDone, useProgress } from '@/lib/progress';
 import { plural } from '@/lib/text';
 import type { Problem } from '@/lib/types';
 
 const PAGE = 40;
-const NO_FILTERS = { text: '', company: '', site: '', topic: '', level: '', state: '' };
+const NO_FILTERS = { company: '', access: '', topic: '', level: '', state: '' };
 type Filters = typeof NO_FILTERS;
 let remembered = NO_FILTERS; // kept while moving between pages
 
-/** The problem table with search and filters. */
+/** The problem table with its five filters. Titles are found with the search in the header. */
 export function ProblemBrowser({ problems }: { problems: Problem[] }) {
   const progress = useProgress();
   const [filters, setFilters] = useState(remembered);
@@ -29,32 +28,28 @@ export function ProblemBrowser({ problems }: { problems: Problem[] }) {
     setShow(PAGE);
   };
 
-  const { text, company, site, topic, level, state } = filters;
-  const search = text.trim().toLowerCase();
+  const { company, access, topic, level, state } = filters;
   const matches = (p: Problem) => {
-    if (company && !companiesOf(p).includes(company)) return false;
-    if (site === 'premium' ? !p.premium : site && p.site !== site) return false;
-    if (topic && p.topic !== topic) return false;
+    if (company && !p.companies.includes(company)) return false;
+    if (access && (access === 'premium') !== !!p.premium) return false;
+    if (topic && topicGroup(p.topic) !== topic) return false;
     if (level && p.level !== +level) return false;
     if (state === 'star' && !isStarred(progress, p.id)) return false;
     if (state === 'done' && !problemDone(progress, p)) return false;
     if (state === 'open' && problemDone(progress, p)) return false;
-    return [p.title, TOPICS[p.topic], ...companiesOf(p).flatMap((c) => [c, otherNames(c)]), SITE_NAMES[p.site], p.words]
-      .join(' ')
-      .toLowerCase()
-      .includes(search);
+    return true;
   };
   const found = problems.filter(matches).sort((a, b) => a.level - b.level);
 
-  const select = (name: keyof Filters, label: string, options: Record<string, string>, all: string) => (
+  const select = (name: 'level' | 'topic' | 'state', label: string, options: [value: string, text: string][]) => (
     <NativeSelect
       aria-label={label}
       className="bg-card"
       value={filters[name]}
       onChange={(e) => set({ [name]: e.target.value })}
     >
-      <NativeSelectOption value="">{all}</NativeSelectOption>
-      {Object.entries(options).map(([value, text]) => (
+      <NativeSelectOption value="">{label}</NativeSelectOption>
+      {options.map(([value, text]) => (
         <NativeSelectOption key={value} value={value}>
           {text}
         </NativeSelectOption>
@@ -64,27 +59,46 @@ export function ProblemBrowser({ problems }: { problems: Problem[] }) {
 
   return (
     <div>
-      <div className="grid grid-cols-2 gap-2 *:w-full sm:flex sm:flex-wrap sm:*:w-auto">
-        <div className="relative col-span-2 sm:min-w-64 sm:flex-1">
-          <Search className="absolute top-3 left-3 size-4 text-muted-foreground" aria-hidden="true" />
-          <Input
-            type="search"
-            aria-label="Search problems"
-            className="bg-card pl-9"
-            value={text}
-            placeholder="Title or topic"
-            onChange={(e) => set({ text: e.target.value })}
-          />
-        </div>
+      <div className="grid gap-2 lg:grid-cols-[minmax(0,1fr)_auto_auto]">
         <CompanyPicker problems={problems} value={company} onChange={(company) => set({ company })} />
-        {select('site', 'Site', { ...SITE_NAMES, premium: 'LeetCode Premium' }, 'All sites')}
-        {select('topic', 'Topic', TOPICS, 'All topics')}
-        {select('level', 'Level', LEVELS, 'All levels')}
-        {select('state', 'Status', { open: 'Not done', done: 'Done', star: 'Saved for later' }, 'Any status')}
+        <ToggleGroup
+          type="single"
+          variant="outline"
+          spacing={0}
+          aria-label="Free or Premium"
+          className="w-full bg-card *:flex-1 lg:w-auto lg:*:flex-none"
+          value={access || 'all'}
+          onValueChange={(x) => x && set({ access: x === 'all' ? '' : x })}
+        >
+          <ToggleGroupItem value="all">All</ToggleGroupItem>
+          <ToggleGroupItem value="free">Free</ToggleGroupItem>
+          <ToggleGroupItem value="premium">Premium</ToggleGroupItem>
+        </ToggleGroup>
+        <div className="grid grid-cols-3 gap-2 *:w-full lg:flex lg:*:w-auto">
+          {select('level', 'Level', Object.entries(LEVELS))}
+          {select(
+            'topic',
+            'Topic',
+            TOPIC_GROUPS.map((g) => [g.name, g.name]),
+          )}
+          {select('state', 'Status', [
+            ['open', 'Not done'],
+            ['done', 'Done'],
+            ['star', 'Saved'],
+          ])}
+        </div>
       </div>
-      <p className="my-4 text-sm text-muted-foreground" aria-live="polite">
-        {plural(found.length, 'problem')}, {found.filter((p) => problemDone(progress, p)).length} done
-      </p>
+      <div className="my-2 flex min-h-10 items-center justify-between gap-4 text-sm text-muted-foreground">
+        <p aria-live="polite">
+          {plural(found.length, 'problem')}, {found.filter((p) => problemDone(progress, p)).length} done
+        </p>
+        {Object.values(filters).some(Boolean) && (
+          <Button variant="ghost" onClick={() => set(NO_FILTERS)}>
+            <X />
+            Clear filters
+          </Button>
+        )}
+      </div>
       <ProblemTable
         problems={found.slice(0, show)}
         empty={

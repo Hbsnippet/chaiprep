@@ -31,6 +31,19 @@ export const TOPICS: Record<TopicId, string> = {
   metricdrop: 'Metric drops',
 };
 
+/* Topics that belong together. The problem list filters by these, so there are few to choose from. */
+export const TOPIC_GROUPS: { name: string; topics: TopicId[] }[] = [
+  { name: 'Select and filter', topics: ['select', 'nulls'] },
+  { name: 'Group by', topics: ['groupby', 'having'] },
+  { name: 'Joins', topics: ['joins', 'fanout', 'selfjoin'] },
+  { name: 'Subqueries', topics: ['subqueries', 'setops'] },
+  { name: 'Window functions', topics: ['ranking', 'windows'] },
+  { name: 'Case when', topics: ['case', 'metricdrop'] },
+  { name: 'Dates and retention', topics: ['dates', 'cohorts'] },
+  { name: 'Text and data checks', topics: ['text', 'cleaning'] },
+];
+export const topicGroup = (id: TopicId) => TOPIC_GROUPS.find((g) => g.topics.includes(id))!.name;
+
 /* The longer name, for the page of a topic and for search engines. */
 export const TOPIC_NAMES: Record<TopicId, string> = {
   select: 'SQL SELECT and WHERE',

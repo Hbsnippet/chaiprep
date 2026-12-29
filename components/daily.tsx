@@ -27,10 +27,9 @@ export const useToday = () =>
 const solvedOn = (s: Progress, id: string, day: string) =>
   dayOf(s.solved[id]?.at ?? 0) === day || runsOf(s, id).some((r) => r.ok && dayOf(r.at) === day);
 
-/** quiet: a grey button, where the page already has an orange one. */
-type DailyProps = { questions: ProblemInfo[]; quiet?: boolean; className?: string };
+type DailyProps = { questions: ProblemInfo[]; className?: string };
 /** The question of the day with its button, the streak, and this month's days. */
-export function DailyCard({ questions, quiet, className }: DailyProps) {
+export function DailyCard({ questions, className }: DailyProps) {
   const progress = useProgress();
   const today = useToday();
   const active = activity(progress);
@@ -48,7 +47,7 @@ export function DailyCard({ questions, quiet, className }: DailyProps) {
           {q?.topic}
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 md:mt-auto">
-          <Button asChild size="lg" variant={done || quiet ? 'outline' : 'default'}>
+          <Button asChild size="lg" variant={done ? 'outline' : 'default'}>
             <Link href={q ? paths.problem(q.id) : paths.problems}>
               {done ? (
                 <>

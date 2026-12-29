@@ -56,6 +56,8 @@ Use what is there before making something new.
 - `components/problem-tools.tsx`: the bar above a problem (previous, next, random, stopwatch, save, share) and its tabs: Description, Solution, Submissions, Notes.
 - `components/daily.tsx` and `activity.tsx`: the question of the day, the streak, the year of activity and the badges.
 - `components/company-picker.tsx`: the company filter, a dropdown you type into.
+- `components/next-up.tsx`: the one call to action on the problem list: a question already chosen, and "Solve it now".
+- `components/problem-browser.tsx`: company, All/Free/Premium, level, topic group and status. Keep it at five.
 - `components/practice-lists.tsx`: the practice lists as cards, and the button that goes to the next thing in a list.
 - `components/message.tsx`: every answer from Run and Check answer. The title says what happened, and the text says what to do next.
 - `components/marks.tsx`: a green check for done, an amber half circle for tried, a red cross for wrong, an empty ring for not done.
