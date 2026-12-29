@@ -25,7 +25,8 @@ export default function ProblemsPage() {
         <CompanyNote />
         <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
           Problems from other sites open there, and you tick them off here. LeetCode Premium ones open a similar
-          question on NowCoder where we found one.
+          question on LintCode or NowCoder where we found one. LintCode has its questions in English, NowCoder only in
+          Chinese.
         </p>
       </Container>
     </>

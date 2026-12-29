@@ -145,8 +145,10 @@ export type Problem = {
   companies: string[];
   /** Needs LeetCode Premium. Then href is the free question to open instead, when there is one. */
   premium?: boolean;
-  /** For a question on a Chinese site: what it asks, in English. */
+  /** What the question on the other site asks, in our own words. Set for NowCoder and LintCode. */
   hint?: string;
+  /** The question behind href is written in Chinese. */
+  chinese?: boolean;
   /** A close match in English, where href is a Chinese one. */
   english?: string;
   href: string;
