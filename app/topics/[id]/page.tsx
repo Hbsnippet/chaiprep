@@ -46,7 +46,7 @@ export default async function TopicPage({ params }: PageProps<'/topics/[id]'>) {
       <PageHeader
         title={`${TOPIC_NAMES[id]} questions`}
         lead={`${lesson.goal}. ${plural(ours.length, 'problem')} to solve here${others.length ? `, and ${others.length} picked from other sites` : ''}.`}
-        back={{ href: paths.problems, text: 'Problems' }}
+        back={{ href: paths.problems, text: 'SQL questions' }}
       >
         <SolveButton order={QUESTION_ORDER.filter((q) => ours.some((p) => p.id === q.id))} />
       </PageHeader>

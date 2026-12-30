@@ -14,29 +14,20 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/co
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { loginOn, startLogin } from '@/lib/account';
 import { theme } from '@/lib/browser';
+import { SECTIONS, sectionOf } from '@/lib/nav';
 import { countDone, useProgress, useSaveStatus } from '@/lib/progress';
 import { paths, REPO_URL, SITE_NAME } from '@/lib/site';
 import { cn } from '@/lib/utils';
 
-const NAV: { href: string; text: string; also?: string[] }[] = [
-  { href: paths.dsa, text: 'DSA' },
-  { href: paths.problems, text: 'SQL', also: [paths.fixes, paths.companies, '/topics/'] },
-  { href: paths.lessons, text: 'Learn', also: [paths.baPath, paths.sqlTypes, '/test/'] },
-  { href: paths.lists, text: 'Lists' },
-  { href: paths.datasets, text: 'Datasets' },
-  { href: paths.interview, text: 'Interview' },
-  { href: paths.mock, text: 'Mock round' },
-];
-
 export function Header() {
-  const path = usePathname();
+  const section = sectionOf(usePathname());
   const [open, setOpen] = useState(false);
   const stars = useStars();
   useEffect(() => void startLogin(), []);
 
   const links = (className: string, onClick?: () => void) =>
-    NAV.map(({ href, text, also = [] }) => {
-      const here = [href, ...also].some((p) => path.startsWith(p));
+    SECTIONS.map(({ href, text }) => {
+      const here = text === section?.text;
       return (
         <Link
           key={href}
@@ -64,8 +55,8 @@ export function Header() {
           <Logo />
           {SITE_NAME}
         </Link>
-        <nav aria-label="Main" className="hidden gap-1 text-[0.95rem] lg:flex">
-          {links('px-2 py-2')}
+        <nav aria-label="Main" className="hidden gap-1 text-[0.95rem] md:flex">
+          {links('px-3 py-2')}
         </nav>
         <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
           <Search />
@@ -75,7 +66,7 @@ export function Header() {
           <AccountButton />
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Menu">
+              <Button variant="ghost" size="icon" className="md:hidden" aria-label="Menu">
                 <Menu className="size-5" />
               </Button>
             </SheetTrigger>

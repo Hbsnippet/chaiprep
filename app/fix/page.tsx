@@ -24,7 +24,6 @@ export default function FixesPage() {
       <PageHeader
         title="Fix the query"
         lead="Each query runs without an error and still gives a wrong answer. Find the bug before it reaches a report."
-        back={{ href: paths.problems, text: 'Problems' }}
       >
         <ListStart rows={rows} start="Fix your first query" />
       </PageHeader>

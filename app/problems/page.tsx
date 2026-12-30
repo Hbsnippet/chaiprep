@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { CompanyNote } from '@/components/company-note';
 import { Container, PageHeader } from '@/components/layout';
-import { ListSwitch } from '@/components/list-switch';
 import { NextQuestion } from '@/components/next-question';
 import { ProblemBrowser } from '@/components/problem-browser';
 import { COMPANIES, LEETCODE_FIRST, PROBLEMS } from '@/lib/problems';
@@ -21,7 +20,7 @@ export default function ProblemsPage() {
     .sort((a, b) => a.level - b.level);
   return (
     <>
-      <PageHeader title="SQL interview problems" above={<ListSwitch here="SQL" />}>
+      <PageHeader title="SQL interview questions">
         <NextQuestion questions={start} />
       </PageHeader>
       <Container className="py-8">

@@ -61,7 +61,7 @@ export function StageTest({ title, lessons }: { title: string; lessons: TestLess
     <>
       <PageHeader
         title={`${title}: quick test`}
-        back={{ href: paths.lessons, text: 'Lessons' }}
+        back={{ href: paths.lessons, text: 'SQL lessons' }}
         lead={`${total} questions. Get ${pass} right to skip this stage.`}
       />
       <Container className="space-y-4 py-10 *:max-w-3xl">

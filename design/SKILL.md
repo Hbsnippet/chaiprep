@@ -11,7 +11,7 @@ PrepUnlock is a practice site with a SQL course. It should look like one that pe
 
 The theme uses LeetCode's design tokens, because people who prepare for interviews already know how to read them: a dark grey page, lighter filled cards without lines, one orange, blue links, and the three colours for easy, medium and hard. The values were measured in a screenshot of leetcode.com and compared with its public token names (`dark-layer-1`, `brand-orange` and so on). Where a colour is too weak for small text, ours is a little darker or lighter. Only the tokens are the same. The layout, name, logo, words and pictures are ours, and none of LeetCode's code, artwork or brand goes on the site.
 
-The logo is an open lock with a code prompt (`>`) on it, and only the shackle is orange. It is drawn in `components/logo.tsx` and `public/icon.svg`; change `favicon.ico`, `apple-icon.png` and `share.png` with them. The home page opens with two plain buttons, DSA first and SQL second. Only the DSA button is orange.
+The logo is an open lock with a code prompt (`>`) on it, and only the shackle is orange. It is drawn in `components/logo.tsx` and `public/icon.svg`; change `favicon.ico`, `apple-icon.png` and `share.png` with them. The home page opens with two plain buttons in the centre, DSA first and SQL second. Only the DSA button is orange.
 
 ## Colours
 
@@ -58,7 +58,8 @@ Use what is there before making something new.
 - `components/company-picker.tsx`: the company filter, a dropdown you type into.
 - `components/next-question.tsx`: the one call to action on both problem lists: a LeetCode question already chosen, and "Solve it now".
 - `components/problem-browser.tsx`: company, All/Free/Premium, level, topic group and status. Keep it at five. The DSA list adds one box, to find a problem by name or number.
-- `components/list-switch.tsx`: DSA or SQL, above the title of both lists.
+- `lib/nav.ts`: the four parts of the site (DSA, SQL, Learn, Interview) and their main pages. The menu, the tabs and the footer come from it. Add a new page to one of the parts, not to the menu.
+- `components/section-tabs.tsx`: the main pages of a part, above their titles. `PageHeader` shows it by itself.
 - `components/practice-lists.tsx`: the practice lists as cards, and the button that goes to the next thing in a list.
 - `components/message.tsx`: every answer from Run and Check answer. The title says what happened, and the text says what to do next.
 - `components/marks.tsx`: a green check for done, an amber half circle for tried, a red cross for wrong, an empty ring for not done.

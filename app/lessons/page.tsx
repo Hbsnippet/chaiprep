@@ -1,8 +1,6 @@
-import Link from 'next/link';
 import { LessonsDone, StageList, StartButton } from '@/components/course';
 import { Container, PageHeader } from '@/components/layout';
 import { SqlTypePicker } from '@/components/sql-type-picker';
-import { Button } from '@/components/ui/button';
 import { STAGES } from '@/content/topics';
 import { getLessons, getSqlPath, lessonInfo } from '@/lib/course';
 import { pageMeta } from '@/lib/seo';
@@ -24,11 +22,8 @@ export default function LessonsPage() {
         lead={`${course.length} short lessons in five stages. Run real queries as you read, and check yourself as you go.`}
       >
         <LessonsDone lessons={course} className="mb-6" />
-        <div className="mb-8 flex flex-wrap gap-3">
+        <div className="mb-8">
           <StartButton lessons={course} />
-          <Button asChild size="lg" variant="outline">
-            <Link href={paths.sqlTypes}>Compare SQL types</Link>
-          </Button>
         </div>
         <SqlTypePicker />
       </PageHeader>

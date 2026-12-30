@@ -30,7 +30,7 @@ export default async function DsaCompanyPage({ params }: PageProps<'/dsa/[id]'>)
       <PageHeader
         title={`${company.name} DSA questions`}
         lead={`${plural(company.problems.length, 'question')} linked to ${company.name}, the most widely asked first.`}
-        back={{ href: paths.dsa, text: 'DSA problems' }}
+        back={{ href: paths.dsa, text: 'DSA questions' }}
       />
       <Container className="py-8">
         <DsaBrowser

@@ -32,7 +32,7 @@ export default async function SpokenPage({ params }: PageProps<'/interview/[id]'
   const next = INTERVIEW[(at + 1) % INTERVIEW.length];
   return (
     <Container className="py-8 *:max-w-3xl">
-      <Crumbs back={{ href: paths.interview, text: 'Interview questions' }} here={q.kind} />
+      <Crumbs back={{ href: paths.interview, text: 'Spoken questions' }} here={q.kind} />
       <h1 className="text-3xl">{q.q}</h1>
       <p className="mt-3 mb-8 text-muted-foreground">{q.role.map((r) => ROLES[r]).join(', ')}</p>
       <Spoken question={q} />

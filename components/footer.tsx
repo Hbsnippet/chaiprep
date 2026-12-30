@@ -1,25 +1,19 @@
 import Link from 'next/link';
 import { Container } from '@/components/layout';
 import { Logo } from '@/components/logo';
-import { LISTS } from '@/content/practice-lists';
+import { SECTIONS } from '@/lib/nav';
 import { paths, REPO_URL, SITE_NAME } from '@/lib/site';
 
+const part = (name: string) => SECTIONS.find((s) => s.text === name)!.pages;
 const LINKS: Record<string, [text: string, href: string][]> = {
-  Learn: [
-    ['All lessons', paths.lessons],
-    ['Business analyst path', paths.baPath],
-    ['Compare SQL types', paths.sqlTypes],
+  Questions: [
+    ['DSA questions', paths.dsa],
+    ['SQL questions', paths.problems],
+    ['SQL by company', paths.companies],
+    ...part('SQL').slice(1),
   ],
-  Practise: [
-    ['DSA problems', paths.dsa],
-    ['SQL problems', paths.problems],
-    ...LISTS.map((l): [string, string] => [l.title, paths.list(l.id)]),
-    ['Fix the query', paths.fixes],
-    ['Questions by company', paths.companies],
-    ['Datasets', paths.datasets],
-    ['Interview questions', paths.interview],
-    ['Mock round', paths.mock],
-  ],
+  Learn: part('Learn'),
+  Interview: part('Interview'),
   More: [
     ['Your progress', paths.progress],
     ['Use your own CSV', paths.ownCsv],
@@ -31,8 +25,8 @@ export function Footer() {
   return (
     <footer className="mt-10 border-t bg-card">
       <Container className="py-12">
-        <div className="grid gap-10 sm:grid-cols-3 lg:grid-cols-[2fr_1fr_1fr_1fr]">
-          <div className="sm:col-span-3 lg:col-span-1">
+        <div className="grid grid-cols-2 gap-10 sm:grid-cols-4 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr]">
+          <div className="col-span-full lg:col-span-1">
             <Link href={paths.home} className="flex w-fit items-center gap-2.5 text-lg font-semibold tracking-tight">
               <Logo />
               {SITE_NAME}

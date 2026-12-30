@@ -18,7 +18,6 @@ export default function SqlTypesPage() {
       <PageHeader
         title="How the types of SQL differ"
         lead="Most of SQL is the same everywhere. These are the parts that change."
-        back={{ href: paths.lessons, text: 'Lessons' }}
       >
         <SqlTypePicker />
       </PageHeader>

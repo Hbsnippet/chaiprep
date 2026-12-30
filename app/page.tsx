@@ -73,14 +73,14 @@ export default function Home() {
       <section className="relative overflow-hidden">
         {/* fainter behind the words, so they stay easy to read */}
         <DotPattern className="opacity-60" />
-        <Container className="relative py-8 sm:py-16 lg:py-20">
-          <h1 className="max-w-3xl text-4xl leading-[1.1] font-bold sm:text-5xl">
+        <Container className="relative py-10 text-center sm:py-16 lg:py-20">
+          <h1 className="mx-auto max-w-3xl text-4xl leading-[1.1] font-bold sm:text-5xl">
             Every LeetCode question. Free matches for most Premium ones.
           </h1>
-          <p className="mt-5 max-w-2xl text-lg text-muted-foreground">
+          <p className="mx-auto mt-5 max-w-2xl text-lg text-muted-foreground">
             Pick your company, solve, and tick it off. Free, no login needed.
           </p>
-          <div className="mt-6 flex gap-3">
+          <div className="mt-6 flex justify-center gap-3">
             <Button asChild size="lg">
               <Link href={paths.dsa}>DSA</Link>
             </Button>

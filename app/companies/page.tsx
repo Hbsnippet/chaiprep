@@ -21,7 +21,7 @@ export default function CompaniesPage() {
       <PageHeader
         title="Questions by company"
         lead="Pick a company to see its questions, and ours that train the same skills."
-        back={{ href: paths.problems, text: 'Problems' }}
+        back={{ href: paths.problems, text: 'SQL questions' }}
       />
       <Container className="py-8">
         <ul className="divide-y overflow-hidden panel">

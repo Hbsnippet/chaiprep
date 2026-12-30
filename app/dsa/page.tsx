@@ -3,7 +3,6 @@ import { DsaBrowser } from '@/components/dsa-browser';
 import { NextQuestion } from '@/components/next-question';
 import { DsaNote } from '@/components/dsa-note';
 import { Container, PageHeader } from '@/components/layout';
-import { ListSwitch } from '@/components/list-switch';
 import { DSA_START } from '@/content/dsa-start';
 import { DSA, DSA_COMPANIES, DSA_COUNTS, DSA_DATA, DSA_FIRST } from '@/lib/dsa';
 import { pageMeta } from '@/lib/seo';
@@ -21,7 +20,7 @@ export default function DsaPage() {
   const start = DSA_START.map((slug) => DSA.find((p) => p.id === `lc:${slug}`)!);
   return (
     <>
-      <PageHeader title="DSA interview problems" above={<ListSwitch here="DSA" />}>
+      <PageHeader title="DSA interview questions">
         <NextQuestion questions={start} />
       </PageHeader>
       <Container className="py-8">
