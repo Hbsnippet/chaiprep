@@ -43,7 +43,8 @@ jobs:
           # Settings, Secrets and variables, Actions, Variables. Login stays off while they are empty.
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
-          NEXT_PUBLIC_LOGIN_METHODS: ${{ vars.NEXT_PUBLIC_LOGIN_METHODS }}
+          # Only the ones switched on in Supabase, Authentication, Sign In / Providers.
+          NEXT_PUBLIC_LOGIN_METHODS: google,github
       - uses: actions/upload-pages-artifact@v5
         with:
           path: out

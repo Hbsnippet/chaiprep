@@ -37,8 +37,8 @@ const LOGOS = {
     'M12.5 10.9v3.3h7.8c-.2 1.8-.9 3.2-1.9 4.1-1.2 1.2-3 2.5-5.9 2.5a8.6 8.6 0 0 1 0-17.2c2.6 0 4.5 1 5.9 2.3l2.3-2.3C18.7 1.7 16.1.5 12.5.5a11.8 11.8 0 0 0 0 23.5c3.5 0 6.1-1.1 8.2-3.3 2.1-2.1 2.8-5.1 2.8-7.5 0-.7-.1-1.4-.2-2z',
 };
 const PROVIDERS = [
-  { id: 'github', name: 'GitHub' },
   { id: 'google', name: 'Google' },
+  { id: 'github', name: 'GitHub' },
 ] as const;
 
 /** The ways to sign in that are switched on in NEXT_PUBLIC_LOGIN_METHODS. */
