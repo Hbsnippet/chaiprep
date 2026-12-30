@@ -8,8 +8,8 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || onVercel || 'http:/
 /** The name of the site, everywhere it is shown. To rename the site, change it here, in README.md and in public/share.png. */
 export const SITE_NAME = 'ChaiPrep';
 
-/** The source code on GitHub. */
-export const REPO_URL = 'https://github.com/Hbsnippet/sqlprep';
+/** The source code on GitHub. The deploy fills in the repository's name of the day. */
+export const REPO_URL = process.env.NEXT_PUBLIC_REPO_URL || 'https://github.com/Hbsnippet/chaiprep';
 
 export const paths = {
   home: '/',

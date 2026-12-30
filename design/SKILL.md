@@ -1,5 +1,5 @@
 ---
-name: sqlprep-design
+name: chaiprep-design
 description: Use when adding or changing any ChaiPrep page. LeetCode's design tokens, our own name and logo, Inter, shadcn/ui parts.
 ---
 

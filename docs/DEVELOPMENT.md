@@ -1,6 +1,6 @@
 # Developing ChaiPrep
 
-The name of the site is `SITE_NAME` in `lib/site.ts`. It is also written in `README.md`, `docs/`, `design/SKILL.md` and `public/share.png`. The repository, the web address and the browser keys that hold progress are still called `sqlprep`, so links and progress keep working.
+The name of the site is `SITE_NAME` in `lib/site.ts`. It is also written in `README.md`, `docs/`, `design/SKILL.md` and `public/share.png`. The repository and the web address are called `chaiprep`; the workflow passes both to the build. The browser keys that hold progress still start with `sqlprep:`, so nobody loses theirs.
 
 How to find your way around the code, put the site online, turn on login and write lessons. For how the parts fit together, see [ARCHITECTURE.md](ARCHITECTURE.md).
 

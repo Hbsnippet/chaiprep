@@ -37,6 +37,7 @@ jobs:
           STATIC_EXPORT: 1
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
           NEXT_PUBLIC_SITE_URL: ${{ steps.pages.outputs.base_url }}
+          NEXT_PUBLIC_REPO_URL: ${{ github.server_url }}/${{ github.repository }}
           # Cloudflare Web Analytics. Not a secret: it is in every page. Copying this project? Use your own or remove it.
           NEXT_PUBLIC_CF_ANALYTICS_TOKEN: 72ed5f7398ac4292a768238e1eb76cf2
           # Settings, Secrets and variables, Actions, Variables. Login stays off while they are empty.
