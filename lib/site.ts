@@ -6,7 +6,7 @@ const onVercel = process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || onVercel || 'http://localhost:3000').replace(/\/$/, '');
 
 /** The name of the site, everywhere it is shown. To rename the site, change it here, in README.md and in public/share.png. */
-export const SITE_NAME = 'PrepUnlock';
+export const SITE_NAME = 'ChaiPrep';
 
 /** The source code on GitHub. */
 export const REPO_URL = 'https://github.com/Hbsnippet/sqlprep';

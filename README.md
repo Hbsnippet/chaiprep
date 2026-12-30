@@ -2,7 +2,7 @@
 
 <img src="public/icon.svg" width="72" alt="">
 
-# PrepUnlock
+# ChaiPrep
 
 ### Every LeetCode question, with free matches for most Premium ones
 
@@ -13,7 +13,7 @@ Free. No login. Nothing to set up.
 
 [DSA questions](https://hbsnippet.github.io/sqlprep/dsa/) · [SQL questions](https://hbsnippet.github.io/sqlprep/problems/) · [SQL lessons](https://hbsnippet.github.io/sqlprep/lessons/) · [Mock interview](https://hbsnippet.github.io/sqlprep/mock/) · [Companies](https://hbsnippet.github.io/sqlprep/companies/)
 
-<a href="https://hbsnippet.github.io/sqlprep/"><img src="public/share.png" alt="PrepUnlock: every LeetCode question, with free matches for most Premium ones"></a>
+<a href="https://hbsnippet.github.io/sqlprep/"><img src="public/share.png" alt="ChaiPrep: every LeetCode question, with free matches for most Premium ones"></a>
 
 </div>
 
@@ -30,7 +30,7 @@ WHERE employee_id NOT IN (
 
 No error, no warning, just an empty result. One `NULL` in `manager_id` is enough to break it, and this is the kind of trap interviewers love.
 
-Being told "wrong answer" teaches you nothing. **PrepUnlock shows you the mistake behind it**, so you don't make it in the interview.
+Being told "wrong answer" teaches you nothing. **ChaiPrep shows you the mistake behind it**, so you don't make it in the interview.
 
 **[Try to fix it →](https://hbsnippet.github.io/sqlprep/problems/not-managers/)**
 
@@ -75,4 +75,4 @@ Your first lesson takes less than 10 minutes.
 ---
 
 <sub>[Report a problem or share an idea](https://github.com/Hbsnippet/sqlprep/issues) · [For developers](docs/DEVELOPMENT.md) · [Credits](docs/CREDITS.md)<br>
-Real data: Online Retail II and Online Shoppers Purchasing Intention, UCI Machine Learning Repository, CC BY 4.0, changed for practice. PrepUnlock is not connected to the companies or practice sites it mentions.</sub>
+Real data: Online Retail II and Online Shoppers Purchasing Intention, UCI Machine Learning Repository, CC BY 4.0, changed for practice. ChaiPrep is not connected to the companies or practice sites it mentions.</sub>
