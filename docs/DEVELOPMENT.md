@@ -1,4 +1,4 @@
-# Developing CodeUnlocked
+# Developing PrepUnlock
 
 The name of the site is `SITE_NAME` in `lib/site.ts`. It is also written in `README.md`, `docs/`, `design/SKILL.md` and `public/share.png`. The repository, the web address and the browser keys that hold progress are still called `sqlprep`, so links and progress keep working.
 

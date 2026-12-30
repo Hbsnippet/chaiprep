@@ -1,11 +1,11 @@
 ---
 name: sqlprep-design
-description: Use when adding or changing any CodeUnlocked page. LeetCode's design tokens, our own name and logo, Inter, shadcn/ui parts.
+description: Use when adding or changing any PrepUnlock page. LeetCode's design tokens, our own name and logo, Inter, shadcn/ui parts.
 ---
 
-# CodeUnlocked design
+# PrepUnlock design
 
-CodeUnlocked is a practice site with a SQL course. It should look like one that people already know how to use: clear type, plain cards, quiet colour, and nothing that competes with the lesson or the query.
+PrepUnlock is a practice site with a SQL course. It should look like one that people already know how to use: clear type, plain cards, quiet colour, and nothing that competes with the lesson or the query.
 
 ## The idea
 
